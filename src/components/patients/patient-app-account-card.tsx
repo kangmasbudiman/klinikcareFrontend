@@ -7,12 +7,24 @@ import {
   Copy,
   KeyRound,
   Loader2,
+  Power,
+  RotateCcw,
   Smartphone,
   Wand2,
   XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -51,7 +63,8 @@ function apiErrorMessage(error: unknown, fallback: string): string {
 
 /**
  * Lets clinic staff see whether a patient can sign in to the Clinexa
- * patient app, and create that account for them.
+ * patient app, create that account for them, reset its password, or
+ * switch it off.
  */
 export function PatientAppAccountCard({ patientId, defaultEmail }: Props) {
   const [account, setAccount] = useState<PatientAppAccount | null>(null);
@@ -63,6 +76,10 @@ export function PatientAppAccountCard({ patientId, defaultEmail }: Props) {
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [createdPassword, setCreatedPassword] = useState<string | null>(null);
+  const [confirmAction, setConfirmAction] = useState<
+    "reset" | "deactivate" | null
+  >(null);
+  const [isActing, setIsActing] = useState(false);
 
   const load = useCallback(async () => {
     setIsLoading(true);
@@ -105,6 +122,39 @@ export function PatientAppAccountCard({ patientId, defaultEmail }: Props) {
       toast.error(apiErrorMessage(error, "Gagal membuat akun aplikasi"));
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleResetPassword = async () => {
+    const newPassword = generatePassword();
+    setIsActing(true);
+    try {
+      const res = await patientService.resetAppAccountPassword(
+        patientId,
+        newPassword,
+      );
+      toast.success(res.message || "Password berhasil direset");
+      setCreatedPassword(newPassword);
+    } catch (error) {
+      toast.error(apiErrorMessage(error, "Gagal mereset password"));
+    } finally {
+      setIsActing(false);
+      setConfirmAction(null);
+    }
+  };
+
+  const handleSetStatus = async (isActive: boolean) => {
+    setIsActing(true);
+    try {
+      const res = await patientService.setAppAccountStatus(patientId, isActive);
+      toast.success(res.message);
+      setAccount(res.data);
+      if (!isActive) setCreatedPassword(null);
+    } catch (error) {
+      toast.error(apiErrorMessage(error, "Gagal mengubah status akun"));
+    } finally {
+      setIsActing(false);
+      setConfirmAction(null);
     }
   };
 
@@ -169,7 +219,7 @@ export function PatientAppAccountCard({ patientId, defaultEmail }: Props) {
                   type="button"
                   size="sm"
                   variant="outline"
-                  className="mt-2"
+                  className="mt-2 w-full"
                   onClick={copyCredentials}
                 >
                   <Copy className="h-3.5 w-3.5 mr-1" />
@@ -177,6 +227,45 @@ export function PatientAppAccountCard({ patientId, defaultEmail }: Props) {
                 </Button>
               </div>
             )}
+
+            <div className="flex flex-wrap gap-2">
+              {account.is_active && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="flex-1 basis-32"
+                  disabled={isActing}
+                  onClick={() => setConfirmAction("reset")}
+                >
+                  <RotateCcw className="h-3.5 w-3.5 mr-1" />
+                  Reset Password
+                </Button>
+              )}
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className={
+                  account.is_active
+                    ? "flex-1 basis-32 text-destructive hover:text-destructive"
+                    : "flex-1 basis-32"
+                }
+                disabled={isActing}
+                onClick={() =>
+                  account.is_active
+                    ? setConfirmAction("deactivate")
+                    : handleSetStatus(true)
+                }
+              >
+                {isActing && !confirmAction ? (
+                  <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" />
+                ) : (
+                  <Power className="h-3.5 w-3.5 mr-1" />
+                )}
+                {account.is_active ? "Nonaktifkan" : "Aktifkan Kembali"}
+              </Button>
+            </div>
           </>
         ) : showForm ? (
           <form onSubmit={handleSubmit} className="space-y-3">
@@ -255,6 +344,45 @@ export function PatientAppAccountCard({ patientId, defaultEmail }: Props) {
           </>
         )}
       </CardContent>
+
+      <AlertDialog
+        open={confirmAction !== null}
+        onOpenChange={(open) => !open && !isActing && setConfirmAction(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {confirmAction === "reset"
+                ? "Reset password akun aplikasi?"
+                : "Nonaktifkan akun aplikasi?"}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {confirmAction === "reset"
+                ? "Password baru akan dibuat otomatis dan ditampilkan sekali. Pasien akan keluar dari aplikasi di semua perangkat."
+                : "Pasien tidak bisa masuk ke aplikasi sampai akun diaktifkan kembali, dan akan keluar dari semua perangkat. Data rekam medis tidak terpengaruh."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isActing}>Batal</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={isActing}
+              className={
+                confirmAction === "deactivate"
+                  ? "bg-destructive text-white hover:bg-destructive/90"
+                  : undefined
+              }
+              onClick={(e) => {
+                e.preventDefault();
+                if (confirmAction === "reset") handleResetPassword();
+                else handleSetStatus(false);
+              }}
+            >
+              {isActing && <Loader2 className="h-4 w-4 mr-1 animate-spin" />}
+              {confirmAction === "reset" ? "Reset Password" : "Nonaktifkan"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Card>
   );
 }

@@ -246,6 +246,27 @@ const patientService = {
     return response.data;
   },
 
+  async resetAppAccountPassword(
+    id: number,
+    password: string,
+  ): Promise<{ success: boolean; message: string }> {
+    const response = await axios.post(
+      `/api/patients/${id}/account/reset-password`,
+      { password },
+    );
+    return response.data;
+  },
+
+  async setAppAccountStatus(
+    id: number,
+    isActive: boolean,
+  ): Promise<{ success: boolean; message: string; data: PatientAppAccount }> {
+    const response = await axios.patch(`/api/patients/${id}/account/status`, {
+      is_active: isActive,
+    });
+    return response.data;
+  },
+
   // Helper: Format phone
   formatPhone(phone: string | null): string {
     if (!phone) return "-";
