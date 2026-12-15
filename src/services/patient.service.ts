@@ -21,6 +21,13 @@ import type {
   PATIENT_TYPE_COLORS,
 } from "@/types/patient";
 
+export interface PatientAppAccount {
+  has_account: boolean;
+  email?: string;
+  is_active?: boolean;
+  created_at?: string | null;
+}
+
 const patientService = {
   // Get list of patients with filters
   async getPatients(
@@ -220,6 +227,23 @@ const patientService = {
     }
 
     return `${age} tahun`;
+  },
+
+  // Patient mobile-app account
+  async getAppAccount(id: number): Promise<{
+    success: boolean;
+    data: PatientAppAccount;
+  }> {
+    const response = await axios.get(`/api/patients/${id}/account`);
+    return response.data;
+  },
+
+  async createAppAccount(
+    id: number,
+    payload: { email: string; password: string },
+  ): Promise<{ success: boolean; message: string }> {
+    const response = await axios.post(`/api/patients/${id}/account`, payload);
+    return response.data;
   },
 
   // Helper: Format phone

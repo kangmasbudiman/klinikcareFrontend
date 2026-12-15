@@ -48,6 +48,7 @@ import {
 import type { Patient } from "@/types/patient";
 import type { MedicalRecord } from "@/types/medical-record";
 import patientService from "@/services/patient.service";
+import { PatientAppAccountCard } from "@/components/patients";
 import medicalRecordService from "@/services/medical-record.service";
 import { formatDate } from "@/lib/utils";
 
@@ -420,6 +421,13 @@ export default function PatientDetailPage() {
               </div>
             </CardContent>
           </Card>
+
+          <div className="mt-6">
+            <PatientAppAccountCard
+              patientId={patient.id}
+              defaultEmail={patient.email}
+            />
+          </div>
         </motion.div>
 
         {/* Medical History */}
