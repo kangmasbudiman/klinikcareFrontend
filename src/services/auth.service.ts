@@ -41,6 +41,34 @@ export interface MessageResponse {
 // Auth service functions
 const authService = {
   /**
+   * Send a 6-digit password reset code to the given email.
+   * The API answers the same way whether or not the email exists.
+   */
+  async forgotPassword(email: string): Promise<MessageResponse> {
+    const response = await api.post<MessageResponse>(
+      "/api/auth/forgot-password",
+      { email },
+    );
+    return response.data;
+  },
+
+  /**
+   * Set a new password using the emailed code.
+   */
+  async resetPassword(payload: {
+    email: string;
+    code: string;
+    password: string;
+    password_confirmation: string;
+  }): Promise<MessageResponse> {
+    const response = await api.post<MessageResponse>(
+      "/api/auth/reset-password",
+      payload,
+    );
+    return response.data;
+  },
+
+  /**
    * Login user with email and password
    */
   async login(credentials: LoginCredentials): Promise<LoginResponse> {
