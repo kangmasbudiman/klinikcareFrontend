@@ -612,7 +612,7 @@ export default function DashboardPage() {
       >
         <div>
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
-            Selamat Datang, {user?.name?.split(" ")[0]}!
+            Selamat Datang, {user?.name}!
           </h1>
           <p className="text-muted-foreground mt-1">
             {user?.role ? ROLE_LABELS[user.role as UserRole] : ""} &bull;

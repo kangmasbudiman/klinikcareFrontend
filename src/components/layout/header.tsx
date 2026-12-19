@@ -354,7 +354,7 @@ export function Header({ onMenuClick, sidebarCollapsed }: HeaderProps) {
         ) : null}
         <div className="min-w-0">
           <p className="truncate text-[15px] font-semibold leading-tight tracking-tight">
-            {greeting}, {user?.name?.split(" ")[0] ?? ""} 👋
+            {greeting}, {user?.name ?? ""} 👋
           </p>
           <div className="mt-0.5 flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
             <span className="shrink-0">{current?.section ?? "Clinexa"}</span>
