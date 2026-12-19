@@ -1,16 +1,27 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Building2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getClinicCode, setClinicCode } from "@/lib/clinic-code";
 
+/** Halaman pemasaran Clinexa sendiri: tidak terikat ke klinik mana pun. */
+const OPEN_PATHS = ["/landing", "/logo-preview"];
+
 /**
- * Halaman publik (kiosk, layar antrian, landing) butuh kode klinik.
+ * Halaman publik milik klinik (kiosk, layar antrian) butuh kode klinik.
  * Bila belum ada di URL (?clinic=KODE) atau perangkat, minta sekali.
  */
 export function ClinicCodeGate({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const open = OPEN_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  if (open) return <>{children}</>;
+  return <ClinicCodePrompt>{children}</ClinicCodePrompt>;
+}
+
+function ClinicCodePrompt({ children }: { children: React.ReactNode }) {
   const [code, setCode] = useState<string | null | undefined>(undefined);
   const [input, setInput] = useState("");
   const [invalid, setInvalid] = useState(false);
