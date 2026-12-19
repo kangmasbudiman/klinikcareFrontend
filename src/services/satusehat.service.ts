@@ -96,6 +96,8 @@ export interface SatuSehatEncounter {
   resources: Record<string, number>;
   warnings: string[];
   dispense: { total: number; sent: number; failed: number; error: string | null } | null;
+  /** Hasil lab/radiologi ber-LOINC pada kunjungan */
+  results: { total: number; sent: number; failed: number; error: string | null } | null;
 }
 
 export interface RemoteReference {
@@ -210,6 +212,9 @@ export function createSatuSehatService(base = "/api/satusehat") {
   },
   async sendDispense(medicalRecordId: number) {
     return (await api.post<Result>(`${base}/encounters/${medicalRecordId}/dispense`)).data;
+  },
+  async sendResults(medicalRecordId: number) {
+    return (await api.post<Result>(`${base}/encounters/${medicalRecordId}/results`)).data;
   },
   async searchKfa(keyword: string) {
     return (await api.get<Result<KfaProduct[]>>(`${base}/kfa`, { params: { keyword } })).data.data;

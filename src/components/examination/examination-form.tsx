@@ -17,6 +17,7 @@ import {
   History,
   Loader2,
   NotebookPen,
+  FlaskConical,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -33,6 +34,7 @@ import {
 } from "./prescription-form";
 import { ServiceInput, type ServiceItemData } from "./service-input";
 import { CpptForm } from "./cppt-form";
+import { LabResultsPanel } from "./lab-results-panel";
 import { AnamnesisTextareaField } from "./anamnesis-textarea-field";
 import { DiagnosisInput, type DiagnosisData } from "./diagnosis-input";
 import { PatientHistoryModal } from "./patient-history-modal";
@@ -60,6 +62,7 @@ export function ExaminationForm({
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [activeTab, setActiveTab] = useState("anamnesis");
+  const [resultsRefresh, setResultsRefresh] = useState(0);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [anamnesisRecordingField, setAnamnesisRecordingField] = useState<
     string | null
@@ -180,6 +183,7 @@ export function ExaminationForm({
             notes: d.notes || null,
           })),
         services: services.map((s) => ({
+          service_id: s.service_id ?? null,
           service_name: s.service_name,
           quantity: s.quantity,
           unit_price: s.unit_price,
@@ -191,6 +195,7 @@ export function ExaminationForm({
         payload,
       );
       onUpdate(response.data);
+      setResultsRefresh((n) => n + 1);
 
       // Save prescription if there are items
       if (
@@ -244,6 +249,11 @@ export function ExaminationForm({
       setIsLoading(false);
     }
   };
+
+  // Layanan di form berbeda dengan yang tersimpan → tab Penunjang belum mencerminkannya
+  const savedServiceIds = (medicalRecord.services ?? []).map((s) => s.service_id ?? 0).sort().join(",");
+  const formServiceIds = services.map((s) => s.service_id ?? 0).sort().join(",");
+  const hasUnsavedSupportServices = savedServiceIds !== formServiceIds;
 
   const patient = medicalRecord.patient;
 
@@ -366,7 +376,7 @@ export function ExaminationForm({
         transition={{ delay: 0.1 }}
       >
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-6">
+          <TabsList className="grid w-full grid-cols-7">
             <TabsTrigger value="anamnesis" className="gap-1">
               <ClipboardList className="h-4 w-4" />
               <span className="hidden sm:inline">Anamnesis</span>
@@ -378,6 +388,10 @@ export function ExaminationForm({
             <TabsTrigger value="diagnosis" className="gap-1">
               <FileText className="h-4 w-4" />
               <span className="hidden sm:inline">Diagnosis</span>
+            </TabsTrigger>
+            <TabsTrigger value="results" className="gap-1">
+              <FlaskConical className="h-4 w-4" />
+              <span className="hidden sm:inline">Penunjang</span>
             </TabsTrigger>
             <TabsTrigger value="prescription" className="gap-1">
               <Pill className="h-4 w-4" />
@@ -550,6 +564,15 @@ export function ExaminationForm({
               items={services}
               onChange={setServices}
               departmentId={medicalRecord.department_id}
+            />
+          </TabsContent>
+
+          {/* Hasil pemeriksaan penunjang (lab/radiologi) */}
+          <TabsContent value="results" className="mt-4">
+            <LabResultsPanel
+              medicalRecordId={medicalRecord.id}
+              refreshKey={resultsRefresh}
+              hasUnsavedServices={hasUnsavedSupportServices}
             />
           </TabsContent>
 

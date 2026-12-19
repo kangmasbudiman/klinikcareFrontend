@@ -19,6 +19,7 @@ import {
   RefreshCw,
   Save,
   Eye,
+  FlaskConical,
   Search,
   Send,
   ShieldCheck,
@@ -1183,6 +1184,19 @@ function EncountersTab({ enabled }: { enabled: boolean }) {
     }
   };
 
+  const sendResults = async (row: SatuSehatEncounter) => {
+    setSendingId(row.id);
+    try {
+      const res = await svc.sendResults(row.id);
+      toast.success(res.message);
+    } catch (error) {
+      toast.error(errorMessage(error, "Gagal mengirim hasil pemeriksaan"));
+    } finally {
+      setSendingId(null);
+      load();
+    }
+  };
+
   const sendOne = async (row: SatuSehatEncounter) => {
     setSendingId(row.id);
     try {
@@ -1270,7 +1284,7 @@ function EncountersTab({ enabled }: { enabled: boolean }) {
           <div>
             <CardTitle className="text-base">Kunjungan ke SATUSEHAT</CardTitle>
             <CardDescription>
-              Kunjungan yang selesai dikirim otomatis: Encounter, diagnosis ICD-10, tindakan ICD-9-CM, tanda vital, serta resep &amp; penyerahan obat (KFA).
+              Kunjungan yang selesai dikirim otomatis: Encounter, diagnosis ICD-10, tindakan ICD-9-CM, tanda vital, resep &amp; penyerahan obat (KFA), serta hasil lab/radiologi (LOINC).
             </CardDescription>
           </div>
           {!readOnly && (
@@ -1456,6 +1470,26 @@ function EncountersTab({ enabled }: { enabled: boolean }) {
                                   Kirim obat
                                 </Button>
                               )}
+                            {!readOnly &&
+                              enabled &&
+                              row.satusehat_status === "sent" &&
+                              row.results &&
+                              row.results.sent < row.results.total && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  disabled={sendingId !== null || !!batch}
+                                  onClick={() => sendResults(row)}
+                                  className="ml-2 mt-1 whitespace-nowrap"
+                                >
+                                  {sendingId === row.id ? (
+                                    <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />
+                                  ) : (
+                                    <FlaskConical className="mr-1 h-3.5 w-3.5" />
+                                  )}
+                                  Kirim hasil lab
+                                </Button>
+                              )}
                             {canSend && (
                               <Button
                                 size="sm"
@@ -1568,6 +1602,20 @@ function SentDetails({ row }: { row: SatuSehatEncounter }) {
         >
           Penyerahan obat: {row.dispense.sent}/{row.dispense.total} terkirim
           {row.dispense.error && <div className="mt-0.5">{row.dispense.error}</div>}
+        </div>
+      )}
+      {row.results && (
+        <div
+          className={
+            row.results.failed > 0
+              ? "text-red-600"
+              : row.results.sent === row.results.total
+                ? "text-emerald-700"
+                : "text-amber-600"
+          }
+        >
+          Hasil lab/radiologi: {row.results.sent}/{row.results.total} terkirim
+          {row.results.error && <div className="mt-0.5">{row.results.error}</div>}
         </div>
       )}
       {row.warnings?.map((w) => (
