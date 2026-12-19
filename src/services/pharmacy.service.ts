@@ -1,4 +1,5 @@
 import api from "@/lib/axios";
+import type { KfaProduct } from "@/services/satusehat.service";
 import type {
   Supplier,
   SupplierPayload,
@@ -176,6 +177,14 @@ export const medicineCategoryService = {
 // =====================
 
 export const medicineService = {
+  /** Rekomendasi kode KFA dari katalog Kemenkes (butuh koneksi SATUSEHAT klinik). */
+  async searchKfa(keyword: string): Promise<KfaProduct[]> {
+    const res = await api.get<{ success: boolean; data: KfaProduct[] }>("/api/medicines/kfa-search", {
+      params: { keyword },
+    });
+    return res.data.data;
+  },
+
   async getMedicines(
     filters: MedicineFilters = {},
   ): Promise<MedicineListResponse> {

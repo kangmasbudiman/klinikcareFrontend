@@ -84,6 +84,8 @@ export interface Medicine {
   description: string | null;
   requires_prescription: boolean;
   is_active: boolean;
+  kfa_code?: string | null;
+  kfa_name?: string | null;
   current_stock: number;
   stock_status: "out_of_stock" | "low" | "normal" | "overstock";
   stock_status_label?: string;
@@ -114,6 +116,8 @@ export interface MedicinePayload {
   description?: string;
   requires_prescription?: boolean;
   is_active?: boolean;
+  kfa_code?: string | null;
+  kfa_name?: string | null;
 }
 
 export interface CalculatePricePayload {

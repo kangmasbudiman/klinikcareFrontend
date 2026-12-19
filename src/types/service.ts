@@ -28,6 +28,8 @@ export interface Service {
   requires_appointment: boolean;
   icon: string | null;
   color: string | null;
+  loinc_code?: string | null;
+  loinc_display?: string | null;
   category_label: string;
   formatted_base_price: string;
   formatted_total_price: string;
@@ -68,6 +70,8 @@ export interface ServicePayload {
   requires_appointment?: boolean;
   icon?: string;
   color?: string;
+  loinc_code?: string | null;
+  loinc_display?: string | null;
 }
 
 // API Response types

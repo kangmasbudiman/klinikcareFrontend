@@ -42,6 +42,7 @@ import type { Department } from "@/types/department";
 import serviceService from "@/services/service.service";
 import departmentService from "@/services/department.service";
 import { ServiceIcon } from "./service-icon";
+import { LoincSuggest } from "@/components/satusehat/loinc-suggest";
 
 interface ServiceModalProps {
   open: boolean;
@@ -84,10 +85,16 @@ export function ServiceModal({
       requires_appointment: false,
       icon: "stethoscope",
       color: "blue",
+      loinc_code: null,
+      loinc_display: null,
     },
   });
 
   const watchedColor = watch("color");
+  const watchedCategory = watch("category");
+  const watchedName = watch("name");
+  const watchedLoincCode = watch("loinc_code");
+  const watchedLoincDisplay = watch("loinc_display");
   const watchedIcon = watch("icon");
   const watchedIsActive = watch("is_active");
   const watchedRequiresAppointment = watch("requires_appointment");
@@ -127,6 +134,8 @@ export function ServiceModal({
           requires_appointment: service.requires_appointment,
           icon: service.icon || "stethoscope",
           color: service.color || "blue",
+          loinc_code: service.loinc_code ?? null,
+          loinc_display: service.loinc_display ?? null,
         });
       } else {
         reset({
@@ -143,6 +152,8 @@ export function ServiceModal({
           requires_appointment: false,
           icon: "stethoscope",
           color: "blue",
+          loinc_code: null,
+          loinc_display: null,
         });
       }
     }
@@ -151,9 +162,12 @@ export function ServiceModal({
   const onSubmit = async (data: ServiceFormData) => {
     setIsSubmitting(true);
     try {
+      const usesLoinc = data.category === "laboratorium" || data.category === "radiologi";
       const payload = {
         ...data,
         department_id: data.department_id || null,
+        loinc_code: usesLoinc ? data.loinc_code ?? null : null,
+        loinc_display: usesLoinc ? data.loinc_display ?? null : null,
       };
 
       if (isEdit && service) {
@@ -359,6 +373,19 @@ export function ServiceModal({
               </div>
             </motion.div>
           </div>
+
+          {(watchedCategory === "laboratorium" || watchedCategory === "radiologi") && (
+            <LoincSuggest
+              key={`${service?.id ?? "new"}-${watchedCategory}`}
+              query={watchedName ?? ""}
+              category={watchedCategory}
+              value={{ loinc_code: watchedLoincCode ?? null, loinc_display: watchedLoincDisplay ?? null }}
+              onChange={(v) => {
+                setValue("loinc_code", v.loinc_code);
+                setValue("loinc_display", v.loinc_display);
+              }}
+            />
+          )}
 
           {/* Description Field */}
           <motion.div

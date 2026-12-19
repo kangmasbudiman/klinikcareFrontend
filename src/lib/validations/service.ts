@@ -51,6 +51,8 @@ export const serviceSchema = z.object({
     .max(20, "Warna maksimal 20 karakter")
     .optional()
     .or(z.literal("")),
+  loinc_code: z.string().nullable().optional(),
+  loinc_display: z.string().nullable().optional(),
 });
 
 export type ServiceFormData = z.infer<typeof serviceSchema>;

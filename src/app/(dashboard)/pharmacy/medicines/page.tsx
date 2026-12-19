@@ -61,6 +61,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
+import { KfaSuggest } from "@/components/satusehat/kfa-suggest";
 import {
   medicineService,
   medicineCategoryService,
@@ -116,6 +117,8 @@ export default function MedicinesPage() {
     description: "",
     requires_prescription: false,
     is_active: true,
+    kfa_code: null,
+    kfa_name: null,
   });
 
   // Calculated prices state
@@ -208,6 +211,8 @@ export default function MedicinesPage() {
         description: medicine.description || "",
         requires_prescription: medicine.requires_prescription,
         is_active: medicine.is_active,
+        kfa_code: medicine.kfa_code ?? null,
+        kfa_name: medicine.kfa_name ?? null,
       });
       setCalculatedPrices({
         price_before_ppn: medicine.price_before_ppn || 0,
@@ -236,6 +241,8 @@ export default function MedicinesPage() {
         description: "",
         requires_prescription: false,
         is_active: true,
+        kfa_code: null,
+        kfa_name: null,
       });
       setCalculatedPrices({
         price_before_ppn: 0,
@@ -752,6 +759,14 @@ export default function MedicinesPage() {
                   placeholder="Acetaminophen"
                 />
               </div>
+
+              <KfaSuggest
+                key={selectedMedicine?.id ?? "new"}
+                query={formData.name}
+                value={{ kfa_code: formData.kfa_code ?? null, kfa_name: formData.kfa_name ?? null }}
+                onChange={(kfa) => setFormData((f) => ({ ...f, ...kfa }))}
+                search={medicineService.searchKfa}
+              />
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
