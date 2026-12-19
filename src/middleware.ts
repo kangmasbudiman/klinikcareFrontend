@@ -5,6 +5,7 @@ import type { NextRequest } from "next/server";
 const publicRoutes = [
   "/login",
   "/forgot-password",
+  "/daftar-klinik",
   "/reset-password",
   "/kiosk",
   "/queue/display",

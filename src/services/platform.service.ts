@@ -7,6 +7,8 @@ export interface PlatformClinic {
   code: string;
   name: string;
   plan: ClinicPlan;
+  /** platform = didaftarkan pemilik aplikasi, self_signup = daftar sendiri (trial) */
+  registered_via: "platform" | "self_signup";
   is_active: boolean;
   is_subscription_valid: boolean;
   subscription_ends_at: string | null;

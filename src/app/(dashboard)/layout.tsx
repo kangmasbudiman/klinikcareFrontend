@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
 import { PageTransition } from "@/components/layout/page-transition";
+import { TrialBanner } from "@/components/layout/trial-banner";
 import { useAuth } from "@/providers/auth-provider";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -81,6 +82,7 @@ export default function DashboardLayout({
         )}
       >
         <div className="p-6">
+          {!isPlatformAdmin && <TrialBanner clinic={user?.clinic} />}
           <PageTransition>{children}</PageTransition>
         </div>
       </main>

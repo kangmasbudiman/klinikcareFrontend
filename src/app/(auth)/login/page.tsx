@@ -264,7 +264,15 @@ export default function LoginPage() {
               </motion.div>
             </form>
 
-        
+            <div className="mt-6 rounded-xl border border-primary-100 bg-primary-50/60 px-4 py-3 text-center text-sm text-gray-700">
+              Belum memakai Clinexa?{" "}
+              <Link
+                href="/daftar-klinik"
+                className="font-semibold text-primary-600 hover:underline"
+              >
+                Daftarkan klinik Anda, coba gratis
+              </Link>
+            </div>
           </div>
         </div>
       </div>

@@ -252,7 +252,14 @@ export default function PlatformClinicsPage() {
                     <TableRow key={c.id}>
                       <TableCell>
                         <div className="font-medium">{c.name}</div>
-                        <div className="text-xs text-muted-foreground font-mono">{c.code}</div>
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <span className="font-mono">{c.code}</span>
+                          {c.registered_via === "self_signup" && (
+                            <Badge variant="outline" className="px-1.5 py-0 text-[10px] font-normal">
+                              Daftar mandiri
+                            </Badge>
+                          )}
+                        </div>
                       </TableCell>
                       <TableCell>{PLAN_LABELS[c.plan] ?? c.plan}</TableCell>
                       <TableCell>{formatDate(c.subscription_ends_at)}</TableCell>
