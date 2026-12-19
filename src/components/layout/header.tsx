@@ -146,11 +146,11 @@ export function Header({ onMenuClick, sidebarCollapsed }: HeaderProps) {
   return (
     <header
       className={cn(
-        "fixed top-0 right-0 z-30 h-16 border-b border-border",
-        "bg-card/95 backdrop-blur-md supports-[backdrop-filter]:bg-card/80",
-        "flex items-center justify-between px-4 md:px-6",
+        "fixed top-0 right-0 z-30 h-20",
+        "bg-background/80 backdrop-blur-md",
+        "flex items-center justify-between px-6",
         "transition-all duration-300",
-        sidebarCollapsed ? "left-20" : "left-[280px]",
+        sidebarCollapsed ? "left-28" : "left-[288px]",
       )}
     >
       {/* Left side */}
@@ -178,7 +178,7 @@ export function Header({ onMenuClick, sidebarCollapsed }: HeaderProps) {
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   placeholder="Cari pasien, dokter, atau menu..."
-                  className="pl-10 pr-10 bg-muted/50 border-0 focus-visible:ring-1 focus-visible:ring-primary"
+                  className="h-11 rounded-full border-0 bg-card pl-10 pr-10 shadow focus-visible:ring-1 focus-visible:ring-ring"
                   autoFocus
                 />
                 <Button
@@ -195,7 +195,7 @@ export function Header({ onMenuClick, sidebarCollapsed }: HeaderProps) {
                 variant="ghost"
                 size="icon"
                 onClick={() => setShowSearch(true)}
-                className="hover:bg-muted"
+                className="h-10 w-10 rounded-full bg-card shadow hover:bg-accent"
               >
                 <Search className="h-5 w-5" />
               </Button>
@@ -205,14 +205,14 @@ export function Header({ onMenuClick, sidebarCollapsed }: HeaderProps) {
       </div>
 
       {/* Right side */}
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-2">
         {/* Theme toggle */}
         {mounted && (
           <Button
             variant="ghost"
             size="icon"
             onClick={toggleTheme}
-            className="hover:bg-muted relative"
+            className="relative h-10 w-10 rounded-full bg-card shadow hover:bg-accent"
           >
             <AnimatePresence mode="wait">
               {resolvedTheme === "dark" ? (
@@ -248,7 +248,7 @@ export function Header({ onMenuClick, sidebarCollapsed }: HeaderProps) {
               <Button
                 variant="ghost"
                 size="icon"
-                className="relative hover:bg-muted"
+                className="relative h-10 w-10 rounded-full bg-card shadow hover:bg-accent"
               >
                 {soundEnabled ? (
                   <Volume2 className="h-5 w-5" />
@@ -410,7 +410,7 @@ export function Header({ onMenuClick, sidebarCollapsed }: HeaderProps) {
               variant="ghost"
               size="icon"
               className={cn(
-                "relative hover:bg-muted",
+                "relative h-10 w-10 rounded-full bg-card shadow hover:bg-accent",
                 isRinging && "animate-pulse",
               )}
             >
@@ -568,9 +568,9 @@ export function Header({ onMenuClick, sidebarCollapsed }: HeaderProps) {
           <DropdownMenuTrigger asChild>
             <Button
               variant="ghost"
-              className="relative h-10 w-10 rounded-full hover:bg-muted"
+              className="relative h-11 w-11 rounded-full bg-card p-0.5 shadow hover:bg-accent"
             >
-              <Avatar className="h-9 w-9 ring-2 ring-border">
+              <Avatar className="h-10 w-10">
                 <AvatarImage src={user?.avatar} alt={user?.name} />
                 <AvatarFallback className="bg-primary text-primary-foreground font-semibold text-sm">
                   {user?.name ? getInitials(user.name) : "U"}

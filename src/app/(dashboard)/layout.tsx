@@ -77,11 +77,11 @@ export default function DashboardLayout({
       {/* Main content */}
       <main
         className={cn(
-          "pt-16 min-h-screen transition-all duration-300",
-          sidebarCollapsed ? "pl-20" : "pl-[280px]",
+          "min-h-screen pt-20 transition-all duration-300",
+          sidebarCollapsed ? "pl-28" : "pl-[288px]",
         )}
       >
-        <div className="p-6">
+        <div className="mx-auto max-w-[1560px] px-6 pb-8 pt-2">
           {!isPlatformAdmin && <TrialBanner clinic={user?.clinic} />}
           <PageTransition>{children}</PageTransition>
         </div>

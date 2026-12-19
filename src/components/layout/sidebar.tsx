@@ -65,17 +65,16 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
     <TooltipProvider delayDuration={0}>
       <motion.aside
         initial={false}
-        animate={{ width: isCollapsed ? 80 : 280 }}
+        animate={{ width: isCollapsed ? 80 : 256 }}
         transition={{ duration: 0.3, ease: "easeInOut" }}
         className={cn(
-          "fixed left-0 top-0 z-40 h-screen",
-          "flex flex-col",
-          "bg-card border-r border-border",
-          "shadow-sm",
+          "fixed left-4 top-4 bottom-4 z-40",
+          "flex flex-col overflow-hidden rounded-[22px]",
+          "bg-card shadow-lg dark:border dark:border-border",
         )}
       >
         {/* Logo */}
-        <div className="flex h-16 items-center justify-between px-4 border-b border-border">
+        <div className="flex h-16 items-center justify-between px-4">
           <AnimatePresence mode="wait">
             {isCollapsed ? (
               <motion.div
@@ -119,7 +118,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
               variant="ghost"
               size="icon"
               onClick={onToggle}
-              className="h-8 w-8 hover:bg-muted"
+              className="h-8 w-8 rounded-full hover:bg-muted"
             >
               <ChevronLeft className="h-4 w-4" />
             </Button>
@@ -128,7 +127,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
 
         {/* Collapse button when collapsed */}
         {isCollapsed && (
-          <div className="flex justify-center py-2 border-b border-border">
+          <div className="flex justify-center py-2">
             <Button
               variant="ghost"
               size="icon"
@@ -141,18 +140,18 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
         )}
 
         {/* Navigation */}
-        <ScrollArea className="flex-1 px-3 py-4">
-          <nav className="space-y-2">
+        <ScrollArea className="flex-1 px-3 py-2">
+          <nav className="space-y-1">
             {navigation.map((section: NavSection) => (
-              <div key={section.title} className="mb-4">
+              <div key={section.title} className="mb-3">
                 {!isCollapsed && (
                   <button
                     onClick={() => toggleSection(section.title)}
                     className={cn(
-                      "flex items-center justify-between w-full px-3 py-2 mb-1",
-                      "text-xs font-semibold uppercase tracking-wider",
+                      "flex items-center justify-between w-full px-3 py-1.5 mb-0.5",
+                      "text-[11px] font-semibold uppercase tracking-[0.08em]",
                       "text-muted-foreground hover:text-foreground",
-                      "rounded-md hover:bg-muted/50 transition-colors",
+                      "rounded-full transition-colors",
                     )}
                   >
                     <span>{section.title}</span>
@@ -195,13 +194,13 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
         </ScrollArea>
 
         {/* User Profile */}
-        <div className="border-t border-border p-4 bg-muted/30">
+        <div className="m-3 rounded-2xl bg-primary p-3 text-primary-foreground">
           <div
             className={cn("flex items-center gap-3", isCollapsed && "flex-col")}
           >
-            <Avatar className="h-10 w-10 ring-2 ring-primary/20 shadow-sm">
+            <Avatar className="h-10 w-10 ring-2 ring-brand">
               <AvatarImage src={user?.avatar} alt={user?.name} />
-              <AvatarFallback className="bg-primary text-primary-foreground font-semibold">
+              <AvatarFallback className="bg-brand text-brand-foreground font-semibold">
                 {user?.name ? getInitials(user.name) : "U"}
               </AvatarFallback>
             </Avatar>
@@ -214,7 +213,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
                   className="flex-1 min-w-0"
                 >
                   <p className="text-sm font-medium truncate">{user?.name}</p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-primary-foreground/60">
                     {user?.is_platform_admin
                       ? "Admin Platform"
                       : user?.role
@@ -231,7 +230,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
                     variant="ghost"
                     size="icon"
                     onClick={logout}
-                    className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                    className="h-8 w-8 rounded-full text-primary-foreground/70 hover:bg-primary-foreground/10 hover:text-primary-foreground"
                   >
                     <LogOut className="h-4 w-4" />
                   </Button>
@@ -243,7 +242,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
                 variant="ghost"
                 size="icon"
                 onClick={logout}
-                className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                className="h-8 w-8 rounded-full text-primary-foreground/70 hover:bg-primary-foreground/10 hover:text-primary-foreground"
               >
                 <LogOut className="h-4 w-4" />
               </Button>
@@ -268,27 +267,18 @@ function NavLink({ item, isActive, isCollapsed }: NavLinkProps) {
     <Link
       href={item.href}
       className={cn(
-        "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium",
+        "flex items-center gap-3 rounded-full px-3.5 py-2.5 text-[14.5px] font-medium",
         "transition-all duration-200 relative",
         isCollapsed && "justify-center px-2",
         isActive
-          ? "bg-primary text-primary-foreground shadow-md"
-          : "text-muted-foreground hover:text-foreground hover:bg-muted",
+          ? "bg-brand text-brand-foreground font-semibold"
+          : "text-foreground/80 hover:text-foreground hover:bg-muted",
       )}
     >
-      {/* Active indicator */}
-      {isActive && !isCollapsed && (
-        <motion.div
-          layoutId="activeIndicator"
-          className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-primary-foreground rounded-r-full"
-          initial={false}
-          transition={{ type: "spring", stiffness: 500, damping: 30 }}
-        />
-      )}
       <Icon
         className={cn(
-          "h-5 w-5 shrink-0",
-          isActive ? "text-primary-foreground" : "",
+          "h-[18px] w-[18px] shrink-0",
+          isActive ? "text-brand-foreground" : "",
         )}
       />
       <AnimatePresence mode="wait">

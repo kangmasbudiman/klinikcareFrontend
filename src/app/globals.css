@@ -1,20 +1,21 @@
 @import "tailwindcss";
 
 @theme {
-    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-sans: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
 
-    /* Primary Colors - Medical Blue */
-    --color-primary-50: oklch(0.97 0.01 250);
-    --color-primary-100: oklch(0.93 0.03 250);
-    --color-primary-200: oklch(0.86 0.06 250);
-    --color-primary-300: oklch(0.76 0.1 250);
-    --color-primary-400: oklch(0.66 0.15 250);
-    --color-primary-500: oklch(0.55 0.2 255);
-    --color-primary-600: oklch(0.5 0.22 255);
-    --color-primary-700: oklch(0.45 0.2 255);
-    --color-primary-800: oklch(0.4 0.18 255);
-    --color-primary-900: oklch(0.35 0.15 255);
-    --color-primary-950: oklch(0.25 0.12 255);
+    /* Skala "primary-*" = netral hangat (arang). Dipakai untuk ikon, gradien
+       header, dan latar gelap ber-teks putih; aksen lime ada di --color-brand. */
+    --color-primary-50: oklch(0.975 0.004 85);
+    --color-primary-100: oklch(0.945 0.006 85);
+    --color-primary-200: oklch(0.885 0.008 85);
+    --color-primary-300: oklch(0.78 0.01 85);
+    --color-primary-400: oklch(0.62 0.01 85);
+    --color-primary-500: oklch(0.42 0.008 85);
+    --color-primary-600: oklch(0.34 0.006 85);
+    --color-primary-700: oklch(0.27 0.005 85);
+    --color-primary-800: oklch(0.22 0.004 85);
+    --color-primary-900: oklch(0.18 0.003 85);
+    --color-primary-950: oklch(0.14 0.002 85);
 
     /* Success Green */
     --color-success-500: oklch(0.65 0.2 145);
@@ -24,7 +25,19 @@
     --color-warning-500: oklch(0.75 0.15 65);
     --color-warning-600: oklch(0.65 0.18 65);
 
-    --radius: 0.5rem;
+    /* Sudut membulat besar */
+    --radius: 1.25rem;
+    --radius-sm: 0.5rem;
+    --radius-md: 0.75rem;
+    --radius-lg: 0.875rem;
+    --radius-xl: 1.25rem;
+    --radius-2xl: 1.5rem;
+
+    /* Bayangan lembut */
+    --shadow-sm: 0 1px 2px #2824180a;
+    --shadow: 0 1px 2px #2824180a, 0 10px 26px -18px #2824182e;
+    --shadow-md: 0 1px 2px #2824180a, 0 10px 26px -18px #2824182e;
+    --shadow-lg: 0 2px 6px #2824180f, 0 30px 64px -24px #2824184d;
 
     /* Sidebar width */
     --sidebar-width: 280px;
@@ -50,76 +63,95 @@
     --color-border: var(--color-border);
     --color-input: var(--color-input);
     --color-ring: var(--color-ring);
+    --color-brand: var(--color-brand);
+    --color-brand-foreground: var(--color-brand-foreground);
+    --color-brand-soft: var(--color-brand-soft);
+    --color-brand-text: var(--color-brand-text);
 }
 
-/* Light theme (default) */
+/* Tema terang: latar krem hangat, kartu putih, aksi hitam, aksen lime */
 :root {
-    --color-background: oklch(0.98 0.005 260);
-    --color-foreground: oklch(0.15 0.02 260);
+    --color-background: #f1efea;
+    --color-foreground: #161514;
 
-    --color-card: oklch(1 0 0);
-    --color-card-foreground: oklch(0.15 0.02 260);
+    --color-card: #fdfdfd;
+    --color-card-foreground: #161514;
 
-    --color-popover: oklch(1 0 0);
-    --color-popover-foreground: oklch(0.15 0.02 260);
+    --color-popover: #fdfdfd;
+    --color-popover-foreground: #161514;
 
-    --color-primary: oklch(0.5 0.22 255);
-    --color-primary-foreground: oklch(0.98 0 0);
+    --color-primary: #151515;
+    --color-primary-foreground: #fafaf8;
 
-    --color-secondary: oklch(0.96 0.01 260);
-    --color-secondary-foreground: oklch(0.2 0.02 260);
+    --color-secondary: #f4f3ef;
+    --color-secondary-foreground: #161514;
 
-    --color-muted: oklch(0.96 0.01 260);
-    --color-muted-foreground: oklch(0.5 0.02 260);
+    --color-muted: #f4f3ef;
+    --color-muted-foreground: #67645e;
 
-    --color-accent: oklch(0.96 0.01 260);
-    --color-accent-foreground: oklch(0.2 0.02 260);
+    --color-accent: #ebe9e3;
+    --color-accent-foreground: #161514;
 
-    --color-destructive: oklch(0.55 0.22 25);
-    --color-destructive-foreground: oklch(0.98 0 0);
+    --color-destructive: #b3261e;
+    --color-destructive-foreground: #fafaf8;
 
-    --color-border: oklch(0.92 0.01 260);
-    --color-input: oklch(0.92 0.01 260);
-    --color-ring: oklch(0.5 0.22 255);
+    --color-border: #1515141a;
+    --color-input: #15151426;
+    --color-ring: #5b7a12;
 
-    --color-sidebar-bg: oklch(0.98 0.005 260);
-    --color-sidebar-hover: oklch(0.94 0.01 260);
-    --color-sidebar-active: oklch(0.5 0.22 255);
+    --color-brand: #c5ee5c;
+    --color-brand-foreground: #141414;
+    --color-brand-soft: #eff9d4;
+    --color-brand-text: #4f6a0f;
+
+    --color-sidebar-bg: #fdfdfd;
+    --color-sidebar-hover: #f4f3ef;
+    --color-sidebar-active: #c5ee5c;
 }
 
-/* Dark theme */
+/* Tema gelap */
 .dark {
-    --color-background: oklch(0.13 0.02 260);
-    --color-foreground: oklch(0.95 0.005 260);
+    --color-background: #0c0b0a;
+    --color-foreground: #eeedea;
 
-    --color-card: oklch(0.18 0.02 260);
-    --color-card-foreground: oklch(0.95 0.005 260);
+    --color-card: #1a1917;
+    --color-card-foreground: #eeedea;
 
-    --color-popover: oklch(0.18 0.02 260);
-    --color-popover-foreground: oklch(0.95 0.005 260);
+    --color-popover: #1a1917;
+    --color-popover-foreground: #eeedea;
 
-    --color-primary: oklch(0.6 0.2 255);
-    --color-primary-foreground: oklch(0.15 0.02 260);
+    --color-primary: #eae8e4;
+    --color-primary-foreground: #141414;
 
-    --color-secondary: oklch(0.22 0.02 260);
-    --color-secondary-foreground: oklch(0.95 0.005 260);
+    --color-secondary: #23221f;
+    --color-secondary-foreground: #eeedea;
 
-    --color-muted: oklch(0.22 0.02 260);
-    --color-muted-foreground: oklch(0.65 0.02 260);
+    --color-muted: #23221f;
+    --color-muted-foreground: #aaa8a2;
 
-    --color-accent: oklch(0.22 0.02 260);
-    --color-accent-foreground: oklch(0.95 0.005 260);
+    --color-accent: #2c2b28;
+    --color-accent-foreground: #eeedea;
 
-    --color-destructive: oklch(0.5 0.2 25);
-    --color-destructive-foreground: oklch(0.95 0 0);
+    --color-destructive: #e5534b;
+    --color-destructive-foreground: #141414;
 
-    --color-border: oklch(0.28 0.02 260);
-    --color-input: oklch(0.28 0.02 260);
-    --color-ring: oklch(0.6 0.2 255);
+    --color-border: #eeeeec17;
+    --color-input: #eeeeec2b;
+    --color-ring: #c5ee5c;
 
-    --color-sidebar-bg: oklch(0.15 0.02 260);
-    --color-sidebar-hover: oklch(0.22 0.02 260);
-    --color-sidebar-active: oklch(0.55 0.2 255);
+    --color-brand: #c5ee5c;
+    --color-brand-foreground: #141414;
+    --color-brand-soft: #343a22;
+    --color-brand-text: #c5ee5c;
+
+    --color-sidebar-bg: #1a1917;
+    --color-sidebar-hover: #23221f;
+    --color-sidebar-active: #c5ee5c;
+
+    --shadow-sm: 0 1px 2px #0000004d;
+    --shadow: 0 1px 2px #0000004d;
+    --shadow-md: 0 1px 2px #0000004d;
+    --shadow-lg: 0 2px 6px #00000073, 0 40px 80px -28px #000000e6;
 }
 
 @layer base {
@@ -131,6 +163,12 @@
         background-color: var(--color-background);
         color: var(--color-foreground);
         font-family: var(--font-sans);
+    }
+
+    h1,
+    h2,
+    h3 {
+        letter-spacing: -0.02em;
     }
 }
 
