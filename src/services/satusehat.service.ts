@@ -58,6 +58,31 @@ export interface SatuSehatLog {
   created_at: string;
 }
 
+export type EncounterStatus = "pending" | "sending" | "sent" | "failed" | null;
+export type EncounterFilter = "all" | "unsent" | "pending" | "sent" | "failed";
+
+export interface SatuSehatEncounter {
+  id: number;
+  record_number: string;
+  visit_date: string | null;
+  completed_at: string | null;
+  patient: { id: number; name: string; medical_record_number: string } | null;
+  doctor: { id: number; name: string } | null;
+  department: { id: number; name: string } | null;
+  satusehat_status: EncounterStatus;
+  satusehat_encounter_id: string | null;
+  satusehat_error: string | null;
+  satusehat_attempts: number;
+  satusehat_sent_at: string | null;
+}
+
+export interface EncounterSummary {
+  unsent: number;
+  pending: number;
+  sent: number;
+  failed: number;
+}
+
 interface Result<T = unknown> {
   success: boolean;
   message: string;
@@ -101,6 +126,29 @@ const satusehatService = {
       await api.get<{ data: SatuSehatLog[]; meta: { current_page: number; last_page: number; total: number } }>(
         "/api/satusehat/logs",
         { params },
+      )
+    ).data;
+  },
+  async getEncounters(params: { page?: number; status?: EncounterFilter; search?: string } = {}) {
+    const { status, ...rest } = params;
+    return (
+      await api.get<{
+        data: SatuSehatEncounter[];
+        meta: { current_page: number; last_page: number; total: number };
+        summary: EncounterSummary;
+      }>("/api/satusehat/encounters", {
+        params: { ...rest, status: status && status !== "all" ? status : undefined },
+      })
+    ).data;
+  },
+  async sendEncounter(medicalRecordId: number) {
+    return (await api.post<Result>(`/api/satusehat/encounters/${medicalRecordId}/send`)).data;
+  },
+  async sendEncounterBatch(afterId = 0) {
+    return (
+      await api.post<Result<{ sent: number; failed: number; last_id: number; remaining: number }>>(
+        "/api/satusehat/encounters/send",
+        { after_id: afterId },
       )
     ).data;
   },

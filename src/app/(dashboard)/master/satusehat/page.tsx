@@ -10,6 +10,8 @@ import {
   PlugZap,
   RefreshCw,
   Save,
+  Search,
+  Send,
   ShieldCheck,
   XCircle,
 } from "lucide-react";
@@ -42,6 +44,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import satusehatService, {
+  type EncounterFilter,
+  type EncounterSummary,
+  type SatuSehatEncounter,
   type SatuSehatLog,
   type SatuSehatReadiness,
   type SatuSehatSettings,
@@ -70,8 +75,9 @@ function formatDateTime(value: string | null) {
 }
 
 /**
- * Integrasi SATUSEHAT tahap 1: kredensial klinik, tes koneksi, dan
- * penyiapan data (ID IHS dokter & pasien, poli sebagai Location).
+ * Integrasi SATUSEHAT: kredensial klinik, tes koneksi, penyiapan data
+ * (ID IHS dokter & pasien, poli sebagai Location), dan pengiriman
+ * kunjungan (Encounter + diagnosis + tanda vital).
  */
 export default function SatuSehatPage() {
   const [settings, setSettings] = useState<SatuSehatSettings | null>(null);
@@ -109,6 +115,7 @@ export default function SatuSehatPage() {
         <TabsList>
           <TabsTrigger value="connection">Koneksi</TabsTrigger>
           <TabsTrigger value="readiness">Kesiapan Data</TabsTrigger>
+          <TabsTrigger value="encounters">Kunjungan</TabsTrigger>
           <TabsTrigger value="logs">Log</TabsTrigger>
         </TabsList>
         <TabsContent value="connection" className="mt-4">
@@ -120,6 +127,9 @@ export default function SatuSehatPage() {
         </TabsContent>
         <TabsContent value="readiness" className="mt-4">
           <ReadinessTab configured={!!settings?.is_configured} />
+        </TabsContent>
+        <TabsContent value="encounters" className="mt-4">
+          <EncountersTab enabled={!!settings?.is_enabled && !!settings?.is_configured} />
         </TabsContent>
         <TabsContent value="logs" className="mt-4">
           <LogsTab />
@@ -283,7 +293,7 @@ function ConnectionTab({
             <div>
               <p className="text-sm font-medium">Aktifkan integrasi</p>
               <p className="text-xs text-muted-foreground">
-                Pengiriman data kunjungan otomatis hadir di tahap berikutnya.
+                Bila aktif, kunjungan yang selesai dikirim otomatis ke SATUSEHAT.
               </p>
             </div>
             <Switch
@@ -634,6 +644,272 @@ function Stat({
         {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
       </CardContent>
     </Card>
+  );
+}
+
+const ENCOUNTER_BADGE: Record<string, { label: string; className: string }> = {
+  sent: { label: "Terkirim", className: "bg-emerald-100 text-emerald-700 hover:bg-emerald-100" },
+  failed: { label: "Gagal", className: "bg-red-100 text-red-700 hover:bg-red-100" },
+  pending: { label: "Menunggu", className: "bg-amber-100 text-amber-700 hover:bg-amber-100" },
+  sending: { label: "Mengirim", className: "bg-sky-100 text-sky-700 hover:bg-sky-100" },
+  unsent: { label: "Belum dikirim", className: "bg-muted text-muted-foreground hover:bg-muted" },
+};
+
+function EncountersTab({ enabled }: { enabled: boolean }) {
+  const [rows, setRows] = useState<SatuSehatEncounter[] | null>(null);
+  const [summary, setSummary] = useState<EncounterSummary | null>(null);
+  const [status, setStatus] = useState<EncounterFilter>("all");
+  const [search, setSearch] = useState("");
+  const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const [lastPage, setLastPage] = useState(1);
+  const [sendingId, setSendingId] = useState<number | null>(null);
+  const [batch, setBatch] = useState<{ sent: number; failed: number } | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      const res = await satusehatService.getEncounters({ page, status, search: query || undefined });
+      setRows(res.data);
+      setSummary(res.summary);
+      setLastPage(res.meta.last_page);
+    } catch (error) {
+      toast.error(errorMessage(error, "Gagal memuat kunjungan"));
+    }
+  }, [page, status, query]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const sendOne = async (row: SatuSehatEncounter) => {
+    setSendingId(row.id);
+    try {
+      const res = await satusehatService.sendEncounter(row.id);
+      toast.success(res.message);
+    } catch (error) {
+      toast.error(errorMessage(error, "Gagal mengirim kunjungan"));
+    } finally {
+      setSendingId(null);
+      load();
+    }
+  };
+
+  const sendAll = async () => {
+    let afterId = 0;
+    const total = { sent: 0, failed: 0 };
+    setBatch(total);
+    try {
+      // Server memproses 10 kunjungan per panggilan
+      for (;;) {
+        const res = await satusehatService.sendEncounterBatch(afterId);
+        total.sent += res.data.sent;
+        total.failed += res.data.failed;
+        setBatch({ ...total });
+        if (res.data.remaining === 0 || res.data.last_id === afterId) break;
+        afterId = res.data.last_id;
+      }
+      const message = `${total.sent} kunjungan terkirim, ${total.failed} gagal.`;
+      if (total.failed) {
+        toast.warning(message + " Lihat kolom keterangan untuk penyebabnya.");
+      } else {
+        toast.success(message);
+      }
+    } catch (error) {
+      toast.error(errorMessage(error, "Pengiriman massal terhenti"));
+    } finally {
+      setBatch(null);
+      load();
+    }
+  };
+
+  const outstanding = summary ? summary.unsent + summary.failed + summary.pending : 0;
+
+  return (
+    <div className="space-y-4">
+      {!enabled && (
+        <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+          <p>
+            Integrasi belum aktif. Kunjungan baru tidak dikirim otomatis sampai kredensial diisi dan
+            &quot;Aktifkan integrasi&quot; dinyalakan di tab Koneksi.
+          </p>
+        </div>
+      )}
+
+      {summary && (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Stat title="Terkirim" value={String(summary.sent)} ok />
+          <Stat title="Gagal" value={String(summary.failed)} ok={summary.failed === 0} hint="Dicoba ulang otomatis" />
+          <Stat title="Menunggu" value={String(summary.pending)} ok hint="Dikirim di latar belakang" />
+          <Stat title="Belum dikirim" value={String(summary.unsent)} ok={summary.unsent === 0} hint="Sebelum integrasi aktif" />
+        </div>
+      )}
+
+      <Card>
+        <CardHeader className="flex flex-col gap-3 space-y-0 md:flex-row md:items-center md:justify-between">
+          <div>
+            <CardTitle className="text-base">Kunjungan ke SATUSEHAT</CardTitle>
+            <CardDescription>
+              Kunjungan yang selesai dikirim otomatis sebagai Encounter, diagnosis ICD-10, dan tanda vital.
+            </CardDescription>
+          </div>
+          <Button onClick={sendAll} disabled={!enabled || !!batch || outstanding === 0} className="whitespace-nowrap">
+            {batch ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
+            {batch ? `Mengirim… (${batch.sent + batch.failed})` : `Kirim yang tertunda (${outstanding})`}
+          </Button>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <form
+              className="relative flex-1"
+              onSubmit={(e) => {
+                e.preventDefault();
+                setPage(1);
+                setQuery(search.trim());
+              }}
+            >
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Cari nama pasien atau no. rekam medis, lalu Enter"
+                className="pl-9"
+              />
+            </form>
+            <Select
+              value={status}
+              onValueChange={(v) => {
+                setPage(1);
+                setStatus(v as EncounterFilter);
+              }}
+            >
+              <SelectTrigger className="sm:w-44">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Semua status</SelectItem>
+                <SelectItem value="failed">Gagal</SelectItem>
+                <SelectItem value="pending">Menunggu</SelectItem>
+                <SelectItem value="unsent">Belum dikirim</SelectItem>
+                <SelectItem value="sent">Terkirim</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button size="icon" variant="outline" onClick={load} aria-label="Muat ulang kunjungan">
+              <RefreshCw className="h-4 w-4" />
+            </Button>
+          </div>
+
+          {!rows ? (
+            <Spinner />
+          ) : (
+            <>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Kunjungan</TableHead>
+                    <TableHead>Pasien</TableHead>
+                    <TableHead>Dokter / Poli</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Keterangan</TableHead>
+                    <TableHead className="text-right">Aksi</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {rows.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={6} className="text-center text-muted-foreground">
+                        Tidak ada kunjungan selesai untuk filter ini.
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    rows.map((row) => {
+                      const badge = ENCOUNTER_BADGE[row.satusehat_status ?? "unsent"];
+                      const canSend =
+                        enabled && row.satusehat_status !== "sent" && row.satusehat_status !== "sending";
+                      return (
+                        <TableRow key={row.id}>
+                          <TableCell>
+                            <div className="whitespace-nowrap font-medium">{row.record_number}</div>
+                            <div className="text-xs text-muted-foreground">
+                              {formatDateTime(row.completed_at)}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <div>{row.patient?.name ?? "-"}</div>
+                            <div className="text-xs text-muted-foreground">
+                              {row.patient?.medical_record_number}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <div>{row.doctor?.name ?? "-"}</div>
+                            <div className="text-xs text-muted-foreground">{row.department?.name}</div>
+                          </TableCell>
+                          <TableCell>
+                            <Badge className={`whitespace-nowrap ${badge.className}`}>{badge.label}</Badge>
+                          </TableCell>
+                          <TableCell className="min-w-56 max-w-sm text-xs text-muted-foreground">
+                            {row.satusehat_status === "sent" ? (
+                              <span title="ID Encounter SATUSEHAT">
+                                {formatDateTime(row.satusehat_sent_at)}
+                                <br />
+                                <span className="font-mono">{row.satusehat_encounter_id}</span>
+                              </span>
+                            ) : (
+                              <>
+                                {row.satusehat_error ?? "-"}
+                                {row.satusehat_attempts > 0 && row.satusehat_status === "failed" && (
+                                  <div className="mt-0.5">Percobaan: {row.satusehat_attempts}x</div>
+                                )}
+                              </>
+                            )}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            {canSend && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                disabled={sendingId !== null || !!batch}
+                                onClick={() => sendOne(row)}
+                                className="whitespace-nowrap"
+                              >
+                                {sendingId === row.id ? (
+                                  <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />
+                                ) : (
+                                  <Send className="mr-1 h-3.5 w-3.5" />
+                                )}
+                                {row.satusehat_status === "failed" ? "Kirim ulang" : "Kirim"}
+                              </Button>
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })
+                  )}
+                </TableBody>
+              </Table>
+              {lastPage > 1 && (
+                <div className="flex items-center justify-end gap-2 text-sm">
+                  <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+                    Sebelumnya
+                  </Button>
+                  <span>
+                    {page} / {lastPage}
+                  </span>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={page >= lastPage}
+                    onClick={() => setPage((p) => p + 1)}
+                  >
+                    Berikutnya
+                  </Button>
+                </div>
+              )}
+            </>
+          )}
+        </CardContent>
+      </Card>
+    </div>
   );
 }
 
