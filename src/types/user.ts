@@ -12,6 +12,7 @@ export interface CreateUserPayload {
   email: string;
   password: string;
   phone?: string;
+  nik?: string;
   role: UserRole;
   is_active: boolean;
   avatar?: string;
@@ -23,6 +24,7 @@ export interface UpdateUserPayload {
   email?: string;
   password?: string;
   phone?: string;
+  nik?: string;
   role?: UserRole;
   is_active?: boolean;
   avatar?: string;

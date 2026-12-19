@@ -10,6 +10,7 @@ import {
   Phone,
   Lock,
   Shield,
+  IdCard,
   Camera,
   Loader2,
   AlertCircle,
@@ -75,6 +76,7 @@ export function UserModal({
       email: "",
       password: "",
       phone: "",
+      nik: "",
       role: "pasien",
       is_active: true,
       avatar: "",
@@ -93,6 +95,7 @@ export function UserModal({
           email: user.email,
           password: "",
           phone: user.phone || "",
+          nik: user.nik || "",
           role: user.role,
           is_active: user.is_active,
           avatar: user.avatar || "",
@@ -105,6 +108,7 @@ export function UserModal({
           email: "",
           password: "",
           phone: "",
+          nik: "",
           role: "pasien",
           is_active: true,
           avatar: "",
@@ -383,6 +387,36 @@ export function UserModal({
               )}
             </AnimatePresence>
           </motion.div>
+
+          {/* NIK dokter (untuk SATUSEHAT) */}
+          {watch("role") === "dokter" && (
+            <div className="space-y-2">
+              <Label htmlFor="nik" className="text-sm font-medium">
+                NIK Dokter
+              </Label>
+              <div className="relative">
+                <IdCard className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  id="nik"
+                  inputMode="numeric"
+                  maxLength={16}
+                  placeholder="16 digit sesuai KTP"
+                  className="pl-10"
+                  {...register("nik")}
+                />
+              </div>
+              {errors.nik ? (
+                <p className="text-sm text-destructive flex items-center gap-1">
+                  <AlertCircle className="h-3 w-3" />
+                  {errors.nik.message}
+                </p>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  Dipakai untuk menghubungkan dokter dengan SATUSEHAT.
+                </p>
+              )}
+            </div>
+          )}
 
           {/* Status Field */}
           <motion.div

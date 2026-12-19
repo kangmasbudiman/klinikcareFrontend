@@ -28,6 +28,7 @@ import {
   type LucideIcon,
   FileCode2,
   KeyRound,
+  PlugZap,
 } from "lucide-react";
 import type { PlatformRole, UserRole } from "@/types";
 
@@ -78,6 +79,12 @@ const masterDataSection: NavSection = {
       href: "/master/icd-codes",
       icon: FileText,
       description: "Kelola kode diagnosis ICD",
+    },
+    {
+      title: "SATUSEHAT",
+      href: "/master/satusehat",
+      icon: PlugZap,
+      description: "Koneksi & kesiapan data SATUSEHAT Kemenkes",
     },
   ],
 };

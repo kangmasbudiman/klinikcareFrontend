@@ -21,6 +21,12 @@ export const createUserSchema = z.object({
     .max(20, "Nomor telepon maksimal 20 karakter")
     .optional()
     .or(z.literal("")),
+  // NIK dokter: dipakai mencari ID IHS (Practitioner) di SATUSEHAT
+  nik: z
+    .string()
+    .regex(/^\d{16}$/, "NIK harus 16 digit angka")
+    .optional()
+    .or(z.literal("")),
   role: z.enum(
     [
       "super_admin",
@@ -60,6 +66,12 @@ export const updateUserSchema = z.object({
   phone: z
     .string()
     .max(20, "Nomor telepon maksimal 20 karakter")
+    .optional()
+    .or(z.literal("")),
+  // NIK dokter: dipakai mencari ID IHS (Practitioner) di SATUSEHAT
+  nik: z
+    .string()
+    .regex(/^\d{16}$/, "NIK harus 16 digit angka")
     .optional()
     .or(z.literal("")),
   role: z.enum(

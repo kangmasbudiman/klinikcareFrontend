@@ -36,6 +36,9 @@ export interface User {
   role: UserRole;
   avatar?: string;
   phone?: string;
+  /** NIK (dokter) & ID IHS Practitioner untuk SATUSEHAT */
+  nik?: string | null;
+  satusehat_practitioner_id?: string | null;
   is_active: boolean;
   departments?: UserDepartment[];
   primary_department_id?: number | null;

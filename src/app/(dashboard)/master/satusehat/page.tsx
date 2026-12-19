@@ -1,0 +1,771 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { toast } from "sonner";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Loader2,
+  PlugZap,
+  RefreshCw,
+  Save,
+  ShieldCheck,
+  XCircle,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import satusehatService, {
+  type SatuSehatLog,
+  type SatuSehatReadiness,
+  type SatuSehatSettings,
+  type SatuSehatSettingsPayload,
+} from "@/services/satusehat.service";
+
+function errorMessage(error: unknown, fallback: string): string {
+  const data = (
+    error as {
+      response?: { data?: { message?: string; errors?: Record<string, string[]> } };
+    }
+  )?.response?.data;
+  const first = data?.errors ? Object.values(data.errors)[0]?.[0] : null;
+  return first || data?.message || fallback;
+}
+
+function formatDateTime(value: string | null) {
+  if (!value) return "-";
+  return new Date(value).toLocaleString("id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+/**
+ * Integrasi SATUSEHAT tahap 1: kredensial klinik, tes koneksi, dan
+ * penyiapan data (ID IHS dokter & pasien, poli sebagai Location).
+ */
+export default function SatuSehatPage() {
+  const [settings, setSettings] = useState<SatuSehatSettings | null>(null);
+
+  const loadSettings = useCallback(async () => {
+    try {
+      setSettings(await satusehatService.getSettings());
+    } catch (error) {
+      toast.error(errorMessage(error, "Gagal memuat pengaturan SATUSEHAT"));
+    }
+  }, []);
+
+  useEffect(() => {
+    loadSettings();
+  }, [loadSettings]);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
+        <div>
+          <h1 className="text-2xl md:text-3xl font-bold">SATUSEHAT</h1>
+          <p className="text-muted-foreground mt-1">
+            Hubungkan klinik dengan platform SATUSEHAT Kemenkes dan siapkan
+            data dokter, pasien, serta poli.
+          </p>
+        </div>
+        {settings && (
+          <div className="shrink-0 whitespace-nowrap">
+            <ConnectionBadge settings={settings} />
+          </div>
+        )}
+      </div>
+
+      <Tabs defaultValue="connection">
+        <TabsList>
+          <TabsTrigger value="connection">Koneksi</TabsTrigger>
+          <TabsTrigger value="readiness">Kesiapan Data</TabsTrigger>
+          <TabsTrigger value="logs">Log</TabsTrigger>
+        </TabsList>
+        <TabsContent value="connection" className="mt-4">
+          {settings ? (
+            <ConnectionTab settings={settings} onChange={setSettings} />
+          ) : (
+            <Spinner />
+          )}
+        </TabsContent>
+        <TabsContent value="readiness" className="mt-4">
+          <ReadinessTab configured={!!settings?.is_configured} />
+        </TabsContent>
+        <TabsContent value="logs" className="mt-4">
+          <LogsTab />
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
+
+function Spinner() {
+  return (
+    <div className="flex justify-center py-16">
+      <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+    </div>
+  );
+}
+
+function ConnectionBadge({ settings }: { settings: SatuSehatSettings }) {
+  if (!settings.is_configured) {
+    return <Badge variant="outline">Belum diatur</Badge>;
+  }
+  if (settings.last_test_ok === true) {
+    return (
+      <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100">
+        <CheckCircle2 className="mr-1 h-3.5 w-3.5" />
+        Terhubung · {settings.environment === "production" ? "Production" : "Sandbox"}
+      </Badge>
+    );
+  }
+  if (settings.last_test_ok === false) {
+    return (
+      <Badge className="bg-red-100 text-red-700 hover:bg-red-100">
+        <XCircle className="mr-1 h-3.5 w-3.5" />
+        Koneksi gagal
+      </Badge>
+    );
+  }
+  return <Badge variant="outline">Belum dites</Badge>;
+}
+
+function ConnectionTab({
+  settings,
+  onChange,
+}: {
+  settings: SatuSehatSettings;
+  onChange: (s: SatuSehatSettings) => void;
+}) {
+  const [form, setForm] = useState<SatuSehatSettingsPayload>({
+    environment: settings.environment,
+    client_id: settings.client_id ?? "",
+    client_secret: "",
+    organization_id: settings.organization_id ?? "",
+    is_enabled: settings.is_enabled,
+  });
+  const [saving, setSaving] = useState(false);
+  const [testing, setTesting] = useState(false);
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      const res = await satusehatService.saveSettings(form);
+      onChange(res.data);
+      setForm((f) => ({ ...f, client_secret: "" }));
+      toast.success(res.message);
+    } catch (error) {
+      toast.error(errorMessage(error, "Gagal menyimpan pengaturan"));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const test = async () => {
+    setTesting(true);
+    try {
+      const res = await satusehatService.testConnection();
+      onChange(res.data);
+      toast.success(res.message);
+    } catch (error) {
+      const data = (error as { response?: { data?: { data?: SatuSehatSettings } } })
+        ?.response?.data?.data;
+      if (data) onChange(data);
+      toast.error(errorMessage(error, "Tes koneksi gagal"));
+    } finally {
+      setTesting(false);
+    }
+  };
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-3">
+      <Card className="lg:col-span-2">
+        <CardHeader>
+          <CardTitle>Kredensial Klinik</CardTitle>
+          <CardDescription>
+            Didapat dari portal SATUSEHAT untuk faskes ini. Tiap klinik memakai
+            kredensialnya sendiri.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-2">
+            <Label>Lingkungan</Label>
+            <Select
+              value={form.environment}
+              onValueChange={(v) =>
+                setForm({ ...form, environment: v as SatuSehatSettingsPayload["environment"] })
+              }
+            >
+              <SelectTrigger className="sm:w-72">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="sandbox">Sandbox (uji coba)</SelectItem>
+                <SelectItem value="production">Production (data asli)</SelectItem>
+              </SelectContent>
+            </Select>
+            {form.environment === "production" && (
+              <p className="flex items-center gap-1 text-xs text-amber-600">
+                <AlertTriangle className="h-3.5 w-3.5" />
+                Data pasien akan dikirim ke SATUSEHAT sungguhan.
+              </p>
+            )}
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="ss-org">Organization ID</Label>
+              <Input
+                id="ss-org"
+                value={form.organization_id}
+                onChange={(e) => setForm({ ...form, organization_id: e.target.value.trim() })}
+                autoComplete="off"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="ss-client">Client ID</Label>
+              <Input
+                id="ss-client"
+                value={form.client_id}
+                onChange={(e) => setForm({ ...form, client_id: e.target.value.trim() })}
+                autoComplete="off"
+              />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="ss-secret">Client Secret</Label>
+            <Input
+              id="ss-secret"
+              type="password"
+              value={form.client_secret}
+              placeholder={
+                settings.has_client_secret
+                  ? "•••••••• tersimpan — isi hanya untuk mengganti"
+                  : "Tempel Client Secret"
+              }
+              onChange={(e) => setForm({ ...form, client_secret: e.target.value.trim() })}
+              autoComplete="new-password"
+            />
+            <p className="text-xs text-muted-foreground">
+              Disimpan terenkripsi dan tidak pernah ditampilkan kembali.
+            </p>
+          </div>
+          <div className="flex items-center justify-between rounded-lg border p-4">
+            <div>
+              <p className="text-sm font-medium">Aktifkan integrasi</p>
+              <p className="text-xs text-muted-foreground">
+                Pengiriman data kunjungan otomatis hadir di tahap berikutnya.
+              </p>
+            </div>
+            <Switch
+              checked={form.is_enabled}
+              onCheckedChange={(v) => setForm({ ...form, is_enabled: v })}
+            />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={save} disabled={saving}>
+              {saving ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <Save className="mr-2 h-4 w-4" />
+              )}
+              Simpan
+            </Button>
+            <Button
+              variant="outline"
+              onClick={test}
+              disabled={testing || !settings.is_configured}
+              title={settings.is_configured ? undefined : "Simpan kredensial dulu"}
+            >
+              {testing ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <PlugZap className="mr-2 h-4 w-4" />
+              )}
+              Tes Koneksi
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <ShieldCheck className="h-4 w-4" />
+            Status Koneksi
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3 text-sm">
+          <ConnectionBadge settings={settings} />
+          {settings.last_test_message && (
+            <p className={settings.last_test_ok ? "text-emerald-700" : "text-red-600"}>
+              {settings.last_test_message}
+            </p>
+          )}
+          <p className="text-muted-foreground">
+            Terakhir dites: {formatDateTime(settings.last_tested_at)}
+          </p>
+          <div className="rounded-lg bg-muted/50 p-3 text-xs text-muted-foreground">
+            Urutan: isi kredensial sandbox → Simpan → Tes Koneksi → lengkapi data
+            di tab <b>Kesiapan Data</b>. Pindah ke Production setelah semua
+            berjalan.
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function ReadinessTab({ configured }: { configured: boolean }) {
+  const [data, setData] = useState<SatuSehatReadiness | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      setData(await satusehatService.getReadiness());
+    } catch (error) {
+      toast.error(errorMessage(error, "Gagal memuat kesiapan data"));
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const run = async (key: string, action: () => Promise<{ message: string }>) => {
+    setBusy(key);
+    try {
+      const res = await action();
+      toast.success(res.message);
+    } catch (error) {
+      toast.error(errorMessage(error, "Gagal menghubungi SATUSEHAT"));
+    } finally {
+      setBusy(null);
+      load();
+    }
+  };
+
+  /** Cari ID IHS pasien per 25, berulang sampai semua sudah dicoba. */
+  const syncPatients = async () => {
+    setBusy("patients");
+    const total = { found: 0, not_found: 0, invalid_nik: 0, errors: 0 };
+    let afterId = 0;
+    try {
+      for (let i = 0; i < 200; i++) {
+        const res = await satusehatService.syncPatientsBatch(afterId);
+        total.found += res.data.found;
+        total.not_found += res.data.not_found;
+        total.invalid_nik += res.data.invalid_nik;
+        total.errors += res.data.errors.length;
+        if (res.data.errors.length > 0 || res.data.remaining === 0 || res.data.last_id === afterId) break;
+        afterId = res.data.last_id;
+      }
+      const parts = [`${total.found} pasien ditemukan`];
+      if (total.not_found) parts.push(`${total.not_found} tidak ditemukan`);
+      if (total.invalid_nik) parts.push(`${total.invalid_nik} NIK tidak valid`);
+      if (total.errors) parts.push(`${total.errors} gagal (lihat tab Log)`);
+      (total.errors ? toast.warning : toast.success)(parts.join(", "));
+    } catch (error) {
+      toast.error(errorMessage(error, "Gagal menghubungi SATUSEHAT"));
+    } finally {
+      setBusy(null);
+      load();
+    }
+  };
+
+  if (!data) return <Spinner />;
+
+  const doctorsReady = data.doctors.filter((d) => d.satusehat_practitioner_id).length;
+  const deptsReady = data.departments.filter((d) => d.satusehat_location_id).length;
+
+  return (
+    <div className="space-y-6">
+      {!configured && (
+        <div className="flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          <AlertTriangle className="h-4 w-4" />
+          Simpan kredensial SATUSEHAT di tab Koneksi sebelum sinkronisasi.
+        </div>
+      )}
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Stat
+          title="Dokter punya ID IHS"
+          value={`${doctorsReady}/${data.doctors.length}`}
+          ok={data.doctors.length > 0 && doctorsReady === data.doctors.length}
+        />
+        <Stat
+          title="Pasien punya ID IHS"
+          value={`${data.patients.with_ihs}/${data.patients.total}`}
+          hint={`${data.patients.with_nik} pasien sudah ber-NIK`}
+          ok={data.patients.total > 0 && data.patients.with_ihs === data.patients.total}
+        />
+        <Stat
+          title="Poli terdaftar (Location)"
+          value={`${deptsReady}/${data.departments.length}`}
+          ok={data.departments.length > 0 && deptsReady === data.departments.length}
+        />
+      </div>
+
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0">
+          <div>
+            <CardTitle className="text-base">Dokter (Practitioner)</CardTitle>
+            <CardDescription>
+              ID IHS dicari dari NIK dokter. Isi NIK di menu{" "}
+              <Link href="/users" className="text-primary hover:underline">
+                Daftar User
+              </Link>
+              .
+            </CardDescription>
+          </div>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={!configured || busy !== null}
+            onClick={() => run("doctors", satusehatService.syncAllPractitioners)}
+          >
+            {busy === "doctors" ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <RefreshCw className="mr-2 h-4 w-4" />
+            )}
+            Cari semua
+          </Button>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Nama</TableHead>
+                <TableHead>NIK</TableHead>
+                <TableHead>ID IHS</TableHead>
+                <TableHead className="w-28" />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {data.doctors.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={4} className="text-center text-muted-foreground">
+                    Belum ada user dengan role dokter.
+                  </TableCell>
+                </TableRow>
+              ) : (
+                data.doctors.map((d) => (
+                  <TableRow key={d.id}>
+                    <TableCell className="font-medium">{d.name}</TableCell>
+                    <TableCell className="font-mono text-xs">
+                      {d.nik || <span className="text-amber-600">Belum diisi</span>}
+                    </TableCell>
+                    <TableCell className="font-mono text-xs">
+                      {d.satusehat_practitioner_id ?? "-"}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={!configured || !d.nik || busy !== null}
+                        onClick={() =>
+                          run(`doctor-${d.id}`, () => satusehatService.syncPractitioner(d.id))
+                        }
+                      >
+                        {busy === `doctor-${d.id}` && (
+                          <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />
+                        )}
+                        Cari
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0">
+          <div>
+            <CardTitle className="text-base">Pasien (Patient)</CardTitle>
+            <CardDescription>
+              ID IHS dicari dari NIK pasien yang belum punya ID IHS, 25 pasien
+              per putaran sampai selesai.
+            </CardDescription>
+          </div>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={!configured || busy !== null}
+            onClick={syncPatients}
+          >
+            {busy === "patients" ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <RefreshCw className="mr-2 h-4 w-4" />
+            )}
+            Cari ID IHS pasien
+          </Button>
+        </CardHeader>
+      </Card>
+
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0">
+          <div>
+            <CardTitle className="text-base">Poli (Location)</CardTitle>
+            <CardDescription>
+              Setiap poli aktif didaftarkan sebagai lokasi pelayanan klinik.
+            </CardDescription>
+          </div>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={!configured || busy !== null}
+            onClick={() => run("depts", satusehatService.syncAllLocations)}
+          >
+            {busy === "depts" ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <RefreshCw className="mr-2 h-4 w-4" />
+            )}
+            Daftarkan semua
+          </Button>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Poli</TableHead>
+                <TableHead>Kode</TableHead>
+                <TableHead>ID Location</TableHead>
+                <TableHead className="w-32" />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {data.departments.map((d) => (
+                <TableRow key={d.id}>
+                  <TableCell className="font-medium">
+                    {d.name}
+                    {!d.is_active && (
+                      <Badge variant="outline" className="ml-2 text-[10px]">
+                        Nonaktif
+                      </Badge>
+                    )}
+                  </TableCell>
+                  <TableCell className="font-mono text-xs">{d.code}</TableCell>
+                  <TableCell className="font-mono text-xs">
+                    {d.satusehat_location_id ?? "-"}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      disabled={!configured || busy !== null}
+                      onClick={() =>
+                        run(`dept-${d.id}`, () => satusehatService.syncLocation(d.id))
+                      }
+                    >
+                      {busy === `dept-${d.id}` && (
+                        <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />
+                      )}
+                      {d.satusehat_location_id ? "Perbarui" : "Daftarkan"}
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function Stat({
+  title,
+  value,
+  hint,
+  ok,
+}: {
+  title: string;
+  value: string;
+  hint?: string;
+  ok: boolean;
+}) {
+  return (
+    <Card>
+      <CardContent className="p-5">
+        <div className="flex items-center justify-between">
+          <p className="text-sm text-muted-foreground">{title}</p>
+          {ok ? (
+            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+          ) : (
+            <AlertTriangle className="h-4 w-4 text-amber-500" />
+          )}
+        </div>
+        <p className="mt-1 text-2xl font-bold">{value}</p>
+        {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+      </CardContent>
+    </Card>
+  );
+}
+
+function LogsTab() {
+  const [logs, setLogs] = useState<SatuSehatLog[] | null>(null);
+  const [status, setStatus] = useState<"all" | "success" | "failed">("all");
+  const [page, setPage] = useState(1);
+  const [lastPage, setLastPage] = useState(1);
+
+  const load = useCallback(async () => {
+    try {
+      const res = await satusehatService.getLogs({
+        page,
+        status: status === "all" ? undefined : status,
+      });
+      setLogs(res.data);
+      setLastPage(res.meta.last_page);
+    } catch (error) {
+      toast.error(errorMessage(error, "Gagal memuat log"));
+    }
+  }, [page, status]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-center justify-between space-y-0">
+        <div>
+          <CardTitle className="text-base">Riwayat Panggilan API</CardTitle>
+          <CardDescription>Setiap permintaan ke SATUSEHAT beserta hasilnya.</CardDescription>
+        </div>
+        <div className="flex gap-2">
+          <Select
+            value={status}
+            onValueChange={(v) => {
+              setPage(1);
+              setStatus(v as typeof status);
+            }}
+          >
+            <SelectTrigger className="w-36">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Semua</SelectItem>
+              <SelectItem value="success">Berhasil</SelectItem>
+              <SelectItem value="failed">Gagal</SelectItem>
+            </SelectContent>
+          </Select>
+          <Button size="icon" variant="outline" onClick={load} aria-label="Muat ulang log">
+            <RefreshCw className="h-4 w-4" />
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent>
+        {!logs ? (
+          <Spinner />
+        ) : (
+          <>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Waktu</TableHead>
+                  <TableHead>Resource</TableHead>
+                  <TableHead>Aksi</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Keterangan</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {logs.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={5} className="text-center text-muted-foreground">
+                      Belum ada panggilan ke SATUSEHAT.
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  logs.map((log) => (
+                    <TableRow key={log.id}>
+                      <TableCell className="whitespace-nowrap text-xs">
+                        {formatDateTime(log.created_at)}
+                      </TableCell>
+                      <TableCell>{log.resource_type}</TableCell>
+                      <TableCell className="text-xs">
+                        {log.http_method} · {log.action}
+                      </TableCell>
+                      <TableCell>
+                        {log.success ? (
+                          <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100">
+                            {log.status_code ?? "OK"}
+                          </Badge>
+                        ) : (
+                          <Badge className="bg-red-100 text-red-700 hover:bg-red-100">
+                            {log.status_code ?? "Gagal"}
+                          </Badge>
+                        )}
+                      </TableCell>
+                      <TableCell className="max-w-md text-xs text-muted-foreground">
+                        {log.error_message ?? `${log.duration_ms ?? 0} ms`}
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+            {lastPage > 1 && (
+              <div className="mt-4 flex items-center justify-end gap-2 text-sm">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => p - 1)}
+                >
+                  Sebelumnya
+                </Button>
+                <span>
+                  {page} / {lastPage}
+                </span>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={page >= lastPage}
+                  onClick={() => setPage((p) => p + 1)}
+                >
+                  Berikutnya
+                </Button>
+              </div>
+            )}
+          </>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
