@@ -26,6 +26,8 @@ import {
   BarChart3,
   ScrollText,
   type LucideIcon,
+  FileCode2,
+  KeyRound,
 } from "lucide-react";
 import type { PlatformRole, UserRole } from "@/types";
 
@@ -291,6 +293,23 @@ export const roleNavigation: Record<UserRole | PlatformRole, NavSection[]> = {
           href: "/platform/clinics",
           icon: Building2,
           description: "Daftar klinik, langganan, dan pendaftaran klinik baru",
+        },
+      ],
+    },
+    {
+      title: "Data Pusat",
+      items: [
+        {
+          title: "Kode ICD",
+          href: "/platform/icd-codes",
+          icon: FileCode2,
+          description: "Kode ICD-10 & ICD-9-CM untuk semua klinik",
+        },
+        {
+          title: "Hak Akses",
+          href: "/platform/permissions",
+          icon: KeyRound,
+          description: "Daftar hak akses yang bisa diberikan ke peran klinik",
         },
       ],
     },

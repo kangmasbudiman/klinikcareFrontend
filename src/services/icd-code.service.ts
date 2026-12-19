@@ -1,4 +1,5 @@
 import api from "@/lib/axios";
+import { globalDataBase } from "@/lib/platform-session";
 import type {
   IcdCode,
   IcdType,
@@ -17,7 +18,7 @@ const icdCodeService = {
    * Get all ICD codes with pagination and filters
    */
   async getIcdCodes(filters: IcdCodeFilters = {}): Promise<IcdCodeListResponse> {
-    const response = await api.get<IcdCodeListResponse>("/api/icd-codes", {
+    const response = await api.get<IcdCodeListResponse>(globalDataBase("icd-codes"), {
       params: {
         search: filters.search || undefined,
         type: filters.type === "all" ? undefined : filters.type,
@@ -39,7 +40,7 @@ const icdCodeService = {
     type?: IcdType;
     limit?: number;
   }): Promise<IcdCodeSearchResponse> {
-    const response = await api.get<IcdCodeSearchResponse>("/api/icd-codes/search", {
+    const response = await api.get<IcdCodeSearchResponse>(`${globalDataBase("icd-codes")}/search`, {
       params: {
         q: params.query,
         type: params.type,
@@ -53,15 +54,17 @@ const icdCodeService = {
    * Get single ICD code by ID
    */
   async getIcdCodeById(id: number | string): Promise<IcdCodeResponse> {
-    const response = await api.get<IcdCodeResponse>(`/api/icd-codes/${id}`);
+    const response = await api.get<IcdCodeResponse>(`${globalDataBase("icd-codes")}/${id}`);
     return response.data;
   },
+
+  // Tulis hanya lewat /api/platform: kode ICD dikelola pusat
 
   /**
    * Create new ICD code
    */
   async createIcdCode(payload: IcdCodePayload): Promise<IcdCodeResponse> {
-    const response = await api.post<IcdCodeResponse>("/api/icd-codes", payload);
+    const response = await api.post<IcdCodeResponse>("/api/platform/icd-codes", payload);
     return response.data;
   },
 
@@ -73,7 +76,7 @@ const icdCodeService = {
     payload: IcdCodePayload
   ): Promise<IcdCodeResponse> {
     const response = await api.put<IcdCodeResponse>(
-      `/api/icd-codes/${id}`,
+      `/api/platform/icd-codes/${id}`,
       payload
     );
     return response.data;
@@ -86,7 +89,7 @@ const icdCodeService = {
     id: number | string
   ): Promise<{ success: boolean; message: string }> {
     const response = await api.delete<{ success: boolean; message: string }>(
-      `/api/icd-codes/${id}`
+      `/api/platform/icd-codes/${id}`
     );
     return response.data;
   },
@@ -96,7 +99,7 @@ const icdCodeService = {
    */
   async toggleIcdCodeStatus(id: number | string): Promise<IcdCodeResponse> {
     const response = await api.patch<IcdCodeResponse>(
-      `/api/icd-codes/${id}/toggle-status`
+      `/api/platform/icd-codes/${id}/toggle-status`
     );
     return response.data;
   },
@@ -105,7 +108,7 @@ const icdCodeService = {
    * Get ICD code statistics
    */
   async getIcdCodeStats(): Promise<IcdCodeStatsResponse> {
-    const response = await api.get<IcdCodeStatsResponse>("/api/icd-codes/stats");
+    const response = await api.get<IcdCodeStatsResponse>(`${globalDataBase("icd-codes")}/stats`);
     return response.data;
   },
 
@@ -121,7 +124,7 @@ const icdCodeService = {
     formData.append("type", type);
 
     const response = await api.post<IcdCodeImportResponse>(
-      "/api/icd-codes/import",
+      "/api/platform/icd-codes/import",
       formData,
       {
         headers: {

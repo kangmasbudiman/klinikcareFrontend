@@ -1,4 +1,5 @@
 import api from "@/lib/axios";
+import { globalDataBase } from "@/lib/platform-session";
 import type {
   Permission,
   PermissionGroup,
@@ -8,6 +9,8 @@ import type {
   PermissionGroupedResponse,
   PermissionStats,
   PermissionStatsResponse,
+  PermissionPayload,
+  BulkPermissionPayload,
   ModuleOption,
 } from "@/types/permission";
 
@@ -18,7 +21,7 @@ const permissionService = {
   async getPermissions(
     filters: PermissionFilters = {}
   ): Promise<PermissionListResponse> {
-    const response = await api.get<PermissionListResponse>("/api/permissions", {
+    const response = await api.get<PermissionListResponse>(globalDataBase("permissions"), {
       params: {
         search: filters.search || undefined,
         module: filters.module === "all" ? undefined : filters.module,
@@ -35,7 +38,7 @@ const permissionService = {
    */
   async getGroupedPermissions(): Promise<PermissionGroupedResponse> {
     const response = await api.get<PermissionGroupedResponse>(
-      "/api/permissions/grouped"
+      `${globalDataBase("permissions")}/grouped`
     );
     return response.data;
   },
@@ -44,7 +47,7 @@ const permissionService = {
    * Get single permission by ID
    */
   async getPermissionById(id: number | string): Promise<PermissionResponse> {
-    const response = await api.get<PermissionResponse>(`/api/permissions/${id}`);
+    const response = await api.get<PermissionResponse>(`${globalDataBase("permissions")}/${id}`);
     return response.data;
   },
 
@@ -53,7 +56,7 @@ const permissionService = {
    */
   async getPermissionStats(): Promise<PermissionStatsResponse> {
     const response = await api.get<PermissionStatsResponse>(
-      "/api/permissions/stats"
+      `${globalDataBase("permissions")}/stats`
     );
     return response.data;
   },
@@ -63,7 +66,48 @@ const permissionService = {
    */
   async getModules(): Promise<{ success: boolean; data: ModuleOption[] }> {
     const response = await api.get<{ success: boolean; data: ModuleOption[] }>(
-      "/api/permissions/modules"
+      `${globalDataBase("permissions")}/modules`
+    );
+    return response.data;
+  },
+
+  // Tulis hanya lewat /api/platform: hak akses dikelola pusat
+
+  async createPermission(payload: PermissionPayload): Promise<PermissionResponse> {
+    const response = await api.post<PermissionResponse>(
+      "/api/platform/permissions",
+      payload
+    );
+    return response.data;
+  },
+
+  async updatePermission(
+    id: number,
+    payload: PermissionPayload
+  ): Promise<PermissionResponse> {
+    const response = await api.put<PermissionResponse>(
+      `/api/platform/permissions/${id}`,
+      payload
+    );
+    return response.data;
+  },
+
+  async deletePermission(
+    id: number
+  ): Promise<{ success: boolean; message: string }> {
+    const response = await api.delete<{ success: boolean; message: string }>(
+      `/api/platform/permissions/${id}`
+    );
+    return response.data;
+  },
+
+  /** Buat sekaligus beberapa hak akses (modul.aksi) untuk satu modul. */
+  async bulkCreate(
+    payload: BulkPermissionPayload
+  ): Promise<{ success: boolean; message: string }> {
+    const response = await api.post<{ success: boolean; message: string }>(
+      "/api/platform/permissions/bulk-create",
+      payload
     );
     return response.data;
   },
