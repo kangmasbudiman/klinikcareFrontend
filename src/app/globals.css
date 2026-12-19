@@ -283,3 +283,106 @@
 .animate-pulse-ring {
     animation: pulse-ring 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
+
+/* ── Latar beranimasi dashboard (lihat components/layout/animated-background.tsx) ── */
+.app-bg {
+    background-color: var(--color-background);
+}
+.app-bg-blob {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(80px);
+    will-change: transform;
+    opacity: 0.8;
+}
+.app-bg-blob-1 {
+    width: 46vw;
+    height: 46vw;
+    top: -14vw;
+    right: -8vw;
+    background: radial-gradient(circle at 30% 30%, #d9f58a, #c5ee5c 55%, transparent 72%);
+    animation: app-bg-drift-1 32s ease-in-out infinite alternate;
+}
+.app-bg-blob-2 {
+    width: 38vw;
+    height: 38vw;
+    bottom: -12vw;
+    left: 8vw;
+    background: radial-gradient(circle, #e8dcc4, #e3d3b0 50%, transparent 72%);
+    animation: app-bg-drift-2 40s ease-in-out infinite alternate;
+}
+.app-bg-blob-3 {
+    width: 30vw;
+    height: 30vw;
+    top: 30vh;
+    left: 38vw;
+    background: radial-gradient(circle, #cfe6c8, #b8dcb0 50%, transparent 72%);
+    opacity: 0.6;
+    animation: app-bg-drift-3 46s ease-in-out infinite alternate;
+}
+.app-bg-blob-4 {
+    width: 22vw;
+    height: 22vw;
+    top: 8vh;
+    left: 14vw;
+    background: radial-gradient(circle, #eff9d4, transparent 70%);
+    opacity: 0.7;
+    animation: app-bg-pulse 14s ease-in-out infinite;
+}
+.app-bg-dots {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgb(20 20 20 / 0.07) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(ellipse 80% 70% at 60% 20%, black, transparent 75%);
+    animation: app-bg-dots 60s linear infinite;
+}
+
+.dark .app-bg-blob {
+    opacity: 0.2;
+}
+.dark .app-bg-blob-2 {
+    background: radial-gradient(circle, #5a4a2e, transparent 70%);
+    opacity: 0.25;
+}
+.dark .app-bg-blob-3 {
+    background: radial-gradient(circle, #2f4a2a, transparent 70%);
+    opacity: 0.3;
+}
+.dark .app-bg-blob-4 {
+    opacity: 0.08;
+}
+.dark .app-bg-dots {
+    background-image: radial-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px);
+}
+
+@keyframes app-bg-drift-1 {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(-8vw, 10vh, 0) scale(1.12); }
+    100% { transform: translate3d(-16vw, 4vh, 0) scale(0.95); }
+}
+@keyframes app-bg-drift-2 {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(14vw, -8vh, 0) scale(1.08); }
+    100% { transform: translate3d(28vw, -2vh, 0) scale(1.15); }
+}
+@keyframes app-bg-drift-3 {
+    0% { transform: translate3d(0, 0, 0) scale(0.9); }
+    50% { transform: translate3d(-12vw, -14vh, 0) scale(1.1); }
+    100% { transform: translate3d(10vw, 8vh, 0) scale(1); }
+}
+@keyframes app-bg-pulse {
+    0%, 100% { transform: scale(0.85); opacity: 0.45; }
+    50% { transform: scale(1.15); opacity: 0.8; }
+}
+@keyframes app-bg-dots {
+    from { background-position: 0 0; }
+    to { background-position: 220px 110px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app-bg-blob,
+    .app-bg-dots {
+        animation: none !important;
+    }
+}

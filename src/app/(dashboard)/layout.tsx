@@ -9,6 +9,7 @@ import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
 import { PageTransition } from "@/components/layout/page-transition";
 import { TrialBanner } from "@/components/layout/trial-banner";
+import { AnimatedBackground } from "@/components/layout/animated-background";
 import { useAuth } from "@/providers/auth-provider";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -61,7 +62,9 @@ export default function DashboardLayout({
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="relative isolate min-h-screen">
+      <AnimatedBackground />
+
       {/* Sidebar */}
       <Sidebar
         isCollapsed={sidebarCollapsed}
