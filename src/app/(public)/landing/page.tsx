@@ -474,14 +474,24 @@ export default function LandingPage() {
             </div>
 
             {/* CTA */}
-            <div className="hidden lg:flex items-center gap-3">
-              <a
-                href="#kontak"
+            <div className="hidden lg:flex items-center gap-2">
+              <Link
+                href="/login"
+                className={`inline-flex items-center px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+                  scrolled
+                    ? "text-foreground hover:bg-muted"
+                    : "text-white hover:bg-white/10"
+                }`}
+              >
+                Masuk
+              </Link>
+              <Link
+                href="/daftar-klinik"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary-500 to-primary-700 text-white text-sm font-semibold shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300"
               >
-                Demo Gratis
+                Daftar Klinik Baru
                 <ArrowRight className="w-4 h-4" />
-              </a>
+              </Link>
             </div>
 
             {/* Mobile menu button */}
@@ -538,6 +548,16 @@ export default function LandingPage() {
                   }`}
                 >
                   Masuk
+                </Link>
+                <Link
+                  href="/daftar-klinik"
+                  className={`block px-4 py-2.5 rounded-xl text-sm font-semibold text-center border transition-colors ${
+                    scrolled
+                      ? "border-primary-500 text-primary-600 hover:bg-primary-50"
+                      : "border-white/40 text-white hover:bg-white/10"
+                  }`}
+                >
+                  Daftar Klinik Baru
                 </Link>
                 <a
                   href="#kontak"
