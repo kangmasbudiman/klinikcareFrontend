@@ -1,6 +1,6 @@
 /**
  * Latar belakang beranimasi halus di belakang seluruh dashboard:
- * gumpalan warna (lime brand, pasir hangat, sage) yang melayang pelan + pola titik.
+ * gumpalan warna (biru, indigo, biru langit) yang melayang pelan + pola titik.
  * Murni CSS (transform/opacity) agar ringan; animasi berhenti bila pengguna
  * memilih "kurangi gerakan" di sistem operasinya.
  */

@@ -3,19 +3,18 @@
 @theme {
     --font-sans: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
 
-    /* Skala "primary-*" = netral hangat (arang). Dipakai untuk ikon, gradien
-       header, dan latar gelap ber-teks putih; aksen lime ada di --color-brand. */
-    --color-primary-50: oklch(0.975 0.004 85);
-    --color-primary-100: oklch(0.945 0.006 85);
-    --color-primary-200: oklch(0.885 0.008 85);
-    --color-primary-300: oklch(0.78 0.01 85);
-    --color-primary-400: oklch(0.62 0.01 85);
-    --color-primary-500: oklch(0.42 0.008 85);
-    --color-primary-600: oklch(0.34 0.006 85);
-    --color-primary-700: oklch(0.27 0.005 85);
-    --color-primary-800: oklch(0.22 0.004 85);
-    --color-primary-900: oklch(0.18 0.003 85);
-    --color-primary-950: oklch(0.14 0.002 85);
+    /* Skala "primary-*" = biru medis */
+    --color-primary-50: oklch(0.97 0.012 250);
+    --color-primary-100: oklch(0.935 0.03 250);
+    --color-primary-200: oklch(0.87 0.06 252);
+    --color-primary-300: oklch(0.78 0.1 252);
+    --color-primary-400: oklch(0.68 0.15 254);
+    --color-primary-500: oklch(0.6 0.19 256);
+    --color-primary-600: oklch(0.53 0.21 258);
+    --color-primary-700: oklch(0.46 0.2 260);
+    --color-primary-800: oklch(0.39 0.17 262);
+    --color-primary-900: oklch(0.32 0.13 264);
+    --color-primary-950: oklch(0.24 0.09 265);
 
     /* Success Green */
     --color-success-500: oklch(0.65 0.2 145);
@@ -34,10 +33,10 @@
     --radius-2xl: 1.5rem;
 
     /* Bayangan lembut */
-    --shadow-sm: 0 1px 2px #2824180a;
-    --shadow: 0 1px 2px #2824180a, 0 10px 26px -18px #2824182e;
-    --shadow-md: 0 1px 2px #2824180a, 0 10px 26px -18px #2824182e;
-    --shadow-lg: 0 2px 6px #2824180f, 0 30px 64px -24px #2824184d;
+    --shadow-sm: 0 1px 2px #0f2a5c0d;
+    --shadow: 0 1px 2px #0f2a5c0d, 0 10px 26px -18px #1d4ed833;
+    --shadow-md: 0 1px 2px #0f2a5c0d, 0 10px 26px -18px #1d4ed833;
+    --shadow-lg: 0 2px 6px #0f2a5c12, 0 30px 64px -24px #1d4ed84d;
 
     /* Sidebar width */
     --sidebar-width: 280px;
@@ -69,84 +68,84 @@
     --color-brand-text: var(--color-brand-text);
 }
 
-/* Tema terang: latar krem hangat, kartu putih, aksi hitam, aksen lime */
+/* Tema terang: latar biru muda, kartu putih, aksi & aksen biru */
 :root {
-    --color-background: #f1efea;
-    --color-foreground: #161514;
+    --color-background: #eef3fb;
+    --color-foreground: #0f1b33;
 
-    --color-card: #fdfdfd;
-    --color-card-foreground: #161514;
+    --color-card: #ffffff;
+    --color-card-foreground: #0f1b33;
 
-    --color-popover: #fdfdfd;
-    --color-popover-foreground: #161514;
+    --color-popover: #ffffff;
+    --color-popover-foreground: #0f1b33;
 
-    --color-primary: #151515;
-    --color-primary-foreground: #fafaf8;
+    --color-primary: #2563eb;
+    --color-primary-foreground: #ffffff;
 
-    --color-secondary: #f4f3ef;
-    --color-secondary-foreground: #161514;
+    --color-secondary: #f2f6fc;
+    --color-secondary-foreground: #0f1b33;
 
-    --color-muted: #f4f3ef;
-    --color-muted-foreground: #67645e;
+    --color-muted: #f2f6fc;
+    --color-muted-foreground: #5b6b85;
 
-    --color-accent: #ebe9e3;
-    --color-accent-foreground: #161514;
+    --color-accent: #e5eefc;
+    --color-accent-foreground: #0f1b33;
 
-    --color-destructive: #b3261e;
-    --color-destructive-foreground: #fafaf8;
+    --color-destructive: #dc2626;
+    --color-destructive-foreground: #ffffff;
 
-    --color-border: #1515141a;
-    --color-input: #15151426;
-    --color-ring: #5b7a12;
+    --color-border: #0f2a5c17;
+    --color-input: #0f2a5c26;
+    --color-ring: #2563eb;
 
-    --color-brand: #c5ee5c;
-    --color-brand-foreground: #141414;
-    --color-brand-soft: #eff9d4;
-    --color-brand-text: #4f6a0f;
+    --color-brand: #3b82f6;
+    --color-brand-foreground: #ffffff;
+    --color-brand-soft: #e3edff;
+    --color-brand-text: #1d4ed8;
 
-    --color-sidebar-bg: #fdfdfd;
-    --color-sidebar-hover: #f4f3ef;
-    --color-sidebar-active: #c5ee5c;
+    --color-sidebar-bg: #ffffff;
+    --color-sidebar-hover: #f2f6fc;
+    --color-sidebar-active: #3b82f6;
 }
 
-/* Tema gelap */
+/* Tema gelap: biru malam */
 .dark {
-    --color-background: #0c0b0a;
-    --color-foreground: #eeedea;
+    --color-background: #0a1120;
+    --color-foreground: #e6edf8;
 
-    --color-card: #1a1917;
-    --color-card-foreground: #eeedea;
+    --color-card: #111b2e;
+    --color-card-foreground: #e6edf8;
 
-    --color-popover: #1a1917;
-    --color-popover-foreground: #eeedea;
+    --color-popover: #111b2e;
+    --color-popover-foreground: #e6edf8;
 
-    --color-primary: #eae8e4;
-    --color-primary-foreground: #141414;
+    --color-primary: #60a5fa;
+    --color-primary-foreground: #0a1120;
 
-    --color-secondary: #23221f;
-    --color-secondary-foreground: #eeedea;
+    --color-secondary: #18243b;
+    --color-secondary-foreground: #e6edf8;
 
-    --color-muted: #23221f;
-    --color-muted-foreground: #aaa8a2;
+    --color-muted: #18243b;
+    --color-muted-foreground: #94a3c0;
 
-    --color-accent: #2c2b28;
-    --color-accent-foreground: #eeedea;
+    --color-accent: #1e2c47;
+    --color-accent-foreground: #e6edf8;
 
-    --color-destructive: #e5534b;
-    --color-destructive-foreground: #141414;
+    --color-destructive: #ef4444;
+    --color-destructive-foreground: #ffffff;
 
-    --color-border: #eeeeec17;
-    --color-input: #eeeeec2b;
-    --color-ring: #c5ee5c;
+    --color-border: #c8d6f51a;
+    --color-input: #c8d6f52b;
+    --color-ring: #60a5fa;
 
-    --color-brand: #c5ee5c;
-    --color-brand-foreground: #141414;
-    --color-brand-soft: #343a22;
-    --color-brand-text: #c5ee5c;
+    --color-brand: #3b82f6;
+    --color-brand-foreground: #ffffff;
+    --color-brand-soft: #16284a;
+    --color-brand-text: #93c5fd;
 
-    --color-sidebar-bg: #1a1917;
-    --color-sidebar-hover: #23221f;
-    --color-sidebar-active: #c5ee5c;
+    --color-sidebar-bg: #111b2e;
+    --color-sidebar-hover: #18243b;
+    --color-sidebar-active: #3b82f6;
 
     --shadow-sm: 0 1px 2px #0000004d;
     --shadow: 0 1px 2px #0000004d;
@@ -300,7 +299,7 @@
     height: 46vw;
     top: -14vw;
     right: -8vw;
-    background: radial-gradient(circle at 30% 30%, #d9f58a, #c5ee5c 55%, transparent 72%);
+    background: radial-gradient(circle at 30% 30%, #bfdbfe, #93c5fd 55%, transparent 72%);
     animation: app-bg-drift-1 32s ease-in-out infinite alternate;
 }
 .app-bg-blob-2 {
@@ -308,7 +307,7 @@
     height: 38vw;
     bottom: -12vw;
     left: 8vw;
-    background: radial-gradient(circle, #e8dcc4, #e3d3b0 50%, transparent 72%);
+    background: radial-gradient(circle, #c7d2fe, #a5b4fc 50%, transparent 72%);
     animation: app-bg-drift-2 40s ease-in-out infinite alternate;
 }
 .app-bg-blob-3 {
@@ -316,7 +315,7 @@
     height: 30vw;
     top: 30vh;
     left: 38vw;
-    background: radial-gradient(circle, #cfe6c8, #b8dcb0 50%, transparent 72%);
+    background: radial-gradient(circle, #bae6fd, #7dd3fc 50%, transparent 72%);
     opacity: 0.6;
     animation: app-bg-drift-3 46s ease-in-out infinite alternate;
 }
@@ -325,14 +324,14 @@
     height: 22vw;
     top: 8vh;
     left: 14vw;
-    background: radial-gradient(circle, #eff9d4, transparent 70%);
+    background: radial-gradient(circle, #e0ecff, transparent 70%);
     opacity: 0.7;
     animation: app-bg-pulse 14s ease-in-out infinite;
 }
 .app-bg-dots {
     position: absolute;
     inset: 0;
-    background-image: radial-gradient(rgb(20 20 20 / 0.07) 1px, transparent 1px);
+    background-image: radial-gradient(rgb(15 42 92 / 0.08) 1px, transparent 1px);
     background-size: 22px 22px;
     mask-image: radial-gradient(ellipse 80% 70% at 60% 20%, black, transparent 75%);
     animation: app-bg-dots 60s linear infinite;
@@ -342,11 +341,11 @@
     opacity: 0.2;
 }
 .dark .app-bg-blob-2 {
-    background: radial-gradient(circle, #5a4a2e, transparent 70%);
+    background: radial-gradient(circle, #3730a3, transparent 70%);
     opacity: 0.25;
 }
 .dark .app-bg-blob-3 {
-    background: radial-gradient(circle, #2f4a2a, transparent 70%);
+    background: radial-gradient(circle, #075985, transparent 70%);
     opacity: 0.3;
 }
 .dark .app-bg-blob-4 {

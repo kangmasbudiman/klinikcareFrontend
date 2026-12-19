@@ -374,7 +374,7 @@ function CoverageCard({ summary }: { summary: SatuSehatMonitorSummary }) {
       <CardContent className="p-5">
         <div className="flex items-start justify-between">
           <p className="text-sm opacity-70">Cakupan semua klinik</p>
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand text-black">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand text-brand-foreground">
             {ok ? <CheckCircle2 className="h-4 w-4" /> : <Activity className="h-4 w-4" />}
           </span>
         </div>
