@@ -126,42 +126,47 @@ interface Result<T = unknown> {
   data: T;
 }
 
-const satusehatService = {
+/**
+ * Klien API SATUSEHAT. `base` default untuk klinik yang login; admin platform
+ * memakai /api/platform/clinics/{id}/satusehat (baca saja).
+ */
+export function createSatuSehatService(base = "/api/satusehat") {
+  return {
   async getSettings() {
-    return (await api.get<Result<SatuSehatSettings>>("/api/satusehat/settings")).data.data;
+    return (await api.get<Result<SatuSehatSettings>>(`${base}/settings`)).data.data;
   },
   async saveSettings(payload: SatuSehatSettingsPayload) {
-    return (await api.put<Result<SatuSehatSettings>>("/api/satusehat/settings", payload)).data;
+    return (await api.put<Result<SatuSehatSettings>>(`${base}/settings`, payload)).data;
   },
   async testConnection() {
-    return (await api.post<Result<SatuSehatSettings>>("/api/satusehat/test")).data;
+    return (await api.post<Result<SatuSehatSettings>>(`${base}/test`)).data;
   },
   async getReadiness() {
-    return (await api.get<Result<SatuSehatReadiness>>("/api/satusehat/readiness")).data.data;
+    return (await api.get<Result<SatuSehatReadiness>>(`${base}/readiness`)).data.data;
   },
   async syncPractitioner(userId: number) {
-    return (await api.post<Result>(`/api/satusehat/practitioners/${userId}/sync`)).data;
+    return (await api.post<Result>(`${base}/practitioners/${userId}/sync`)).data;
   },
   async syncAllPractitioners() {
-    return (await api.post<Result>("/api/satusehat/practitioners/sync")).data;
+    return (await api.post<Result>(`${base}/practitioners/sync`)).data;
   },
   async syncPatientsBatch(afterId = 0) {
     return (
       await api.post<
         Result<{ found: number; not_found: number; invalid_nik: number; errors: string[]; last_id: number; remaining: number }>
-      >("/api/satusehat/patients/sync", { after_id: afterId })
+      >(`${base}/patients/sync`, { after_id: afterId })
     ).data;
   },
   async syncLocation(departmentId: number) {
-    return (await api.post<Result>(`/api/satusehat/locations/${departmentId}/sync`)).data;
+    return (await api.post<Result>(`${base}/locations/${departmentId}/sync`)).data;
   },
   async syncAllLocations() {
-    return (await api.post<Result>("/api/satusehat/locations/sync")).data;
+    return (await api.post<Result>(`${base}/locations/sync`)).data;
   },
   async getLogs(params: { page?: number; status?: "success" | "failed" } = {}) {
     return (
       await api.get<{ data: SatuSehatLog[]; meta: { current_page: number; last_page: number; total: number } }>(
-        "/api/satusehat/logs",
+        `${base}/logs`,
         { params },
       )
     ).data;
@@ -173,25 +178,30 @@ const satusehatService = {
         data: SatuSehatEncounter[];
         meta: { current_page: number; last_page: number; total: number };
         summary: EncounterSummary;
-      }>("/api/satusehat/encounters", {
+      }>(`${base}/encounters`, {
         params: { ...rest, status: status && status !== "all" ? status : undefined },
       })
     ).data;
   },
   async getRemoteEncounter(medicalRecordId: number) {
-    return (await api.get<Result<RemoteEncounter>>(`/api/satusehat/encounters/${medicalRecordId}/remote`)).data.data;
+    return (await api.get<Result<RemoteEncounter>>(`${base}/encounters/${medicalRecordId}/remote`)).data.data;
   },
   async sendEncounter(medicalRecordId: number) {
-    return (await api.post<Result>(`/api/satusehat/encounters/${medicalRecordId}/send`)).data;
+    return (await api.post<Result>(`${base}/encounters/${medicalRecordId}/send`)).data;
   },
   async sendEncounterBatch(afterId = 0) {
     return (
       await api.post<Result<{ sent: number; failed: number; last_id: number; remaining: number }>>(
-        "/api/satusehat/encounters/send",
+        `${base}/encounters/send`,
         { after_id: afterId },
       )
     ).data;
   },
-};
+  };
+}
+
+export type SatuSehatApi = ReturnType<typeof createSatuSehatService>;
+
+const satusehatService = createSatuSehatService();
 
 export default satusehatService;

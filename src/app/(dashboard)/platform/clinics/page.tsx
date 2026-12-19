@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -9,6 +11,7 @@ import {
   Clock,
   Loader2,
   Pencil,
+  PlugZap,
   Plus,
   Search,
 } from "lucide-react";
@@ -251,7 +254,12 @@ export default function PlatformClinicsPage() {
                   clinics.map((c) => (
                     <TableRow key={c.id}>
                       <TableCell>
-                        <div className="font-medium">{c.name}</div>
+                        <Link
+                          href={`/platform/clinics/${c.id}/satusehat`}
+                          className="font-medium hover:text-primary hover:underline"
+                        >
+                          {c.name}
+                        </Link>
                         <div className="flex items-center gap-2 text-xs text-muted-foreground">
                           <span className="font-mono">{c.code}</span>
                           {c.registered_via === "self_signup" && (
@@ -269,7 +277,16 @@ export default function PlatformClinicsPage() {
                       <TableCell>
                         <StatusBadge clinic={c} />
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="whitespace-nowrap text-right">
+                        <Button variant="ghost" size="icon" asChild>
+                          <Link
+                            href={`/platform/clinics/${c.id}/satusehat`}
+                            aria-label={`SATUSEHAT ${c.name}`}
+                            title="Lihat panel SATUSEHAT"
+                          >
+                            <PlugZap className="h-4 w-4" />
+                          </Link>
+                        </Button>
                         <Button
                           variant="ghost"
                           size="icon"

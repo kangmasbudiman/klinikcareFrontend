@@ -69,6 +69,11 @@ const platformService = {
     return res.data;
   },
 
+  async getClinic(id: number) {
+    const res = await api.get<{ success: boolean; data: PlatformClinic }>(`/api/platform/clinics/${id}`);
+    return res.data.data;
+  },
+
   async getStats() {
     const res = await api.get<{ success: boolean; data: PlatformStats }>(
       "/api/platform/clinics/stats",
