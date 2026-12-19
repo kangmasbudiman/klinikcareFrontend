@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 
 import { cn } from "@/lib/utils";
@@ -18,8 +18,11 @@ export default function DashboardLayout({
 }) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, user } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
+  const isPlatformAdmin = !!user?.is_platform_admin;
+  const onPlatformPage = pathname.startsWith("/platform");
 
   useEffect(() => {
     setIsMounted(true);
@@ -30,6 +33,13 @@ export default function DashboardLayout({
       router.push("/login");
     }
   }, [isAuthenticated, isLoading, router]);
+
+  // Admin platform hanya di /platform; user klinik tidak boleh ke /platform
+  useEffect(() => {
+    if (isLoading || !isAuthenticated) return;
+    if (isPlatformAdmin && !onPlatformPage) router.replace("/platform/clinics");
+    if (!isPlatformAdmin && onPlatformPage) router.replace("/dashboard");
+  }, [isAuthenticated, isLoading, isPlatformAdmin, onPlatformPage, router]);
 
   // Show loading state
   if (!isMounted || isLoading) {
@@ -45,7 +55,7 @@ export default function DashboardLayout({
   }
 
   // Don't render if not authenticated
-  if (!isAuthenticated) {
+  if (!isAuthenticated || isPlatformAdmin !== onPlatformPage) {
     return null;
   }
 

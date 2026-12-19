@@ -33,6 +33,16 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    // Klinik dinonaktifkan / langganan habis (multi-tenant) → keluar dengan pesan
+    if (error.response?.status === 403 && error.response?.data?.code === 'clinic_suspended') {
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('auth_token');
+        localStorage.removeItem('auth_user');
+        window.location.href = '/login?suspended=1';
+      }
+      return Promise.reject(error);
+    }
+
     // Handle 401 Unauthorized - redirect to login
     if (error.response?.status === 401) {
       if (typeof window !== 'undefined') {

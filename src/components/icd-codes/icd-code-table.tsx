@@ -39,9 +39,10 @@ interface IcdCodeTableProps {
   totalPages: number;
   onPageChange: (page: number) => void;
   onView: (icdCode: IcdCode) => void;
-  onEdit: (icdCode: IcdCode) => void;
-  onDelete: (icdCode: IcdCode) => void;
-  onToggleStatus: (icdCode: IcdCode) => void;
+  /** Kosong = hanya baca (kode ICD dikelola pusat/platform). */
+  onEdit?: (icdCode: IcdCode) => void;
+  onDelete?: (icdCode: IcdCode) => void;
+  onToggleStatus?: (icdCode: IcdCode) => void;
 }
 
 function SkeletonRow() {
@@ -204,22 +205,30 @@ export function IcdCodeTable({
                           <Eye className="mr-2 h-4 w-4" />
                           Lihat Detail
                         </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => onEdit(icdCode)}>
-                          <Edit className="mr-2 h-4 w-4" />
-                          Edit
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => onToggleStatus(icdCode)}>
-                          <Power className="mr-2 h-4 w-4" />
-                          {icdCode.is_active ? "Nonaktifkan" : "Aktifkan"}
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem
-                          onClick={() => onDelete(icdCode)}
-                          className="text-destructive focus:text-destructive"
-                        >
-                          <Trash2 className="mr-2 h-4 w-4" />
-                          Hapus
-                        </DropdownMenuItem>
+                        {onEdit && (
+                          <DropdownMenuItem onClick={() => onEdit(icdCode)}>
+                            <Edit className="mr-2 h-4 w-4" />
+                            Edit
+                          </DropdownMenuItem>
+                        )}
+                        {onToggleStatus && (
+                          <DropdownMenuItem onClick={() => onToggleStatus(icdCode)}>
+                            <Power className="mr-2 h-4 w-4" />
+                            {icdCode.is_active ? "Nonaktifkan" : "Aktifkan"}
+                          </DropdownMenuItem>
+                        )}
+                        {onDelete && (
+                          <>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                              onClick={() => onDelete(icdCode)}
+                              className="text-destructive focus:text-destructive"
+                            >
+                              <Trash2 className="mr-2 h-4 w-4" />
+                              Hapus
+                            </DropdownMenuItem>
+                          </>
+                        )}
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>

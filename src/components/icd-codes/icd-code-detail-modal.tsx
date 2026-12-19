@@ -33,8 +33,8 @@ interface IcdCodeDetailModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   icdCode: IcdCode | null;
-  onEdit: () => void;
-  onToggleStatus: () => void;
+  onEdit?: () => void;
+  onToggleStatus?: () => void;
 }
 
 export function IcdCodeDetailModal({
@@ -262,6 +262,7 @@ export function IcdCodeDetailModal({
           <Separator />
 
           {/* Action Buttons */}
+          {onEdit && onToggleStatus && (
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -291,6 +292,7 @@ export function IcdCodeDetailModal({
               {icdCode.is_active ? "Nonaktifkan" : "Aktifkan"}
             </Button>
           </motion.div>
+          )}
         </div>
       </DialogContent>
     </Dialog>

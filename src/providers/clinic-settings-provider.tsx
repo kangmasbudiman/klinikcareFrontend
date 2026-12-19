@@ -9,6 +9,7 @@ import {
 } from "react";
 import { usePathname } from "next/navigation";
 import type { ClinicSetting } from "@/types/clinic-setting";
+import { getClinicCode } from "@/lib/clinic-code";
 import clinicSettingService from "@/services/clinic-setting.service";
 
 interface ClinicSettingsContextType {
@@ -47,6 +48,25 @@ export function ClinicSettingsProvider({
   );
 
   const fetchSettings = useCallback(async () => {
+    // Multi-tenant: pengaturan milik satu klinik. Tanpa klinik (halaman
+    // login sebelum masuk, atau admin platform) tidak ada yang diambil.
+    const clinicCode = getClinicCode();
+    const isPlatformAdmin = (() => {
+      try {
+        return !!JSON.parse(localStorage.getItem("auth_user") || "null")
+          ?.is_platform_admin;
+      } catch {
+        return false;
+      }
+    })();
+    if (!clinicCode || isPlatformAdmin) {
+      setSettings(null);
+      setIsLoading(false);
+      return;
+    }
+    // Cache per klinik agar perangkat bersama tidak menampilkan klinik lain
+    const cacheKey = `clinic_settings_${clinicCode}`;
+
     try {
       setIsLoading(true);
       setError(null);
@@ -59,13 +79,13 @@ export function ClinicSettingsProvider({
             setSettings(response.data as ClinicSetting);
             // Also update the cache so it stays fresh
             localStorage.setItem(
-              "clinic_settings",
+              cacheKey,
               JSON.stringify(response.data),
             );
           }
         } catch {
           // On error, try to use cached data as fallback
-          const cached = localStorage.getItem("clinic_settings");
+          const cached = localStorage.getItem(cacheKey);
           if (cached) {
             try {
               const parsedCache = JSON.parse(cached);
@@ -77,7 +97,7 @@ export function ClinicSettingsProvider({
         }
       } else {
         // For authenticated routes, try cache first for faster load
-        const cached = localStorage.getItem("clinic_settings");
+        const cached = localStorage.getItem(cacheKey);
         if (cached) {
           try {
             const parsedCache = JSON.parse(cached);
@@ -93,7 +113,7 @@ export function ClinicSettingsProvider({
           setSettings(response.data);
           // Cache the settings
           localStorage.setItem(
-            "clinic_settings",
+            cacheKey,
             JSON.stringify(response.data),
           );
         }

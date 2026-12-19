@@ -215,7 +215,11 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
                 >
                   <p className="text-sm font-medium truncate">{user?.name}</p>
                   <p className="text-xs text-muted-foreground">
-                    {user?.role ? ROLE_LABELS[user.role as UserRole] : ""}
+                    {user?.is_platform_admin
+                      ? "Admin Platform"
+                      : user?.role
+                        ? ROLE_LABELS[user.role as UserRole]
+                        : ""}
                   </p>
                 </motion.div>
               )}

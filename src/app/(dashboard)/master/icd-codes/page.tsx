@@ -256,18 +256,10 @@ export default function IcdCodesPage() {
             />
             Refresh
           </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setIsImportModalOpen(true)}
-          >
-            <Upload className="h-4 w-4 mr-2" />
-            Import
-          </Button>
-          <Button size="sm" onClick={handleAddIcdCode}>
-            <Plus className="h-4 w-4 mr-2" />
-            Tambah Kode ICD
-          </Button>
+          {/* Kode ICD dipakai bersama semua klinik dan dikelola pusat */}
+          <span className="text-xs text-muted-foreground">
+            Dikelola pusat · hanya baca
+          </span>
         </div>
       </motion.div>
 
@@ -394,9 +386,6 @@ export default function IcdCodesPage() {
           totalPages={totalPages}
           onPageChange={handlePageChange}
           onView={handleView}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
-          onToggleStatus={handleToggleStatus}
         />
       </motion.div>
 
@@ -412,15 +401,6 @@ export default function IcdCodesPage() {
         open={isDetailModalOpen}
         onOpenChange={setIsDetailModalOpen}
         icdCode={selectedIcdCode}
-        onEdit={() => {
-          setIsDetailModalOpen(false);
-          setIsIcdCodeModalOpen(true);
-        }}
-        onToggleStatus={() => {
-          if (selectedIcdCode) {
-            handleToggleStatus(selectedIcdCode);
-          }
-        }}
       />
 
       <DeleteConfirmModal

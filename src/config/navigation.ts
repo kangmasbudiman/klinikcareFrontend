@@ -27,7 +27,7 @@ import {
   ScrollText,
   type LucideIcon,
 } from "lucide-react";
-import type { UserRole } from "@/types";
+import type { PlatformRole, UserRole } from "@/types";
 
 export interface NavItem {
   title: string;
@@ -280,7 +280,21 @@ const settingsItem: NavItem = {
 };
 
 // Role-based navigation configuration
-export const roleNavigation: Record<UserRole, NavSection[]> = {
+export const roleNavigation: Record<UserRole | PlatformRole, NavSection[]> = {
+  // Pemilik aplikasi: hanya kelola klinik pelanggan
+  platform_admin: [
+    {
+      title: "Platform",
+      items: [
+        {
+          title: "Klinik Pelanggan",
+          href: "/platform/clinics",
+          icon: Building2,
+          description: "Daftar klinik, langganan, dan pendaftaran klinik baru",
+        },
+      ],
+    },
+  ],
   super_admin: [
     { title: "Menu Utama", items: [dashboardItem] },
     masterDataSection,
@@ -461,6 +475,6 @@ export const roleNavigation: Record<UserRole, NavSection[]> = {
   ],
 };
 
-export function getNavigationForRole(role: UserRole): NavSection[] {
+export function getNavigationForRole(role: UserRole | PlatformRole): NavSection[] {
   return roleNavigation[role] || [];
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -67,6 +67,16 @@ export default function LoginPage() {
       password: "",
     },
   });
+
+  // Dikirim ke sini oleh axios saat klinik dinonaktifkan / langganan habis
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("suspended")) {
+      toast.error(
+        "Layanan klinik Anda sedang tidak aktif. Hubungi pengelola klinik.",
+        { duration: 8000 },
+      );
+    }
+  }, []);
 
   const onSubmit = async (data: LoginFormData) => {
     try {

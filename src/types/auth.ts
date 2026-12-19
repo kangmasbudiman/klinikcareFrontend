@@ -7,6 +7,9 @@ export type UserRole =
   | "pasien"
   | "apoteker";
 
+/** Pemilik aplikasi (multi-tenant). Bukan peran klinik, jadi di luar UserRole. */
+export type PlatformRole = "platform_admin";
+
 export interface UserDepartment {
   id: number;
   code: string;
@@ -15,16 +18,29 @@ export interface UserDepartment {
   is_primary: boolean;
 }
 
+/** Klinik pemilik akun (multi-tenant). null untuk admin platform. */
+export interface UserClinic {
+  id: number;
+  code: string;
+  name: string;
+  plan: string;
+  is_active: boolean;
+  subscription_ends_at: string | null;
+}
+
 export interface User {
   id: number | string;
   name: string;
   email: string;
+  /** Untuk admin platform nilainya "platform_admin" (lihat is_platform_admin). */
   role: UserRole;
   avatar?: string;
   phone?: string;
   is_active: boolean;
   departments?: UserDepartment[];
   primary_department_id?: number | null;
+  clinic?: UserClinic | null;
+  is_platform_admin?: boolean;
   email_verified_at?: string | null;
   created_at: string;
   updated_at: string;

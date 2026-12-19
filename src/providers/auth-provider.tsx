@@ -69,8 +69,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (response.success && response.data.user) {
         setUser(response.data.user);
-        // Redirect to dashboard after successful login
-        router.push("/dashboard");
+        // Admin platform tidak punya dashboard klinik
+        router.push(
+          response.data.user.is_platform_admin ? "/platform/clinics" : "/dashboard",
+        );
       } else {
         throw new Error(response.message || "Login gagal");
       }
