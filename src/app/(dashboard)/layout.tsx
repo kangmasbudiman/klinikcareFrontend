@@ -84,7 +84,7 @@ export default function DashboardLayout({
           sidebarCollapsed ? "pl-28" : "pl-[288px]",
         )}
       >
-        <div className="mx-auto max-w-[1560px] px-6 pb-8 pt-2">
+        <div className="w-full pb-8 pr-4 pt-2">
           {!isPlatformAdmin && <TrialBanner clinic={user?.clinic} />}
           <PageTransition>{children}</PageTransition>
         </div>
