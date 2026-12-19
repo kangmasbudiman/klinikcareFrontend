@@ -80,7 +80,7 @@ export default function DashboardLayout({
       {/* Main content */}
       <main
         className={cn(
-          "min-h-screen pt-20 transition-all duration-300",
+          "min-h-screen pt-24 transition-all duration-300",
           sidebarCollapsed ? "pl-28" : "pl-[288px]",
         )}
       >

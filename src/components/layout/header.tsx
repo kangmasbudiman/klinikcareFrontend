@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Bell,
@@ -20,13 +20,17 @@ import {
   VolumeX,
   BellRing,
   BellOff,
+  ChevronDown,
+  ChevronRight,
+  CornerDownLeft,
+  CalendarDays,
 } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { getNavigationForRole, type NavItem } from "@/config/navigation";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -73,12 +77,190 @@ const NotificationIcon = ({ type }: { type: NotificationType }) => {
   }
 };
 
+interface FlatNavItem extends NavItem {
+  section: string;
+}
+
+function flattenNav(role: string | undefined): FlatNavItem[] {
+  if (!role) return [];
+  return getNavigationForRole(role as UserRole).flatMap((section) =>
+    section.items.flatMap((item) => [
+      { ...item, section: section.title },
+      ...(item.children ?? []).map((child) => ({ ...child, section: item.title })),
+    ]),
+  );
+}
+
+/** Pencarian menu: ketik nama halaman lalu Enter. Pintasan Ctrl/⌘ + K. */
+function MenuSearch({ items }: { items: FlatNavItem[] }) {
+  const router = useRouter();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        inputRef.current?.focus();
+        setOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const results = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list = q
+      ? items.filter((i) =>
+          `${i.title} ${i.section} ${i.description ?? ""}`.toLowerCase().includes(q),
+        )
+      : items;
+    return list.slice(0, 7);
+  }, [items, query]);
+
+  const go = (item?: FlatNavItem) => {
+    if (!item) return;
+    router.push(item.href);
+    setQuery("");
+    setOpen(false);
+    inputRef.current?.blur();
+  };
+
+  return (
+    <div className="relative hidden w-full max-w-[340px] xl:block">
+      <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+      <input
+        ref={inputRef}
+        value={query}
+        onChange={(e) => {
+          setQuery(e.target.value);
+          setActive(0);
+          setOpen(true);
+        }}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setTimeout(() => setOpen(false), 150)}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            setActive((a) => Math.min(a + 1, results.length - 1));
+          } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            setActive((a) => Math.max(a - 1, 0));
+          } else if (e.key === "Enter") {
+            go(results[active]);
+          } else if (e.key === "Escape") {
+            inputRef.current?.blur();
+          }
+        }}
+        placeholder="Cari menu…"
+        aria-label="Cari menu"
+        className="h-10 w-full rounded-full border border-transparent bg-muted/70 pl-10 pr-16 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-border focus:bg-card"
+      />
+      <kbd className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded-md border bg-card px-1.5 py-0.5 font-sans text-[10px] font-medium text-muted-foreground">
+        Ctrl K
+      </kbd>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.12 }}
+            className="absolute left-0 right-0 top-12 z-50 overflow-hidden rounded-2xl border bg-popover p-1.5 shadow-xl"
+          >
+            {results.length === 0 ? (
+              <p className="px-3 py-6 text-center text-sm text-muted-foreground">Menu tidak ditemukan</p>
+            ) : (
+              results.map((item, i) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.href}
+                    type="button"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onMouseEnter={() => setActive(i)}
+                    onClick={() => go(item)}
+                    className={cn(
+                      "flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors",
+                      i === active ? "bg-muted" : "hover:bg-muted/60",
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
+                        i === active ? "bg-brand text-brand-foreground" : "bg-muted text-muted-foreground",
+                      )}
+                    >
+                      <Icon className="h-4 w-4" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium">{item.title}</span>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {item.section}
+                        {item.description && ` · ${item.description}`}
+                      </span>
+                    </span>
+                    {i === active && <CornerDownLeft className="h-3.5 w-3.5 text-muted-foreground" />}
+                  </button>
+                );
+              })
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
 export function Header({ onMenuClick, sidebarCollapsed }: HeaderProps) {
   const { user, logout } = useAuth();
   const { theme, setTheme, resolvedTheme } = useTheme();
   const router = useRouter();
-  const [showSearch, setShowSearch] = useState(false);
+  const pathname = usePathname();
   const [mounted, setMounted] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  const navItems = useMemo(() => flattenNav(user?.role), [user?.role]);
+  // Halaman aktif = menu dengan href terpanjang yang cocok dengan URL.
+  const current = useMemo(
+    () =>
+      navItems
+        .filter((i) => pathname === i.href || pathname.startsWith(`${i.href}/`))
+        .sort((a, b) => b.href.length - a.href.length)[0],
+    [navItems, pathname],
+  );
+  const roleLabel = user?.is_platform_admin
+    ? "Admin Platform"
+    : user?.role
+      ? ROLE_LABELS[user.role as UserRole]
+      : "";
+  const greeting = useMemo(() => {
+    const h = new Date().getHours();
+    if (h < 11) return "Selamat pagi";
+    if (h < 15) return "Selamat siang";
+    if (h < 19) return "Selamat sore";
+    return "Selamat malam";
+  }, []);
+  const today = useMemo(
+    () =>
+      new Date().toLocaleDateString("id-ID", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+      }),
+    [],
+  );
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -146,73 +328,58 @@ export function Header({ onMenuClick, sidebarCollapsed }: HeaderProps) {
   return (
     <header
       className={cn(
-        "fixed top-0 right-0 z-30 h-20",
-        "bg-background/80 backdrop-blur-md",
-        "flex items-center justify-between px-6",
+        "fixed right-4 top-4 z-30 flex h-16 items-center gap-4 rounded-[22px] px-3 pl-4",
+        "border border-border/60 bg-card/70 backdrop-blur-xl",
         "transition-all duration-300",
+        scrolled ? "shadow-[0_12px_32px_-12px_rgb(0_0_0/0.18)]" : "shadow-[0_1px_2px_rgb(0_0_0/0.04)]",
         sidebarCollapsed ? "left-28" : "left-[288px]",
       )}
     >
-      {/* Left side */}
-      <div className="flex items-center gap-4">
+      {/* Left side: menu + judul halaman */}
+      <div className="flex min-w-0 flex-1 items-center gap-3">
         <Button
           variant="ghost"
           size="icon"
           onClick={onMenuClick}
-          className="lg:hidden hover:bg-muted"
+          className="h-9 w-9 shrink-0 rounded-full lg:hidden"
+          aria-label="Buka menu"
         >
           <Menu className="h-5 w-5" />
         </Button>
 
-        {/* Search */}
-        <div className="hidden md:flex items-center">
-          <AnimatePresence mode="wait">
-            {showSearch ? (
-              <motion.div
-                initial={{ width: 0, opacity: 0 }}
-                animate={{ width: 320, opacity: 1 }}
-                exit={{ width: 0, opacity: 0 }}
-                transition={{ duration: 0.2 }}
-                className="relative"
-              >
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Cari pasien, dokter, atau menu..."
-                  className="h-11 rounded-full border-0 bg-card pl-10 pr-10 shadow focus-visible:ring-1 focus-visible:ring-ring"
-                  autoFocus
-                />
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
-                  onClick={() => setShowSearch(false)}
-                >
-                  <X className="h-4 w-4" />
-                </Button>
-              </motion.div>
-            ) : (
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setShowSearch(true)}
-                className="h-10 w-10 rounded-full bg-card shadow hover:bg-accent"
-              >
-                <Search className="h-5 w-5" />
-              </Button>
-            )}
-          </AnimatePresence>
+        {current ? (
+          <span className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand text-brand-foreground sm:flex">
+            <current.icon className="h-[18px] w-[18px]" />
+          </span>
+        ) : null}
+        <div className="min-w-0">
+          <p className="truncate text-[15px] font-semibold leading-tight tracking-tight">
+            {greeting}, {user?.name?.split(" ")[0] ?? ""} 👋
+          </p>
+          <div className="mt-0.5 flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
+            <span className="shrink-0">{current?.section ?? "Clinexa"}</span>
+            <ChevronRight className="h-3 w-3 shrink-0 opacity-60" />
+            <span className="truncate font-medium text-foreground/80">{current?.title ?? "Beranda"}</span>
+            <span className="hidden shrink-0 items-center gap-1 pl-2 2xl:flex">
+              <CalendarDays className="h-3 w-3" />
+              {today}
+            </span>
+          </div>
         </div>
       </div>
 
+      <MenuSearch items={navItems} />
+
       {/* Right side */}
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2">
+        <div className="flex items-center gap-0.5 rounded-full bg-muted/70 p-1">
         {/* Theme toggle */}
         {mounted && (
           <Button
             variant="ghost"
             size="icon"
             onClick={toggleTheme}
-            className="relative h-10 w-10 rounded-full bg-card shadow hover:bg-accent"
+            className="relative h-8 w-8 rounded-full text-foreground/75 hover:bg-card hover:text-foreground hover:shadow-sm"
           >
             <AnimatePresence mode="wait">
               {resolvedTheme === "dark" ? (
@@ -223,7 +390,7 @@ export function Header({ onMenuClick, sidebarCollapsed }: HeaderProps) {
                   exit={{ rotate: 90, opacity: 0 }}
                   transition={{ duration: 0.2 }}
                 >
-                  <Moon className="h-5 w-5" />
+                  <Moon className="h-[18px] w-[18px]" />
                 </motion.div>
               ) : (
                 <motion.div
@@ -233,7 +400,7 @@ export function Header({ onMenuClick, sidebarCollapsed }: HeaderProps) {
                   exit={{ rotate: -90, opacity: 0 }}
                   transition={{ duration: 0.2 }}
                 >
-                  <Sun className="h-5 w-5" />
+                  <Sun className="h-[18px] w-[18px]" />
                 </motion.div>
               )}
             </AnimatePresence>
@@ -248,12 +415,12 @@ export function Header({ onMenuClick, sidebarCollapsed }: HeaderProps) {
               <Button
                 variant="ghost"
                 size="icon"
-                className="relative h-10 w-10 rounded-full bg-card shadow hover:bg-accent"
+                className="relative h-8 w-8 rounded-full text-foreground/75 hover:bg-card hover:text-foreground hover:shadow-sm"
               >
                 {soundEnabled ? (
-                  <Volume2 className="h-5 w-5" />
+                  <Volume2 className="h-[18px] w-[18px]" />
                 ) : (
-                  <VolumeX className="h-5 w-5 text-muted-foreground" />
+                  <VolumeX className="h-[18px] w-[18px] text-muted-foreground" />
                 )}
               </Button>
             </PopoverTrigger>
@@ -410,7 +577,7 @@ export function Header({ onMenuClick, sidebarCollapsed }: HeaderProps) {
               variant="ghost"
               size="icon"
               className={cn(
-                "relative h-10 w-10 rounded-full bg-card shadow hover:bg-accent",
+                "relative h-8 w-8 rounded-full text-foreground/75 hover:bg-card hover:text-foreground hover:shadow-sm",
                 isRinging && "animate-pulse",
               )}
             >
@@ -426,14 +593,14 @@ export function Header({ onMenuClick, sidebarCollapsed }: HeaderProps) {
                   <BellRing className="h-5 w-5 text-destructive" />
                 </motion.div>
               ) : (
-                <Bell className="h-5 w-5" />
+                <Bell className="h-[18px] w-[18px]" />
               )}
               {unreadCount > 0 && (
                 <motion.span
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
                   className={cn(
-                    "absolute -top-0.5 -right-0.5 h-5 w-5 rounded-full text-[10px] font-medium flex items-center justify-center",
+                    "absolute -top-1 -right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] font-semibold ring-2 ring-card",
                     isRinging
                       ? "bg-destructive text-destructive-foreground animate-ping"
                       : "bg-destructive text-destructive-foreground",
@@ -563,20 +730,31 @@ export function Header({ onMenuClick, sidebarCollapsed }: HeaderProps) {
           </DropdownMenuContent>
         </DropdownMenu>
 
+        </div>
+
         {/* User menu */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              className="relative h-11 w-11 rounded-full bg-card p-0.5 shadow hover:bg-accent"
+            <button
+              type="button"
+              className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-2 transition-colors hover:bg-muted/70 md:pr-3"
             >
-              <Avatar className="h-10 w-10">
+              <Avatar className="h-9 w-9 ring-2 ring-brand">
                 <AvatarImage src={user?.avatar} alt={user?.name} />
-                <AvatarFallback className="bg-primary text-primary-foreground font-semibold text-sm">
+                <AvatarFallback className="bg-primary text-primary-foreground font-semibold text-xs">
                   {user?.name ? getInitials(user.name) : "U"}
                 </AvatarFallback>
               </Avatar>
-            </Button>
+              <span className="hidden min-w-0 text-left md:block">
+                <span className="block max-w-[140px] truncate text-sm font-semibold leading-tight">
+                  {user?.name}
+                </span>
+                <span className="block max-w-[140px] truncate text-[11px] text-muted-foreground">
+                  {roleLabel}
+                </span>
+              </span>
+              <ChevronDown className="hidden h-4 w-4 text-muted-foreground md:block" />
+            </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">
             <DropdownMenuLabel>
@@ -584,7 +762,7 @@ export function Header({ onMenuClick, sidebarCollapsed }: HeaderProps) {
                 <p className="text-sm font-semibold">{user?.name}</p>
                 <p className="text-xs text-muted-foreground">{user?.email}</p>
                 <span className="inline-flex items-center px-2 py-0.5 mt-1 rounded-full text-xs font-medium bg-primary/10 text-primary w-fit">
-                  {user?.role ? ROLE_LABELS[user.role as UserRole] : ""}
+                  {roleLabel}
                 </span>
               </div>
             </DropdownMenuLabel>
