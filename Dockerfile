@@ -1,4 +1,5 @@
-FROM node:18
+# Next.js 16 butuh Node >= 20.9
+FROM node:20-alpine
 
 WORKDIR /app
 
