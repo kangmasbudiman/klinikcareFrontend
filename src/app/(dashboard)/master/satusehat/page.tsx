@@ -10,6 +10,7 @@ import {
   PlugZap,
   RefreshCw,
   Save,
+  Eye,
   Search,
   Send,
   ShieldCheck,
@@ -43,8 +44,16 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import satusehatService, {
   type EncounterFilter,
+  type RemoteEncounter,
   type EncounterSummary,
   type SatuSehatEncounter,
   type SatuSehatLog,
@@ -665,6 +674,7 @@ function EncountersTab({ enabled }: { enabled: boolean }) {
   const [lastPage, setLastPage] = useState(1);
   const [sendingId, setSendingId] = useState<number | null>(null);
   const [batch, setBatch] = useState<{ sent: number; failed: number } | null>(null);
+  const [viewing, setViewing] = useState<SatuSehatEncounter | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -864,6 +874,17 @@ function EncountersTab({ enabled }: { enabled: boolean }) {
                             )}
                           </TableCell>
                           <TableCell className="text-right">
+                            {row.satusehat_status === "sent" && row.satusehat_encounter_id && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => setViewing(row)}
+                                className="whitespace-nowrap"
+                              >
+                                <Eye className="mr-1 h-3.5 w-3.5" />
+                                Lihat di SATUSEHAT
+                              </Button>
+                            )}
                             {canSend && (
                               <Button
                                 size="sm"
@@ -909,6 +930,176 @@ function EncountersTab({ enabled }: { enabled: boolean }) {
           )}
         </CardContent>
       </Card>
+
+      <RemoteEncounterDialog row={viewing} onClose={() => setViewing(null)} />
+    </div>
+  );
+}
+
+/** Nama tanda vital (LOINC) dalam bahasa Indonesia. */
+const VITAL_LABELS: Record<string, string> = {
+  "8480-6": "Tekanan darah sistolik",
+  "8462-4": "Tekanan darah diastolik",
+  "8867-4": "Denyut nadi",
+  "9279-1": "Frekuensi napas",
+  "8310-5": "Suhu tubuh",
+  "59408-5": "Saturasi oksigen",
+  "29463-7": "Berat badan",
+  "8302-2": "Tinggi badan",
+};
+
+const VITAL_ORDER = Object.keys(VITAL_LABELS);
+
+const VITAL_UNITS: Record<string, string> = {
+  "beats/minute": "x/menit",
+  "breaths/minute": "x/menit",
+  C: "°C",
+};
+
+const ENCOUNTER_STATUS_LABELS: Record<string, string> = {
+  finished: "Selesai",
+  "in-progress": "Sedang berlangsung",
+  arrived: "Datang",
+  cancelled: "Dibatalkan",
+};
+
+function RemoteEncounterDialog({
+  row,
+  onClose,
+}: {
+  row: SatuSehatEncounter | null;
+  onClose: () => void;
+}) {
+  const [data, setData] = useState<RemoteEncounter | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!row) return;
+    let cancelled = false;
+    setData(null);
+    setError(null);
+    satusehatService
+      .getRemoteEncounter(row.id)
+      .then((res) => !cancelled && setData(res))
+      .catch((e) => !cancelled && setError(errorMessage(e, "Gagal mengambil data dari SATUSEHAT")));
+    return () => {
+      cancelled = true;
+    };
+  }, [row]);
+
+  const enc = data?.encounter;
+  const observations = data
+    ? [...data.observations].sort(
+        (a, b) => VITAL_ORDER.indexOf(a.code ?? "") - VITAL_ORDER.indexOf(b.code ?? ""),
+      )
+    : [];
+
+  return (
+    <Dialog open={!!row} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Data di SATUSEHAT</DialogTitle>
+          <DialogDescription>
+            Diambil langsung dari server Kemenkes untuk kunjungan {row?.record_number}.
+          </DialogDescription>
+        </DialogHeader>
+
+        {error ? (
+          <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            <XCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <p>{error}</p>
+          </div>
+        ) : !data || !enc ? (
+          <Spinner />
+        ) : (
+          <div className="space-y-5 text-sm">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100">
+                <CheckCircle2 className="mr-1 h-3.5 w-3.5" />
+                Tersimpan di SATUSEHAT
+              </Badge>
+              <Badge variant="outline">
+                {data.environment === "production" ? "Production" : "Sandbox"}
+              </Badge>
+              {enc.last_updated && (
+                <span className="text-xs text-muted-foreground">
+                  Diperbarui {formatDateTime(enc.last_updated)}
+                </span>
+              )}
+            </div>
+
+            <section>
+              <h3 className="mb-2 font-semibold">Kunjungan (Encounter)</h3>
+              <dl className="grid gap-x-6 gap-y-2 rounded-lg border p-3 sm:grid-cols-2">
+                <RemoteField label="ID Encounter" value={enc.id} mono />
+                <RemoteField label="Status" value={ENCOUNTER_STATUS_LABELS[enc.status ?? ""] ?? enc.status} />
+                <RemoteField label="Pasien" value={enc.patient?.display} sub={enc.patient?.reference} />
+                <RemoteField label="Dokter" value={enc.practitioner?.display} sub={enc.practitioner?.reference} />
+                <RemoteField label="Poli" value={enc.location?.display} sub={enc.location?.reference} />
+                <RemoteField label="Jenis" value={enc.class === "ambulatory" ? "Rawat jalan" : enc.class} />
+                <RemoteField label="Mulai" value={formatDateTime(enc.period_start)} />
+                <RemoteField label="Selesai" value={formatDateTime(enc.period_end)} />
+              </dl>
+            </section>
+
+            <section>
+              <h3 className="mb-2 font-semibold">Diagnosis (Condition)</h3>
+              {data.conditions.length === 0 ? (
+                <p className="text-muted-foreground">Tidak ada diagnosis tersimpan.</p>
+              ) : (
+                <ul className="space-y-2">
+                  {data.conditions.map((c) => (
+                    <li key={c.id ?? c.code} className="flex items-start gap-3 rounded-lg border p-3">
+                      <Badge variant="outline" className="font-mono">{c.code}</Badge>
+                      <span>{c.display}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            <section>
+              <h3 className="mb-2 font-semibold">Tanda Vital (Observation)</h3>
+              {observations.length === 0 ? (
+                <p className="text-muted-foreground">Tidak ada tanda vital tersimpan.</p>
+              ) : (
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {observations.map((o) => (
+                    <div key={o.id ?? o.code} className="flex items-center justify-between rounded-lg border px-3 py-2">
+                      <span className="text-muted-foreground">
+                        {VITAL_LABELS[o.code ?? ""] ?? o.display}
+                      </span>
+                      <span className="font-semibold">
+                        {o.value ?? "-"} {VITAL_UNITS[o.unit ?? ""] ?? o.unit}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function RemoteField({
+  label,
+  value,
+  sub,
+  mono,
+}: {
+  label: string;
+  value?: string | null;
+  sub?: string | null;
+  mono?: boolean;
+}) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className={`break-all ${mono ? "font-mono text-xs" : "font-medium"}`}>{value || "-"}</dd>
+      {sub && <dd className="break-all font-mono text-[11px] text-muted-foreground">{sub}</dd>}
     </div>
   );
 }

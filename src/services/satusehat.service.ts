@@ -76,6 +76,43 @@ export interface SatuSehatEncounter {
   satusehat_sent_at: string | null;
 }
 
+export interface RemoteReference {
+  reference: string | null;
+  display: string | null;
+}
+
+export interface RemoteEncounter {
+  encounter: {
+    id: string;
+    identifier: string | null;
+    status: string | null;
+    class: string | null;
+    period_start: string | null;
+    period_end: string | null;
+    patient: RemoteReference | null;
+    practitioner: RemoteReference | null;
+    location: RemoteReference | null;
+    organization: string | null;
+    last_updated: string | null;
+  };
+  conditions: {
+    id: string | null;
+    code: string | null;
+    display: string | null;
+    clinical_status: string | null;
+    recorded_date: string | null;
+  }[];
+  observations: {
+    id: string | null;
+    code: string | null;
+    display: string | null;
+    value: number | null;
+    unit: string | null;
+    effective: string | null;
+  }[];
+  environment: "sandbox" | "production";
+}
+
 export interface EncounterSummary {
   unsent: number;
   pending: number;
@@ -140,6 +177,9 @@ const satusehatService = {
         params: { ...rest, status: status && status !== "all" ? status : undefined },
       })
     ).data;
+  },
+  async getRemoteEncounter(medicalRecordId: number) {
+    return (await api.get<Result<RemoteEncounter>>(`/api/satusehat/encounters/${medicalRecordId}/remote`)).data.data;
   },
   async sendEncounter(medicalRecordId: number) {
     return (await api.post<Result>(`/api/satusehat/encounters/${medicalRecordId}/send`)).data;
