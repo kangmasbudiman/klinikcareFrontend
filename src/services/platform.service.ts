@@ -56,6 +56,59 @@ export type UpdateClinicPayload = Partial<
   >
 >;
 
+export type SatuSehatMonitorStatus =
+  | "not_configured"
+  | "disabled"
+  | "connection_error"
+  | "sandbox"
+  | "no_visits"
+  | "below_target"
+  | "ok";
+
+interface ReadyCount {
+  total: number;
+  ready: number;
+}
+
+export interface SatuSehatMonitorRow {
+  clinic: Pick<PlatformClinic, "id" | "code" | "name" | "plan" | "is_active">;
+  connection: {
+    configured: boolean;
+    enabled: boolean;
+    environment: "sandbox" | "production";
+    last_test_ok: boolean | null;
+    last_tested_at: string | null;
+  };
+  visits: {
+    completed: number;
+    sent: number;
+    failed: number;
+    pending: number;
+    unsent: number;
+    coverage: number | null;
+    meets_target: boolean;
+    last_sent_at: string | null;
+    last_error: string | null;
+  };
+  dispense: { completed: number; sent: number; failed: number };
+  readiness: { doctors: ReadyCount; departments: ReadyCount; medicines: ReadyCount };
+  status: SatuSehatMonitorStatus;
+}
+
+export interface SatuSehatMonitorSummary {
+  days: number;
+  target_percent: number;
+  clinics: number;
+  connected: number;
+  production: number;
+  meets_target: number;
+  visits_completed: number;
+  visits_sent: number;
+  visits_failed: number;
+  coverage: number | null;
+  dispense_sent: number;
+}
+
 interface Paginated<T> {
   success: boolean;
   data: T[];
@@ -72,6 +125,16 @@ const platformService = {
   async getClinic(id: number) {
     const res = await api.get<{ success: boolean; data: PlatformClinic }>(`/api/platform/clinics/${id}`);
     return res.data.data;
+  },
+
+  /** Pemantauan kepatuhan kirim data SATUSEHAT semua klinik. */
+  async getSatuSehatOverview(days: 7 | 28 | 90 = 28) {
+    const res = await api.get<{
+      success: boolean;
+      data: SatuSehatMonitorRow[];
+      summary: SatuSehatMonitorSummary;
+    }>("/api/platform/satusehat/overview", { params: { days } });
+    return res.data;
   },
 
   async getStats() {

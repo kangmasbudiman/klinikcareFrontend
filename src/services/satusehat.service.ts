@@ -39,10 +39,28 @@ export interface ReadinessDepartment {
   satusehat_location_id: string | null;
 }
 
+export interface ReadinessMedicine {
+  id: number;
+  code: string;
+  name: string;
+  generic_name: string | null;
+  unit: string | null;
+  kfa_code: string | null;
+  kfa_name: string | null;
+}
+
+export interface KfaProduct {
+  kfa_code: string;
+  name: string;
+  dosage_form: string | null;
+  manufacturer: string | null;
+}
+
 export interface SatuSehatReadiness {
   patients: { total: number; with_nik: number; with_ihs: number };
   doctors: ReadinessDoctor[];
   departments: ReadinessDepartment[];
+  medicines: ReadinessMedicine[];
 }
 
 export interface SatuSehatLog {
@@ -74,6 +92,10 @@ export interface SatuSehatEncounter {
   satusehat_error: string | null;
   satusehat_attempts: number;
   satusehat_sent_at: string | null;
+  /** Jumlah resource tersimpan per jenis, mis. { Condition: 1, Observation: 8 } */
+  resources: Record<string, number>;
+  warnings: string[];
+  dispense: { total: number; sent: number; failed: number; error: string | null } | null;
 }
 
 export interface RemoteReference {
@@ -185,6 +207,15 @@ export function createSatuSehatService(base = "/api/satusehat") {
   },
   async getRemoteEncounter(medicalRecordId: number) {
     return (await api.get<Result<RemoteEncounter>>(`${base}/encounters/${medicalRecordId}/remote`)).data.data;
+  },
+  async sendDispense(medicalRecordId: number) {
+    return (await api.post<Result>(`${base}/encounters/${medicalRecordId}/dispense`)).data;
+  },
+  async searchKfa(keyword: string) {
+    return (await api.get<Result<KfaProduct[]>>(`${base}/kfa`, { params: { keyword } })).data.data;
+  },
+  async setMedicineKfa(medicineId: number, kfa: { kfa_code: string | null; kfa_name: string | null }) {
+    return (await api.put<Result>(`${base}/medicines/${medicineId}/kfa`, kfa)).data;
   },
   async sendEncounter(medicalRecordId: number) {
     return (await api.post<Result>(`${base}/encounters/${medicalRecordId}/send`)).data;

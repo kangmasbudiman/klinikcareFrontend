@@ -14,6 +14,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   Loader2,
+  Pill,
   PlugZap,
   RefreshCw,
   Save,
@@ -63,6 +64,8 @@ import {
   type SatuSehatApi,
   type EncounterFilter,
   type RemoteEncounter,
+  type KfaProduct,
+  type ReadinessMedicine,
   type EncounterSummary,
   type SatuSehatEncounter,
   type SatuSehatLog,
@@ -614,6 +617,7 @@ function ReadinessTab({ configured }: { configured: boolean }) {
   const deptsReady = data.departments.filter(
     (d) => d.satusehat_location_id,
   ).length;
+  const medsReady = data.medicines.filter((m) => m.kfa_code).length;
 
   return (
     <div className="space-y-6">
@@ -626,7 +630,7 @@ function ReadinessTab({ configured }: { configured: boolean }) {
         </div>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat
           title="Dokter punya ID IHS"
           value={`${doctorsReady}/${data.doctors.length}`}
@@ -648,6 +652,12 @@ function ReadinessTab({ configured }: { configured: boolean }) {
             data.departments.length > 0 &&
             deptsReady === data.departments.length
           }
+        />
+        <Stat
+          title="Obat punya kode KFA"
+          value={`${medsReady}/${data.medicines.length}`}
+          hint="Syarat resep & penyerahan obat"
+          ok={data.medicines.length > 0 && medsReady === data.medicines.length}
         />
       </div>
 
@@ -841,7 +851,236 @@ function ReadinessTab({ configured }: { configured: boolean }) {
           </Table>
         </CardContent>
       </Card>
+
+      <MedicinesKfaCard
+        medicines={data.medicines}
+        configured={configured}
+        onChanged={load}
+      />
     </div>
+  );
+}
+
+/** Obat aktif klinik beserta kode KFA (wajib untuk Medication/MedicationRequest). */
+function MedicinesKfaCard({
+  medicines,
+  configured,
+  onChanged,
+}: {
+  medicines: ReadinessMedicine[];
+  configured: boolean;
+  onChanged: () => void;
+}) {
+  const { readOnly } = usePanel();
+  const [picking, setPicking] = useState<ReadinessMedicine | null>(null);
+  const [filter, setFilter] = useState<"all" | "missing">("missing");
+  const rows = filter === "missing" ? medicines.filter((m) => !m.kfa_code) : medicines;
+
+  return (
+    <Card>
+      <CardHeader className="flex flex-col gap-3 space-y-0 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <CardTitle className="text-base">Obat (Kode KFA)</CardTitle>
+          <CardDescription>
+            Resep & penyerahan obat hanya terkirim untuk obat yang punya kode KFA
+            (Kamus Farmasi & Alat Kesehatan Kemenkes).
+          </CardDescription>
+        </div>
+        <Select value={filter} onValueChange={(v) => setFilter(v as typeof filter)}>
+          <SelectTrigger className="sm:w-48">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="missing">Belum ber-KFA</SelectItem>
+            <SelectItem value="all">Semua obat</SelectItem>
+          </SelectContent>
+        </Select>
+      </CardHeader>
+      <CardContent>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Obat</TableHead>
+              <TableHead>Satuan</TableHead>
+              <TableHead>Kode KFA</TableHead>
+              <TableHead className="w-32" />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={4} className="text-center text-muted-foreground">
+                  {filter === "missing" ? "Semua obat aktif sudah punya kode KFA." : "Belum ada obat aktif."}
+                </TableCell>
+              </TableRow>
+            ) : (
+              rows.map((m) => (
+                <TableRow key={m.id}>
+                  <TableCell>
+                    <div className="font-medium">{m.name}</div>
+                    {m.generic_name && <div className="text-xs text-muted-foreground">{m.generic_name}</div>}
+                  </TableCell>
+                  <TableCell className="text-sm">{m.unit ?? "-"}</TableCell>
+                  <TableCell>
+                    {m.kfa_code ? (
+                      <div>
+                        <span className="font-mono text-xs">{m.kfa_code}</span>
+                        <div className="text-xs text-muted-foreground">{m.kfa_name}</div>
+                      </div>
+                    ) : (
+                      <span className="text-xs text-amber-600">Belum diisi</span>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    {!readOnly && (
+                      <Button size="sm" variant="ghost" disabled={!configured} onClick={() => setPicking(m)}>
+                        <Search className="mr-1 h-3.5 w-3.5" />
+                        {m.kfa_code ? "Ganti" : "Cari KFA"}
+                      </Button>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </CardContent>
+
+      <KfaPickerDialog
+        medicine={picking}
+        onClose={() => setPicking(null)}
+        onSaved={() => {
+          setPicking(null);
+          onChanged();
+        }}
+      />
+    </Card>
+  );
+}
+
+function KfaPickerDialog({
+  medicine,
+  onClose,
+  onSaved,
+}: {
+  medicine: ReadinessMedicine | null;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const { svc } = usePanel();
+  const [keyword, setKeyword] = useState("");
+  const [results, setResults] = useState<KfaProduct[] | null>(null);
+  const [searching, setSearching] = useState(false);
+  const [saving, setSaving] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (medicine) {
+      setKeyword(medicine.generic_name || medicine.name);
+      setResults(null);
+    }
+  }, [medicine]);
+
+  const search = async () => {
+    if (keyword.trim().length < 3) {
+      toast.error("Ketik minimal 3 huruf");
+      return;
+    }
+    setSearching(true);
+    try {
+      setResults(await svc.searchKfa(keyword.trim()));
+    } catch (error) {
+      toast.error(errorMessage(error, "Gagal mencari di katalog KFA"));
+    } finally {
+      setSearching(false);
+    }
+  };
+
+  const save = async (kfa: { kfa_code: string | null; kfa_name: string | null }) => {
+    if (!medicine) return;
+    setSaving(kfa.kfa_code ?? "clear");
+    try {
+      const res = await svc.setMedicineKfa(medicine.id, kfa);
+      toast.success(res.message);
+      onSaved();
+    } catch (error) {
+      toast.error(errorMessage(error, "Gagal menyimpan kode KFA"));
+    } finally {
+      setSaving(null);
+    }
+  };
+
+  return (
+    <Dialog open={!!medicine} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Kode KFA · {medicine?.name}</DialogTitle>
+          <DialogDescription>
+            Cari produk di katalog KFA Kemenkes, lalu pilih yang sesuai (zat aktif, kekuatan, dan bentuk sediaan).
+          </DialogDescription>
+        </DialogHeader>
+
+        <form
+          className="flex gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            search();
+          }}
+        >
+          <Input
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
+            placeholder="mis. paracetamol 500 mg tablet"
+            autoFocus
+          />
+          <Button type="submit" disabled={searching}>
+            {searching ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}
+            Cari
+          </Button>
+        </form>
+
+        {results && (
+          <div className="space-y-2">
+            {results.length === 0 ? (
+              <p className="py-6 text-center text-sm text-muted-foreground">
+                Tidak ditemukan. Coba kata kunci lain, mis. nama zat aktif + kekuatan.
+              </p>
+            ) : (
+              results.map((r) => (
+                <div key={r.kfa_code} className="flex items-center justify-between gap-3 rounded-xl border p-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium">{r.name}</p>
+                    <p className="text-xs text-muted-foreground">
+                      <span className="font-mono">{r.kfa_code}</span>
+                      {r.dosage_form && <> · {r.dosage_form}</>}
+                    </p>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant={medicine?.kfa_code === r.kfa_code ? "secondary" : "default"}
+                    disabled={saving !== null}
+                    onClick={() => save({ kfa_code: r.kfa_code, kfa_name: r.name })}
+                  >
+                    {saving === r.kfa_code && <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />}
+                    {medicine?.kfa_code === r.kfa_code ? "Terpilih" : "Pilih"}
+                  </Button>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+
+        {medicine?.kfa_code && (
+          <Button
+            variant="ghost"
+            className="text-destructive hover:text-destructive"
+            disabled={saving !== null}
+            onClick={() => save({ kfa_code: null, kfa_name: null })}
+          >
+            Hapus kode KFA
+          </Button>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -931,6 +1170,19 @@ function EncountersTab({ enabled }: { enabled: boolean }) {
     load();
   }, [load]);
 
+  const sendDispense = async (row: SatuSehatEncounter) => {
+    setSendingId(row.id);
+    try {
+      const res = await svc.sendDispense(row.id);
+      toast.success(res.message);
+    } catch (error) {
+      toast.error(errorMessage(error, "Gagal mengirim penyerahan obat"));
+    } finally {
+      setSendingId(null);
+      load();
+    }
+  };
+
   const sendOne = async (row: SatuSehatEncounter) => {
     setSendingId(row.id);
     try {
@@ -1018,8 +1270,7 @@ function EncountersTab({ enabled }: { enabled: boolean }) {
           <div>
             <CardTitle className="text-base">Kunjungan ke SATUSEHAT</CardTitle>
             <CardDescription>
-              Kunjungan yang selesai dikirim otomatis sebagai Encounter,
-              diagnosis ICD-10, dan tanda vital.
+              Kunjungan yang selesai dikirim otomatis: Encounter, diagnosis ICD-10, tindakan ICD-9-CM, tanda vital, serta resep &amp; penyerahan obat (KFA).
             </CardDescription>
           </div>
           {!readOnly && (
@@ -1150,13 +1401,16 @@ function EncountersTab({ enabled }: { enabled: boolean }) {
                           </TableCell>
                           <TableCell className="min-w-56 max-w-sm text-xs text-muted-foreground">
                             {row.satusehat_status === "sent" ? (
-                              <span title="ID Encounter SATUSEHAT">
-                                {formatDateTime(row.satusehat_sent_at)}
-                                <br />
-                                <span className="font-mono">
-                                  {row.satusehat_encounter_id}
+                              <div className="space-y-1.5">
+                                <span title="ID Encounter SATUSEHAT">
+                                  {formatDateTime(row.satusehat_sent_at)}
+                                  <br />
+                                  <span className="font-mono">
+                                    {row.satusehat_encounter_id}
+                                  </span>
                                 </span>
-                              </span>
+                                <SentDetails row={row} />
+                              </div>
                             ) : (
                               <>
                                 {row.satusehat_error ?? "-"}
@@ -1180,6 +1434,26 @@ function EncountersTab({ enabled }: { enabled: boolean }) {
                                 >
                                   <Eye className="mr-1 h-3.5 w-3.5" />
                                   Lihat di SATUSEHAT
+                                </Button>
+                              )}
+                            {!readOnly &&
+                              enabled &&
+                              row.satusehat_status === "sent" &&
+                              row.dispense &&
+                              row.dispense.sent < row.dispense.total && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  disabled={sendingId !== null || !!batch}
+                                  onClick={() => sendDispense(row)}
+                                  className="ml-2 mt-1 whitespace-nowrap"
+                                >
+                                  {sendingId === row.id ? (
+                                    <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />
+                                  ) : (
+                                    <Pill className="mr-1 h-3.5 w-3.5" />
+                                  )}
+                                  Kirim obat
                                 </Button>
                               )}
                             {canSend && (
@@ -1266,6 +1540,45 @@ const ENCOUNTER_STATUS_LABELS: Record<string, string> = {
   arrived: "Datang",
   cancelled: "Dibatalkan",
 };
+
+/** Rincian resource terkirim, peringatan (obat tanpa KFA), dan status penyerahan obat. */
+function SentDetails({ row }: { row: SatuSehatEncounter }) {
+  const chips = Object.entries(row.resources ?? {}).filter(([t]) => t !== "Encounter");
+  return (
+    <>
+      {chips.length > 0 && (
+        <div className="flex flex-wrap gap-1">
+          {chips.map(([type, count]) => (
+            <span key={type} className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-foreground/80">
+              {type}
+              {count > 1 && ` ×${count}`}
+            </span>
+          ))}
+        </div>
+      )}
+      {row.dispense && (
+        <div
+          className={
+            row.dispense.failed > 0
+              ? "text-red-600"
+              : row.dispense.sent === row.dispense.total
+                ? "text-emerald-700"
+                : "text-amber-600"
+          }
+        >
+          Penyerahan obat: {row.dispense.sent}/{row.dispense.total} terkirim
+          {row.dispense.error && <div className="mt-0.5">{row.dispense.error}</div>}
+        </div>
+      )}
+      {row.warnings?.map((w) => (
+        <div key={w} className="flex items-start gap-1 text-amber-600">
+          <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
+          {w}
+        </div>
+      ))}
+    </>
+  );
+}
 
 function RemoteEncounterDialog({
   row,

@@ -301,6 +301,12 @@ export const roleNavigation: Record<UserRole | PlatformRole, NavSection[]> = {
           icon: Building2,
           description: "Daftar klinik, langganan, dan pendaftaran klinik baru",
         },
+        {
+          title: "Pemantauan SATUSEHAT",
+          href: "/platform/satusehat",
+          icon: PlugZap,
+          description: "Kepatuhan kirim data SATUSEHAT tiap klinik",
+        },
       ],
     },
     {
