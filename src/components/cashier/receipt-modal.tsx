@@ -25,6 +25,22 @@ export function ReceiptModal({
 }: ReceiptModalProps) {
   const receiptRef = useRef<HTMLDivElement>(null);
   const { settings } = useClinicSettings();
+  // Kop invoice: hanya tampilkan data klinik yang sudah diisi.
+  const clinicAddress = [
+    settings?.address,
+    settings?.city,
+    settings?.province,
+    settings?.postal_code,
+  ]
+    .filter(Boolean)
+    .join(", ");
+  const clinicContact = [
+    settings?.phone && `Telp: ${settings.phone}`,
+    settings?.whatsapp && `WA: ${settings.whatsapp}`,
+    settings?.email && `Email: ${settings.email}`,
+  ]
+    .filter(Boolean)
+    .join(" | ");
 
   if (!invoice) return null;
 
@@ -349,10 +365,26 @@ export function ReceiptModal({
 
     printWindow.document.close();
     printWindow.focus();
-    setTimeout(() => {
-      printWindow.print();
-      printWindow.close();
-    }, 250);
+    // Tunggu logo klinik termuat agar ikut tercetak (maks. 3 detik).
+    const images = Array.from(printWindow.document.images);
+    Promise.race([
+      Promise.all(
+        images.map((img) =>
+          img.complete
+            ? Promise.resolve()
+            : new Promise<void>((resolve) => {
+                img.onload = () => resolve();
+                img.onerror = () => resolve();
+              }),
+        ),
+      ),
+      new Promise<void>((resolve) => setTimeout(resolve, 3000)),
+    ]).then(() => {
+      setTimeout(() => {
+        printWindow.print();
+        printWindow.close();
+      }, 150);
+    });
   };
 
   const isPaid = invoice.payment_status === "paid";
@@ -395,6 +427,20 @@ export function ReceiptModal({
                   marginBottom: "25px",
                 }}
               >
+                {settings?.logo_url && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={settings.logo_url}
+                    alt={settings.name}
+                    style={{
+                      width: "64px",
+                      height: "64px",
+                      objectFit: "contain",
+                      marginRight: "14px",
+                      flexShrink: 0,
+                    }}
+                  />
+                )}
                 <div className="clinic-info" style={{ flex: 1 }}>
                   <div
                     className="clinic-name"
@@ -411,11 +457,8 @@ export function ReceiptModal({
                     className="clinic-details"
                     style={{ fontSize: "10pt", color: "#666" }}
                   >
-                    <p>{settings?.address || "-"}</p>
-                    <p>
-                      Telp: {settings?.phone || "-"} | Email:{" "}
-                      {settings?.email || "-"}
-                    </p>
+                    {clinicAddress && <p>{clinicAddress}</p>}
+                    {clinicContact && <p>{clinicContact}</p>}
                   </div>
                 </div>
                 <div

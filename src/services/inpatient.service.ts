@@ -74,7 +74,9 @@ const inpatientService = {
     return (await api.patch(`/api/inpatient/beds/${bedId}/status`, { status })).data;
   },
 
-  async getAdmissions(params: { status?: string; search?: string; page?: number } = {}) {
+  async getAdmissions(
+    params: { status?: string; search?: string; page?: number; patient_id?: number; per_page?: number } = {},
+  ) {
     const res = await api.get<{
       success: boolean;
       data: Admission[];

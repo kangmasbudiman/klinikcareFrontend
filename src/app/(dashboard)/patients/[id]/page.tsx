@@ -49,6 +49,7 @@ import type { Patient } from "@/types/patient";
 import type { MedicalRecord } from "@/types/medical-record";
 import patientService from "@/services/patient.service";
 import { PatientAppAccountCard } from "@/components/patients";
+import { PatientAdmissionHistory } from "@/components/inpatient/patient-admission-history";
 import medicalRecordService from "@/services/medical-record.service";
 import { formatDate } from "@/lib/utils";
 
@@ -688,6 +689,8 @@ export default function PatientDetailPage() {
               )}
             </CardContent>
           </Card>
+
+          <PatientAdmissionHistory patientId={patient.id} />
         </motion.div>
       </div>
     </div>
