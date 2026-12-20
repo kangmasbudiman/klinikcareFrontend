@@ -467,9 +467,88 @@ html.dark[data-theme]:not([data-theme="biru"]) .app-bg-blob-3 {
     to { background-position: 220px 110px; }
 }
 
+/* Garis gelombang tipis yang mengalir di bagian bawah */
+.app-bg-waves {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 42vh;
+    mask-image: linear-gradient(to top, black 30%, transparent);
+}
+.app-bg-wave {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    width: 200%;
+    animation: app-bg-wave-flow 48s linear infinite;
+}
+.app-bg-wave svg {
+    width: 50%;
+    height: 100%;
+    flex: 0 0 50%;
+}
+.app-bg-wave path {
+    fill: none;
+    stroke: var(--color-primary-400);
+    stroke-width: 1.2;
+    vector-effect: non-scaling-stroke;
+}
+.app-bg-wave-1 { opacity: 0.32; }
+.app-bg-wave-2 { opacity: 0.22; animation-duration: 64s; animation-direction: reverse; }
+.app-bg-wave-3 { opacity: 0.16; animation-duration: 80s; }
+
+/* Partikel kecil yang naik perlahan lalu memudar */
+.app-bg-particle {
+    position: absolute;
+    bottom: -24px;
+    opacity: 0;
+    color: var(--color-primary-400);
+    animation-name: app-bg-rise;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    will-change: transform, opacity;
+}
+.app-bg-particle-ring {
+    border: 1px solid currentColor;
+    border-radius: 9999px;
+}
+.app-bg-particle-dot {
+    background: currentColor;
+    border-radius: 9999px;
+}
+.app-bg-particle-plus {
+    background:
+        linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat,
+        linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
+}
+
+.dark .app-bg-wave path,
+.dark .app-bg-particle {
+    color: var(--color-primary-300);
+    stroke: var(--color-primary-300);
+}
+
+@keyframes app-bg-wave-flow {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-50%, 0, 0); }
+}
+@keyframes app-bg-rise {
+    0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.45; }
+    50% { transform: translate3d(18px, -55vh, 0) rotate(90deg); }
+    85% { opacity: 0.3; }
+    100% { transform: translate3d(-12px, -110vh, 0) rotate(180deg); opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .app-bg-blob,
-    .app-bg-dots {
+    .app-bg-dots,
+    .app-bg-wave,
+    .app-bg-particle {
         animation: none !important;
+    }
+    .app-bg-particle {
+        display: none;
     }
 }
