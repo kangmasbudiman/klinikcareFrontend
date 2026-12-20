@@ -55,6 +55,9 @@ import { PatientAppAccountCard } from "@/components/patients";
 import { PatientAdmissionHistory } from "@/components/inpatient/patient-admission-history";
 import medicalRecordService from "@/services/medical-record.service";
 import { formatDate } from "@/lib/utils";
+import { OdontogramPanel } from "@/components/odontogram/odontogram-panel";
+import { useAuth } from "@/providers/auth-provider";
+import { activeModules } from "@/lib/clinic-modules";
 
 export default function PatientDetailPage() {
   const params = useParams();
@@ -62,6 +65,8 @@ export default function PatientDetailPage() {
   const patientId = Number(params.id);
 
   // State
+  const { user } = useAuth();
+  const hasGigi = activeModules(user).includes("gigi");
   const [patient, setPatient] = useState<Patient | null>(null);
   const [isEnqueueOpen, setIsEnqueueOpen] = useState(false);
   const [medicalRecords, setMedicalRecords] = useState<MedicalRecord[]>([]);
@@ -700,6 +705,14 @@ export default function PatientDetailPage() {
               )}
             </CardContent>
           </Card>
+
+          {hasGigi && (
+            <OdontogramPanel
+              patientId={patient.id}
+              patientName={patient.name}
+              patientRm={patient.medical_record_number}
+            />
+          )}
 
           <PatientAdmissionHistory patientId={patient.id} />
         </motion.div>

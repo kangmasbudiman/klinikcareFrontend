@@ -109,9 +109,9 @@ export const CLINIC_MODULES: ModuleInfo[] = [
   {
     key: "gigi",
     label: "Odontogram Gigi",
-    description: "Peta gigi dan riwayat tindakan per gigi.",
+    description: "Peta gigi interaktif, riwayat & tindakan per gigi, cetak.",
     icon: Smile,
-    available: false,
+    available: true,
   },
   {
     key: "bpjs",

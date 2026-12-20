@@ -21,7 +21,9 @@ import {
   FlaskConical,
   SkipForward,
   Copy,
+  Smile,
 } from "lucide-react";
+import { OdontogramPanel } from "@/components/odontogram/odontogram-panel";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -77,6 +79,9 @@ export function ExaminationForm({
   const [activeTab, setActiveTab] = useState("anamnesis");
   const { user } = useAuth();
   const hasPenunjang = activeModules(user).includes("penunjang");
+  const hasGigi = activeModules(user).includes("gigi");
+  const tabCols = 6 + (hasPenunjang ? 1 : 0) + (hasGigi ? 1 : 0);
+  const tabColsClass = { 6: "lg:grid-cols-6", 7: "lg:grid-cols-7", 8: "lg:grid-cols-8" }[tabCols];
   const [resultsRefresh, setResultsRefresh] = useState(0);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [anamnesisRecordingField, setAnamnesisRecordingField] = useState<
@@ -158,6 +163,7 @@ export function ExaminationForm({
           service_name: s.service_name,
           quantity: s.quantity,
           unit_price: s.unit_price,
+          notes: s.notes ?? undefined,
         })),
       );
     }
@@ -316,6 +322,7 @@ export function ExaminationForm({
           service_name: s.service_name,
           quantity: s.quantity,
           unit_price: s.unit_price,
+          notes: s.notes ?? null,
         })),
       };
 
@@ -556,7 +563,7 @@ export function ExaminationForm({
       >
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList
-            className={`flex w-full justify-start overflow-x-auto lg:grid ${hasPenunjang ? "lg:grid-cols-7" : "lg:grid-cols-6"}`}
+            className={`flex w-full justify-start overflow-x-auto lg:grid ${tabColsClass}`}
           >
             <TabsTrigger value="anamnesis" className="shrink-0 gap-1">
               <ClipboardList className="h-4 w-4" />
@@ -570,6 +577,12 @@ export function ExaminationForm({
               <FileText className="h-4 w-4" />
               <span>Diagnosis</span>
             </TabsTrigger>
+            {hasGigi && (
+              <TabsTrigger value="odontogram" className="shrink-0 gap-1">
+                <Smile className="h-4 w-4" />
+                <span>Odontogram</span>
+              </TabsTrigger>
+            )}
             {hasPenunjang && (
               <TabsTrigger value="results" className="shrink-0 gap-1">
                 <FlaskConical className="h-4 w-4" />
@@ -763,6 +776,18 @@ export function ExaminationForm({
               departmentId={medicalRecord.department_id}
             />
           </TabsContent>
+
+          {hasGigi && medicalRecord.patient_id && (
+            <TabsContent value="odontogram" className="mt-4">
+              <OdontogramPanel
+                patientId={medicalRecord.patient_id}
+                patientName={medicalRecord.patient?.name}
+                patientRm={medicalRecord.patient?.medical_record_number}
+                medicalRecordId={medicalRecord.status === "in_progress" ? medicalRecord.id : undefined}
+                onAddService={(item) => setServices((prev) => [...prev, item])}
+              />
+            </TabsContent>
+          )}
 
           {/* Hasil pemeriksaan penunjang (lab/radiologi) */}
           {hasPenunjang && (
