@@ -115,10 +115,10 @@ export const CLINIC_MODULES: ModuleInfo[] = [
   },
   {
     key: "bpjs",
-    label: "BPJS (PCare)",
-    description: "Bridging pendaftaran & kunjungan pasien BPJS.",
+    label: "Bridging BPJS (PCare)",
+    description: "Cek peserta, pendaftaran & kunjungan pasien BPJS ke PCare.",
     icon: ShieldCheck,
-    available: false,
+    available: true,
   },
 ];
 
@@ -197,6 +197,7 @@ const PAGE_MODULES: { module: ClinicModule; prefix: string; exact?: boolean }[] 
   { module: "antrian_mandiri", prefix: "/queue/display" },
   { module: "antrian_mandiri", prefix: "/kiosk" },
   { module: "satusehat", prefix: "/master/satusehat" },
+  { module: "bpjs", prefix: "/master/bpjs" },
   { module: "surat_medis", prefix: "/letters" },
   { module: "rawat_inap", prefix: "/inpatient" },
 ];

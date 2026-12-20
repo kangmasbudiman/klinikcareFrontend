@@ -29,6 +29,7 @@ import {
   FileCode2,
   KeyRound,
   PlugZap,
+  ShieldCheck,
   Blocks,
   BedDouble,
   DoorOpen,
@@ -97,6 +98,12 @@ const masterDataSection: NavSection = {
       href: "/master/satusehat",
       icon: PlugZap,
       description: "Koneksi & kesiapan data SATUSEHAT Kemenkes",
+    },
+    {
+      title: "BPJS PCare",
+      href: "/master/bpjs",
+      icon: ShieldCheck,
+      description: "Bridging pendaftaran & kunjungan pasien BPJS",
     },
   ],
 };

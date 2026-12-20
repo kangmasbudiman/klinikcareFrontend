@@ -40,6 +40,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { patientSchema, type PatientFormData } from "@/lib/validations/patient";
 import type { Patient } from "@/types/patient";
 import patientService from "@/services/patient.service";
+import { BpjsCheckButton } from "@/components/bpjs/bpjs-check-button";
+import type { BpjsParticipant } from "@/services/bpjs.service";
 
 interface PatientModalProps {
   open: boolean;
@@ -175,6 +177,23 @@ export function PatientModal({
       }
     }
   }, [open, patient, reset]);
+
+  /** Isi form dari data peserta PCare; field yang sudah terisi tidak ditimpa (kecuali no. kartu & tipe). */
+  const applyBpjs = (p: BpjsParticipant) => {
+    const opts = { shouldDirty: true, shouldValidate: true } as const;
+    if (p.no_kartu) setValue("bpjs_number", p.no_kartu, opts);
+    setValue("patient_type", "bpjs", opts);
+    if (p.nik && !watch("nik")) setValue("nik", p.nik, opts);
+    if (p.nama && !watch("name")) setValue("name", p.nama, opts);
+    if (p.jenis_kelamin && !watch("gender")) {
+      const g = p.jenis_kelamin.toUpperCase();
+      if (g === "L" || g === "P") setValue("gender", g === "L" ? "male" : "female", opts);
+    }
+    const m = p.tanggal_lahir?.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+    if (m && !watch("birth_date")) setValue("birth_date", `${m[3]}-${m[2]}-${m[1]}`, opts);
+    if (p.no_hp && !watch("phone")) setValue("phone", p.no_hp, opts);
+    toast.success("Data peserta BPJS dipakai");
+  };
 
   const onSubmit = async (data: PatientFormData) => {
     setIsSubmitting(true);
@@ -330,14 +349,21 @@ export function PatientModal({
 
                 <div className="space-y-2">
                   <Label htmlFor="bpjs_number">No. BPJS</Label>
-                  <div className="relative">
-                    <Shield className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input
-                      id="bpjs_number"
-                      placeholder="No. kartu BPJS"
-                      maxLength={13}
-                      className="pl-10"
-                      {...register("bpjs_number")}
+                  <div className="flex gap-2">
+                    <div className="relative flex-1">
+                      <Shield className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        id="bpjs_number"
+                        placeholder="No. kartu BPJS"
+                        maxLength={13}
+                        className="pl-10"
+                        {...register("bpjs_number")}
+                      />
+                    </div>
+                    <BpjsCheckButton
+                      size="default"
+                      number={watch("bpjs_number") || watch("nik")}
+                      onApply={applyBpjs}
                     />
                   </div>
                 </div>

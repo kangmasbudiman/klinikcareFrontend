@@ -1,5 +1,6 @@
 "use client";
 
+import { BpjsCheckButton } from "@/components/bpjs/bpjs-check-button";
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -322,10 +323,11 @@ export default function PatientDetailPage() {
                 {patient.bpjs_number && (
                   <div className="flex items-center gap-3 p-3 rounded-lg bg-green-50 dark:bg-green-950">
                     <Shield className="h-4 w-4 text-green-600" />
-                    <div>
+                    <div className="flex-1">
                       <p className="text-xs text-muted-foreground">No. BPJS</p>
                       <p className="text-sm font-mono">{patient.bpjs_number}</p>
                     </div>
+                    <BpjsCheckButton number={patient.bpjs_number} />
                   </div>
                 )}
 

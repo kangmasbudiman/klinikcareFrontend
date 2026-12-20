@@ -28,6 +28,10 @@ export interface Queue {
   counter_number: number | null;
   served_by: number | null;
   notes: string | null;
+  /** Status pendaftaran PCare (pasien BPJS) */
+  bpjs_status?: "pending" | "sending" | "registered" | "failed" | "cancelled" | null;
+  bpjs_queue_no?: string | null;
+  bpjs_error?: string | null;
   created_at: string;
   updated_at: string;
   // Relations

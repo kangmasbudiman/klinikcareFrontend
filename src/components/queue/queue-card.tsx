@@ -159,6 +159,19 @@ export function QueueCard({
                 >
                   {queue.patient.patient_type_label}
                 </Badge>
+                {queue.bpjs_status === "registered" && (
+                  <span className="text-xs text-emerald-600" title="Terdaftar di PCare BPJS">
+                    PCare #{queue.bpjs_queue_no}
+                  </span>
+                )}
+                {queue.bpjs_status === "failed" && (
+                  <span className="text-xs text-red-600" title={queue.bpjs_error ?? undefined}>
+                    PCare gagal
+                  </span>
+                )}
+                {(queue.bpjs_status === "pending" || queue.bpjs_status === "sending") && (
+                  <span className="text-xs text-amber-600">PCare…</span>
+                )}
               </div>
             ) : (
               <p className="text-sm text-muted-foreground mt-1">
