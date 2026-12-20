@@ -11,6 +11,7 @@ import {
   CreditCard,
   FileText,
   Building2,
+  Layers,
   Shield,
   Monitor,
   Ticket,
@@ -353,6 +354,12 @@ export const roleNavigation: Record<UserRole | PlatformRole, NavSection[]> = {
           href: "/platform/clinics",
           icon: Building2,
           description: "Daftar klinik, langganan, dan pendaftaran klinik baru",
+        },
+        {
+          title: "Paket & Modul",
+          href: "/platform/plans",
+          icon: Layers,
+          description: "Modul yang termasuk di tiap paket langganan",
         },
         {
           title: "Pemantauan SATUSEHAT",

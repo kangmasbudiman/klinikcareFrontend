@@ -21,10 +21,24 @@ export interface PlatformClinic {
   /** Jenis klinik & modul aktif (lihat lib/clinic-modules) */
   type?: ClinicType;
   modules?: ClinicModule[] | null;
+  /** Add-on di luar paket (diberikan admin platform) */
+  extra_modules?: ClinicModule[] | null;
+  /** Modul yang benar-benar aktif (pilihan ∩ hak paket) */
+  active_modules?: ClinicModule[];
+  /** Hak modul: isi paket + add-on */
+  entitled_modules?: ClinicModule[];
+  plan_label?: string;
   created_at: string;
   staff_count?: number;
   patient_count?: number;
   queues_last_30_days?: number;
+}
+
+export interface PlanModulesData {
+  plans: { key: ClinicPlan; label: string; clinic_count: number }[];
+  modules: { key: ClinicModule; label: string; available: boolean }[];
+  matrix: Record<ClinicPlan, ClinicModule[]>;
+  defaults: Record<ClinicPlan, ClinicModule[]>;
 }
 
 export interface PlatformStats {
@@ -156,6 +170,19 @@ const platformService = {
       payload,
     );
     return res.data.data;
+  },
+
+  async getPlanModules() {
+    const res = await api.get<{ data: PlanModulesData }>("/api/platform/plan-modules");
+    return res.data.data;
+  },
+
+  async updatePlanModules(plans: Record<ClinicPlan, ClinicModule[]>) {
+    const res = await api.put<{ data: PlanModulesData; message: string }>(
+      "/api/platform/plan-modules",
+      { plans },
+    );
+    return res.data;
   },
 
   async updateClinic(id: number, payload: UpdateClinicPayload) {

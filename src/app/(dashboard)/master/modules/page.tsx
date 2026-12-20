@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { getApiErrorMessage } from "@/lib/api-error";
-import { Blocks, Loader2, Save } from "lucide-react";
+import { Blocks, Crown, Loader2, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ClinicTypeModulePicker } from "@/components/clinic/clinic-type-module-picker";
@@ -15,6 +15,9 @@ export default function ClinicModulesPage() {
   const { refreshUser } = useAuth();
   const [type, setType] = useState<ClinicType>("umum");
   const [modules, setModules] = useState<ClinicModule[]>([]);
+  const [entitled, setEntitled] = useState<ClinicModule[]>([]);
+  const [extras, setExtras] = useState<ClinicModule[]>([]);
+  const [planLabel, setPlanLabel] = useState("");
   const [saved, setSaved] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -25,6 +28,9 @@ export default function ClinicModulesPage() {
       .then((d) => {
         setType(d.type);
         setModules(d.modules);
+        setEntitled(d.entitled_modules);
+        setExtras(d.extra_modules ?? []);
+        setPlanLabel(d.plan_label);
         setSaved(JSON.stringify([d.type, [...d.modules].sort()]));
       })
       .catch((error) => toast.error("Gagal memuat pengaturan modul", { description: getApiErrorMessage(error) }))
@@ -37,6 +43,7 @@ export default function ClinicModulesPage() {
     setSaving(true);
     try {
       const res = await clinicModuleService.update({ type, modules });
+      setModules(res.data.modules);
       setSaved(JSON.stringify([res.data.type, [...res.data.modules].sort()]));
       toast.success(res.message);
       // Muat ulang data user agar menu langsung menyesuaikan
@@ -58,7 +65,7 @@ export default function ClinicModulesPage() {
           <div>
             <h1 className="text-2xl font-bold md:text-3xl">Jenis & Modul Klinik</h1>
             <p className="text-sm text-muted-foreground">
-              Pilih fitur yang dipakai klinik Anda. Menu yang tidak dipakai disembunyikan.
+              Nyalakan fitur yang dipakai klinik Anda. Menu yang tidak dipakai disembunyikan.
             </p>
           </div>
         </div>
@@ -72,6 +79,24 @@ export default function ClinicModulesPage() {
         </Button>
       </div>
 
+      {!loading && planLabel && (
+        <div className="flex flex-col gap-2 rounded-xl border border-primary/20 bg-primary/5 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <Crown className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+            <div className="text-sm">
+              <p className="font-medium">
+                Paket langganan: <span className="text-primary">{planLabel}</span>
+              </p>
+              <p className="text-muted-foreground">
+                Modul yang tersedia mengikuti paket
+                {extras.length > 0 ? " dan add-on yang Anda miliki" : ""}. Untuk menambah modul
+                bergembok, hubungi tim Clinexa untuk upgrade paket atau add-on.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
       <Card>
         <CardContent className="pt-6">
           {loading ? (
@@ -82,6 +107,8 @@ export default function ClinicModulesPage() {
             <ClinicTypeModulePicker
               type={type}
               modules={modules}
+              entitled={entitled}
+              planLabel={planLabel}
               onChange={(t, m) => {
                 setType(t);
                 setModules(m);

@@ -5,6 +5,11 @@ export interface ClinicModuleSettings {
   type: ClinicType;
   type_label: string;
   modules: ClinicModule[];
+  plan: string;
+  plan_label: string;
+  /** Modul yang boleh dinyalakan: isi paket + add-on */
+  entitled_modules: ClinicModule[];
+  extra_modules: ClinicModule[];
 }
 
 const clinicModuleService = {

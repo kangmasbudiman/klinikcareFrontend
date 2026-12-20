@@ -51,7 +51,7 @@ import platformService, {
   type PlatformStats,
 } from "@/services/platform.service";
 import { ClinicTypeModulePicker } from "@/components/clinic/clinic-type-module-picker";
-import { ALL_MODULES, CLINIC_TYPES } from "@/lib/clinic-modules";
+import { ALL_MODULES, CLINIC_TYPES, type ClinicModule } from "@/lib/clinic-modules";
 
 const PLAN_LABELS: Record<ClinicPlan, string> = {
   trial: "Trial",
@@ -110,6 +110,21 @@ export default function PlatformClinicsPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [form, setForm] = useState<CreateClinicPayload>(emptyForm);
   const [editing, setEditing] = useState<PlatformClinic | null>(null);
+  // Peta paket → modul (untuk menandai add-on di dialog ubah klinik)
+  const [planMatrix, setPlanMatrix] = useState<Record<ClinicPlan, ClinicModule[]> | null>(null);
+  useEffect(() => {
+    platformService.getPlanModules().then((d) => setPlanMatrix(d.matrix)).catch(() => {});
+  }, []);
+
+  /** Ganti paket di dialog: modul paket baru langsung dicentang. */
+  const changePlan = (plan: ClinicPlan) => {
+    if (!editing) return;
+    const before = planMatrix?.[editing.plan] ?? [];
+    const after = planMatrix?.[plan] ?? [];
+    const current = editing.modules ?? ALL_MODULES;
+    const added = after.filter((m) => !before.includes(m) && !current.includes(m));
+    setEditing({ ...editing, plan, modules: [...current, ...added] });
+  };
   const [saving, setSaving] = useState(false);
 
   const load = useCallback(async () => {
@@ -279,7 +294,17 @@ export default function PlatformClinicsPage() {
                           )}
                         </div>
                       </TableCell>
-                      <TableCell>{PLAN_LABELS[c.plan] ?? c.plan}</TableCell>
+                      <TableCell>
+                        {PLAN_LABELS[c.plan] ?? c.plan}
+                        {(c.extra_modules?.length ?? 0) > 0 && (
+                          <span
+                            className="ml-1.5 rounded-full bg-violet-100 px-1.5 py-0.5 text-[10px] font-semibold text-violet-700 dark:bg-violet-500/15 dark:text-violet-300"
+                            title={`Add-on: ${c.extra_modules?.join(", ")}`}
+                          >
+                            +{c.extra_modules?.length} add-on
+                          </span>
+                        )}
+                      </TableCell>
                       <TableCell>{formatDate(c.subscription_ends_at)}</TableCell>
                       <TableCell className="text-right">{c.staff_count ?? 0}</TableCell>
                       <TableCell className="text-right">{c.patient_count ?? 0}</TableCell>
@@ -304,6 +329,8 @@ export default function PlatformClinicsPage() {
                           onClick={() =>
                             setEditing({
                               ...c,
+                              // Mulai dari modul yang benar-benar aktif (sudah dibatasi paket)
+                              modules: c.active_modules ?? c.modules ?? null,
                               subscription_ends_at: c.subscription_ends_at?.slice(0, 10) ?? null,
                             })
                           }
@@ -448,7 +475,7 @@ export default function PlatformClinicsPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1.5">
                     <Label>Paket</Label>
-                    <Select value={editing.plan} onValueChange={(v) => setEditing({ ...editing, plan: v as ClinicPlan })}>
+                    <Select value={editing.plan} onValueChange={(v) => changePlan(v as ClinicPlan)}>
                       <SelectTrigger>
                         <SelectValue />
                       </SelectTrigger>
@@ -488,6 +515,7 @@ export default function PlatformClinicsPage() {
                     compact
                     type={editing.type ?? "umum"}
                     modules={editing.modules ?? ALL_MODULES}
+                    planModules={planMatrix?.[editing.plan]}
                     onChange={(t, m) => setEditing({ ...editing, type: t, modules: m })}
                   />
                 </div>
