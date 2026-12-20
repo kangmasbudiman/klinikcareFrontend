@@ -214,8 +214,8 @@ export default function PatientsPage() {
             Kelola data pasien klinik
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <Button
+        <div className="flex flex-wrap items-center gap-2">
+          <Button aria-label="Muat ulang"
             variant="outline"
             size="icon"
             onClick={handleRefresh}

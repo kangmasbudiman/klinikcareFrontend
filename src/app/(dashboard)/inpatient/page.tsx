@@ -128,7 +128,7 @@ export default function InpatientBoardPage() {
             </p>
           </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="icon" onClick={load} aria-label="Muat ulang">
             <RefreshCw className="h-4 w-4" />
           </Button>
@@ -225,8 +225,16 @@ export default function InpatientBoardPage() {
                       return (
                         <div
                           key={bed.id}
-                          className={cn("rounded-xl border p-3 transition-colors", style.card, a && "cursor-pointer")}
+                          className={cn("rounded-xl border p-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", style.card, a && "cursor-pointer")}
                           onClick={() => a && router.push(`/inpatient/${a.id}`)}
+                          role={a ? "button" : undefined}
+                          tabIndex={a ? 0 : undefined}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              if (a) router.push(`/inpatient/${a.id}`);
+                            }
+                          }}
                         >
                           <div className="flex items-center justify-between">
                             <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
@@ -321,6 +329,14 @@ export default function InpatientBoardPage() {
                         key={admission.id}
                         className="cursor-pointer"
                         onClick={() => router.push(`/inpatient/${admission.id}`)}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            router.push(`/inpatient/${admission.id}`);
+                          }
+                        }}
                       >
                         <TableCell>
                           <p className="font-medium">{admission.patient?.name}</p>
@@ -382,6 +398,14 @@ export default function InpatientBoardPage() {
                         key={a.id}
                         className="cursor-pointer"
                         onClick={() => router.push(`/inpatient/${a.id}`)}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            router.push(`/inpatient/${a.id}`);
+                          }
+                        }}
                       >
                         <TableCell>
                           <p className="font-medium">{a.patient?.name}</p>

@@ -195,12 +195,12 @@ const DeptTooltip = ({
 // Animation variants
 const containerVariants = {
   hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { staggerChildren: 0.08 } },
+  show: { opacity: 1, transition: { staggerChildren: 0.04, duration: 0.2 } },
 };
 
 const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  show: { opacity: 1, y: 0 },
+  hidden: { opacity: 0, y: 8 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.25 } },
 };
 
 // Department colors for charts
@@ -601,8 +601,9 @@ export default function DashboardPage() {
     <div className="space-y-6 pb-8">
       {/* Welcome section */}
       <motion.div
-        initial={{ opacity: 0, y: -20 }}
+        initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.25 }}
         className="flex flex-col md:flex-row md:items-center md:justify-between gap-4"
       >
         <div>
@@ -636,7 +637,7 @@ export default function DashboardPage() {
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
+          transition={{ delay: 0.04, duration: 0.25 }}
           className="relative overflow-hidden rounded-xl bg-gradient-to-r from-primary/10 via-primary/5 to-primary/10 border border-primary/20"
         >
           <div className="flex items-center">
@@ -809,9 +810,9 @@ export default function DashboardPage() {
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Monthly Visit Chart */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
+          transition={{ delay: 0.08, duration: 0.25 }}
           className="lg:col-span-2"
         >
           <Card className="h-full">
@@ -909,6 +910,7 @@ export default function DashboardPage() {
                       />
                       <Tooltip content={<VisitTooltip />} />
                       <Area
+                        animationDuration={500}
                         type="monotone"
                         dataKey="total"
                         stroke="var(--color-primary)"
@@ -917,6 +919,7 @@ export default function DashboardPage() {
                         fill="url(#colorTotal)"
                       />
                       <Area
+                        animationDuration={500}
                         type="monotone"
                         dataKey="new_patients"
                         stroke="oklch(0.65 0.2 145)"
@@ -938,9 +941,9 @@ export default function DashboardPage() {
 
         {/* Department Distribution */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
+          transition={{ delay: 0.1, duration: 0.25 }}
         >
           <Card className="h-full">
             <CardHeader className="pb-2">
@@ -985,6 +988,7 @@ export default function DashboardPage() {
                       />
                       <Tooltip content={<DeptTooltip />} />
                       <Bar
+                        animationDuration={500}
                         dataKey="kunjungan"
                         radius={[0, 4, 4, 0]}
                         barSize={24}
@@ -1006,9 +1010,9 @@ export default function DashboardPage() {
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Today's Queue */}
         <motion.div
-          initial={{ opacity: 0, x: -20 }}
+          initial={{ opacity: 0, x: -8 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.3 }}
+          transition={{ delay: 0.08, duration: 0.25 }}
           className="lg:col-span-2"
         >
           <Card className="h-full">
@@ -1050,7 +1054,7 @@ export default function DashboardPage() {
                       key={queue.id}
                       initial={{ opacity: 0, x: -10 }}
                       animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.05 * index }}
+                      transition={{ delay: Math.min(0.02 * index, 0.1), duration: 0.2 }}
                       className="flex items-center justify-between p-3 rounded-xl bg-muted/50 hover:bg-muted transition-colors"
                     >
                       <div className="flex items-center gap-3">
@@ -1083,7 +1087,7 @@ export default function DashboardPage() {
                   <p className="text-sm">Belum ada antrian aktif hari ini</p>
                 </div>
               )}
-              <Link href="/queues">
+              <Link href="/queue">
                 <Button variant="outline" className="w-full mt-4">
                   Lihat Semua Antrian
                   <ArrowUpRight className="h-4 w-4 ml-2" />
@@ -1096,11 +1100,10 @@ export default function DashboardPage() {
         {/* Right Column: Pie Charts */}
         <div className="space-y-6">
           {/* Patient Type Distribution */}
-          {patientTypePieData.length > 0 && (
             <motion.div
-              initial={{ opacity: 0, x: 20 }}
+              initial={{ opacity: 0, x: 8 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.4 }}
+              transition={{ delay: 0.1, duration: 0.25 }}
             >
               <Card>
                 <CardHeader className="pb-2">
@@ -1113,10 +1116,22 @@ export default function DashboardPage() {
                   <CardDescription>Distribusi berdasarkan tipe</CardDescription>
                 </CardHeader>
                 <CardContent>
+                  {patientTypePieData.length === 0 ? (
+                    <div className="flex h-[180px] flex-col items-center justify-center text-center">
+                      <Users className="mb-2 h-8 w-8 text-muted-foreground/40" />
+                      <p className="text-sm font-medium text-muted-foreground">
+                        Belum ada data pasien
+                      </p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Grafik muncul setelah ada kunjungan pasien.
+                      </p>
+                    </div>
+                  ) : (
                   <div className="h-[180px] w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
                         <Pie
+                          animationDuration={500}
                           data={patientTypePieData}
                           cx="50%"
                           cy="50%"
@@ -1141,17 +1156,16 @@ export default function DashboardPage() {
                       </PieChart>
                     </ResponsiveContainer>
                   </div>
+                  )}
                 </CardContent>
               </Card>
             </motion.div>
-          )}
 
           {/* Payment Method Distribution */}
-          {paymentMethodPieData.length > 0 && (
             <motion.div
-              initial={{ opacity: 0, x: 20 }}
+              initial={{ opacity: 0, x: 8 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.5 }}
+              transition={{ delay: 0.12, duration: 0.25 }}
             >
               <Card>
                 <CardHeader className="pb-2">
@@ -1164,6 +1178,17 @@ export default function DashboardPage() {
                   <CardDescription>Hari ini</CardDescription>
                 </CardHeader>
                 <CardContent>
+                  {paymentMethodPieData.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center py-6 text-center">
+                      <CreditCard className="mb-2 h-8 w-8 text-muted-foreground/40" />
+                      <p className="text-sm font-medium text-muted-foreground">
+                        Belum ada pembayaran hari ini
+                      </p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Rincian metode muncul setelah transaksi di kasir.
+                      </p>
+                    </div>
+                  ) : (
                   <div className="space-y-2">
                     {paymentMethodPieData.map((method, i) => (
                       <div
@@ -1191,10 +1216,10 @@ export default function DashboardPage() {
                       </div>
                     ))}
                   </div>
+                  )}
                 </CardContent>
               </Card>
             </motion.div>
-          )}
         </div>
       </div>
 
@@ -1202,9 +1227,9 @@ export default function DashboardPage() {
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Top Doctors */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5 }}
+          transition={{ delay: 0.12, duration: 0.25 }}
         >
           <Card className="h-full">
             <CardHeader className="pb-3">
@@ -1263,9 +1288,9 @@ export default function DashboardPage() {
 
         {/* Pharmacy Alerts */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.55 }}
+          transition={{ delay: 0.14, duration: 0.25 }}
         >
           <Card className="h-full">
             <CardHeader className="pb-3">
@@ -1392,9 +1417,9 @@ export default function DashboardPage() {
 
         {/* Queue Performance */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6 }}
+          transition={{ delay: 0.15, duration: 0.25 }}
         >
           <Card className="h-full">
             <CardHeader className="pb-3">
@@ -1488,7 +1513,7 @@ export default function DashboardPage() {
                       ))}
                   </div>
 
-                  <Link href="/queues">
+                  <Link href="/queue">
                     <Button variant="outline" size="sm" className="w-full">
                       <FileText className="h-4 w-4 mr-2" />
                       Kelola Antrian
@@ -1509,9 +1534,9 @@ export default function DashboardPage() {
       {/* Row 4: Department Revenue Table */}
       {departmentData.length > 0 && (
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6 }}
+          transition={{ delay: 0.15, duration: 0.25 }}
         >
           <Card>
             <CardHeader className="pb-3">

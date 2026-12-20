@@ -386,7 +386,7 @@ export default function ReportsPage() {
       const fileName = `Laporan_Klinik_${format(parseISO(filters.start_date), "yyyyMMdd")}_${format(parseISO(filters.end_date), "yyyyMMdd")}.xlsx`;
 
       XLSX.writeFile(workbook, fileName);
-      toast.success("Export Excel berhasil!");
+      toast.success("Ekspor Excel berhasil!");
     } catch (error) {
       console.error("Error exporting to Excel:", error);
       toast.error("Gagal export Excel", { description: getApiErrorMessage(error) });
@@ -678,14 +678,14 @@ export default function ReportsPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Laporan Klinik</h1>
           <p className="text-muted-foreground">
             Analisis kunjungan, pendapatan, dan kinerja klinik
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             variant="outline"
             onClick={handlePrint}
@@ -696,7 +696,7 @@ export default function ReportsPage() {
             ) : (
               <Printer className="mr-2 h-4 w-4" />
             )}
-            Print
+            Cetak
           </Button>
           <Button onClick={handleExportExcel} disabled={exporting || loading}>
             {exporting ? (
@@ -704,7 +704,7 @@ export default function ReportsPage() {
             ) : (
               <FileSpreadsheet className="mr-2 h-4 w-4" />
             )}
-            Export Excel
+            Ekspor Excel
           </Button>
         </div>
       </div>
@@ -885,7 +885,7 @@ export default function ReportsPage() {
       <Card>
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
-            <CardTitle className="text-base">Filter Laporan</CardTitle>
+            <CardTitle className="text-base">Saring Laporan</CardTitle>
             <Button
               variant="ghost"
               size="sm"
@@ -951,11 +951,11 @@ export default function ReportsPage() {
             <div className="flex gap-2">
               <Button onClick={handleApplyFilters}>
                 <Search className="mr-2 h-4 w-4" />
-                Terapkan Filter
+                Terapkan Saringan
               </Button>
               <Button variant="outline" onClick={handleResetFilters}>
                 <RefreshCw className="mr-2 h-4 w-4" />
-                Reset
+                Atur Ulang
               </Button>
             </div>
           </CardContent>

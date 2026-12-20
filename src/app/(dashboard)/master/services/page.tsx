@@ -251,7 +251,7 @@ export default function ServicesPage() {
             Kelola data layanan dan tarif klinik
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
             size="sm"
@@ -261,7 +261,7 @@ export default function ServicesPage() {
             <RefreshCw
               className={`h-4 w-4 mr-2 ${isRefreshing ? "animate-spin" : ""}`}
             />
-            Refresh
+            Muat ulang
           </Button>
           <Button size="sm" onClick={handleAddService}>
             <Plus className="h-4 w-4 mr-2" />
@@ -332,7 +332,7 @@ export default function ServicesPage() {
                   value={filters.category as string}
                   onValueChange={(value) => handleFilterChange("category", value)}
                 >
-                  <SelectTrigger className="w-[160px]">
+                  <SelectTrigger className="w-full sm:w-[160px]">
                     <SelectValue placeholder="Kategori" />
                   </SelectTrigger>
                   <SelectContent>
@@ -353,7 +353,7 @@ export default function ServicesPage() {
                   handleFilterChange("department_id", value === "all" ? "all" : Number(value))
                 }
               >
-                <SelectTrigger className="w-[180px]">
+                <SelectTrigger className="w-full sm:w-[180px]">
                   <SelectValue placeholder="Departemen" />
                 </SelectTrigger>
                 <SelectContent>
@@ -371,7 +371,7 @@ export default function ServicesPage() {
                 value={filters.status}
                 onValueChange={(value) => handleFilterChange("status", value)}
               >
-                <SelectTrigger className="w-[140px]">
+                <SelectTrigger className="w-full sm:w-[140px]">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>

@@ -367,7 +367,7 @@ export default function StockInReportPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">
             Laporan Stok Masuk
@@ -382,7 +382,7 @@ export default function StockInReportPage() {
           ) : (
             <FileSpreadsheet className="mr-2 h-4 w-4" />
           )}
-          Export Excel
+          Ekspor Excel
         </Button>
       </div>
 
@@ -464,7 +464,7 @@ export default function StockInReportPage() {
       <Card>
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
-            <CardTitle className="text-base">Filter Laporan</CardTitle>
+            <CardTitle className="text-base">Saring Laporan</CardTitle>
             <Button
               variant="ghost"
               size="sm"
@@ -534,17 +534,17 @@ export default function StockInReportPage() {
                   }
                   allowClear
                   clearLabel="Semua Obat"
-                  aria-label="Filter obat"
+                  aria-label="Saring obat"
                 />
               </div>
             </div>
             <div className="flex gap-2">
               <Button onClick={handleApplyFilters}>
                 <Search className="mr-2 h-4 w-4" />
-                Terapkan Filter
+                Terapkan Saringan
               </Button>
               <Button variant="outline" onClick={handleResetFilters}>
-                Reset
+                Atur Ulang
               </Button>
             </div>
           </CardContent>
@@ -643,7 +643,7 @@ export default function StockInReportPage() {
                           {formatCurrency(item.total_price)}
                         </TableCell>
                         <TableCell className="text-right">
-                          <Button
+                          <Button aria-label="Lihat detail"
                             variant="ghost"
                             size="icon"
                             onClick={() => handleViewDetail(item.receipt_id)}

@@ -393,6 +393,7 @@ export function Header({ onMenuClick, sidebarCollapsed, mobile = false }: Header
             variant="ghost"
             size="icon"
             onClick={toggleTheme}
+            aria-label="Ganti tema"
             className="relative h-8 w-8 rounded-full text-foreground/75 hover:bg-card hover:text-foreground hover:shadow-sm"
           >
             <AnimatePresence mode="wait">
@@ -418,7 +419,7 @@ export function Header({ onMenuClick, sidebarCollapsed, mobile = false }: Header
                 </motion.div>
               )}
             </AnimatePresence>
-            <span className="sr-only">Toggle theme</span>
+            <span className="sr-only">Ganti tema</span>
           </Button>
         )}
 
@@ -432,6 +433,7 @@ export function Header({ onMenuClick, sidebarCollapsed, mobile = false }: Header
                 variant="ghost"
                 size="icon"
                 className="relative h-8 w-8 rounded-full text-foreground/75 hover:bg-card hover:text-foreground hover:shadow-sm"
+                aria-label="Pengaturan notifikasi suara"
               >
                 {soundEnabled ? (
                   <Volume2 className="h-[18px] w-[18px]" />
@@ -597,6 +599,7 @@ export function Header({ onMenuClick, sidebarCollapsed, mobile = false }: Header
                 "relative h-8 w-8 rounded-full text-foreground/75 hover:bg-card hover:text-foreground hover:shadow-sm",
                 isRinging && "animate-pulse",
               )}
+              aria-label="Notifikasi"
             >
               {isRinging ? (
                 <motion.div
@@ -755,6 +758,7 @@ export function Header({ onMenuClick, sidebarCollapsed, mobile = false }: Header
             <button
               type="button"
               className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-2 transition-colors hover:bg-muted/70 md:pr-3"
+              aria-label="Menu akun"
             >
               <Avatar className="h-9 w-9 ring-2 ring-brand">
                 <AvatarImage src={user?.avatar} alt={user?.name} />

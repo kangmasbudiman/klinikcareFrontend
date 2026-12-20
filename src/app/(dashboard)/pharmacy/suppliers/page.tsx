@@ -320,7 +320,7 @@ export default function SuppliersPage() {
               }}
             >
               <SelectTrigger className="w-full sm:w-[180px]">
-                <SelectValue placeholder="Filter Status" />
+                <SelectValue placeholder="Saring Status" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Semua Status</SelectItem>
@@ -406,14 +406,14 @@ export default function SuppliersPage() {
                       <TableCell>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon">
+                            <Button aria-label="Menu aksi" variant="ghost" size="icon">
                               <MoreHorizontal className="h-4 w-4" />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem onClick={() => handleOpenModal(supplier)}>
                               <Pencil className="h-4 w-4 mr-2" />
-                              Edit
+                              Ubah
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => handleToggleStatus(supplier)}>
                               <Power className="h-4 w-4 mr-2" />
@@ -471,10 +471,10 @@ export default function SuppliersPage() {
 
       {/* Add/Edit Modal */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="sm:max-w-[600px]">
+        <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
-              {selectedSupplier ? "Edit Supplier" : "Tambah Supplier"}
+              {selectedSupplier ? "Ubah Supplier" : "Tambah Supplier"}
             </DialogTitle>
             <DialogDescription>
               {selectedSupplier
@@ -494,7 +494,7 @@ export default function SuppliersPage() {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="grid gap-2">
                 <Label htmlFor="contact_person">Contact Person</Label>
                 <Input
@@ -515,7 +515,7 @@ export default function SuppliersPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="grid gap-2">
                 <Label htmlFor="email">Email</Label>
                 <Input
@@ -548,7 +548,7 @@ export default function SuppliersPage() {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="grid gap-2">
                 <Label htmlFor="npwp">NPWP</Label>
                 <Input

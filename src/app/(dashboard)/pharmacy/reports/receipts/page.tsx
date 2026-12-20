@@ -72,6 +72,7 @@ import type {
   Supplier,
 } from "@/types/pharmacy";
 import { GR_STATUS_LABELS, GR_STATUS_COLORS } from "@/types/pharmacy";
+import { fetchAllPages } from "@/lib/fetch-all-pages";
 
 // Interface untuk data harian
 interface DailyReceiptData {
@@ -171,20 +172,23 @@ export default function ReceiptsReportPage() {
     setLoading(true);
     try {
       // Fetch all completed receipts in date range
-      const response = await goodsReceiptService.getGoodsReceipts({
-        status: "completed",
-        start_date: filters.start_date,
-        end_date: filters.end_date,
-        supplier_id: filters.supplier_id,
-        page: 1,
-        per_page: 1000, // Get all data for calculations
+      const rows = await fetchAllPages(async (page, perPage) => {
+        const res = await goodsReceiptService.getGoodsReceipts({
+          status: "completed",
+          start_date: filters.start_date,
+          end_date: filters.end_date,
+          supplier_id: filters.supplier_id,
+          page,
+          per_page: perPage,
+        });
+        return { data: res.data, meta: { last_page: res.last_page } };
       });
 
-      setReceipts(response.data);
-      setTotalItems(response.total);
+      setReceipts(rows);
+      setTotalItems(rows.length);
 
       // Process data
-      processReceiptData(response.data);
+      processReceiptData(rows);
     } catch (error) {
       console.error("Error fetching receipts:", error);
       toast.error("Gagal memuat data laporan");
@@ -629,7 +633,7 @@ export default function ReceiptsReportPage() {
       // Download file
       XLSX.writeFile(workbook, fileName);
 
-      toast.success("Export Excel berhasil!");
+      toast.success("Ekspor Excel berhasil!");
     } catch (error) {
       console.error("Error exporting to Excel:", error);
       toast.error("Gagal export Excel");
@@ -996,7 +1000,7 @@ export default function ReceiptsReportPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">
             Laporan Penerimaan
@@ -1005,7 +1009,7 @@ export default function ReceiptsReportPage() {
             Analisis penerimaan barang dan potensi laba rugi
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             variant="outline"
             onClick={handlePrint}
@@ -1016,7 +1020,7 @@ export default function ReceiptsReportPage() {
             ) : (
               <Printer className="mr-2 h-4 w-4" />
             )}
-            Print
+            Cetak
           </Button>
           <Button onClick={handleExportExcel} disabled={exporting || loading}>
             {exporting ? (
@@ -1024,7 +1028,7 @@ export default function ReceiptsReportPage() {
             ) : (
               <FileSpreadsheet className="mr-2 h-4 w-4" />
             )}
-            Export Excel
+            Ekspor Excel
           </Button>
         </div>
       </div>
@@ -1115,7 +1119,7 @@ export default function ReceiptsReportPage() {
       <Card>
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
-            <CardTitle className="text-base">Filter Laporan</CardTitle>
+            <CardTitle className="text-base">Saring Laporan</CardTitle>
             <Button
               variant="ghost"
               size="sm"
@@ -1180,10 +1184,10 @@ export default function ReceiptsReportPage() {
             <div className="flex gap-2">
               <Button onClick={handleApplyFilters}>
                 <Search className="mr-2 h-4 w-4" />
-                Terapkan Filter
+                Terapkan Saringan
               </Button>
               <Button variant="outline" onClick={handleResetFilters}>
-                Reset
+                Atur Ulang
               </Button>
             </div>
           </CardContent>
@@ -1381,7 +1385,7 @@ export default function ReceiptsReportPage() {
                             </Badge>
                           </TableCell>
                           <TableCell className="text-right">
-                            <Button
+                            <Button aria-label="Lihat detail"
                               variant="ghost"
                               size="icon"
                               onClick={() => handleViewSupplierDetail(item)}
@@ -1444,7 +1448,8 @@ export default function ReceiptsReportPage() {
                           onClick={() => toggleDateExpand(day.date)}
                         >
                           <TableCell>
-                            <Button
+                            <Button aria-label="Tampilkan/sembunyikan rincian"
+                              aria-expanded={expandedDates.has(day.date)}
                               variant="ghost"
                               size="icon"
                               className="h-6 w-6"
@@ -1504,9 +1509,18 @@ export default function ReceiptsReportPage() {
                                     <div
                                       key={receipt.id}
                                       className="flex items-center justify-between p-2 bg-background rounded border cursor-pointer hover:bg-muted/50"
+                                      role="button"
+                                      tabIndex={0}
                                       onClick={(e) => {
                                         e.stopPropagation();
                                         handleViewDetail(receipt.id);
+                                      }}
+                                      onKeyDown={(e) => {
+                                        if (e.key === "Enter" || e.key === " ") {
+                                          e.preventDefault();
+                                          e.stopPropagation();
+                                          handleViewDetail(receipt.id);
+                                        }
                                       }}
                                     >
                                       <div className="flex items-center gap-3">
@@ -1628,7 +1642,7 @@ export default function ReceiptsReportPage() {
                             {formatCurrency(profit)}
                           </TableCell>
                           <TableCell className="text-right">
-                            <Button
+                            <Button aria-label="Lihat detail"
                               variant="ghost"
                               size="icon"
                               onClick={() => handleViewDetail(receipt.id)}
@@ -1765,7 +1779,7 @@ export default function ReceiptsReportPage() {
               </div>
 
               {/* Summary */}
-              <div className="grid grid-cols-3 gap-4 p-4 bg-muted rounded-lg">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 bg-muted rounded-lg">
                 <div>
                   <p className="text-sm text-muted-foreground">
                     Total Pembelian
@@ -1939,7 +1953,7 @@ export default function ReceiptsReportPage() {
               {/* Total Summary Row */}
               {selectedSupplier.medicines.length > 0 && (
                 <div className="flex justify-end">
-                  <div className="grid grid-cols-4 gap-4 p-4 bg-muted rounded-lg w-fit">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 bg-muted rounded-lg w-fit">
                     <div className="text-right">
                       <p className="text-xs text-muted-foreground">Total Qty</p>
                       <p className="font-bold">

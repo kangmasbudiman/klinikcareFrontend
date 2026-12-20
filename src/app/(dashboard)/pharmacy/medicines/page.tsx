@@ -641,7 +641,7 @@ export default function MedicinesPage() {
                       <TableCell>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon">
+                            <Button aria-label="Menu aksi" variant="ghost" size="icon">
                               <MoreHorizontal className="h-4 w-4" />
                             </Button>
                           </DropdownMenuTrigger>
@@ -656,7 +656,7 @@ export default function MedicinesPage() {
                               onClick={() => handleOpenModal(medicine)}
                             >
                               <Pencil className="h-4 w-4 mr-2" />
-                              Edit
+                              Ubah
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               onClick={() => handleToggleStatus(medicine)}
@@ -721,7 +721,7 @@ export default function MedicinesPage() {
         <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
-              {selectedMedicine ? "Edit Obat" : "Tambah Obat"}
+              {selectedMedicine ? "Ubah Obat" : "Tambah Obat"}
             </DialogTitle>
             <DialogDescription>
               {selectedMedicine
@@ -769,7 +769,7 @@ export default function MedicinesPage() {
                 search={medicineService.searchKfa}
               />
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="grid gap-2">
                   <Label htmlFor="category_id">Kategori</Label>
                   <Select
@@ -878,7 +878,7 @@ export default function MedicinesPage() {
               </div>
 
               {/* Margin & PPN */}
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="grid gap-2">
                   <Label htmlFor="margin_percentage">Margin (%)</Label>
                   <Input
@@ -990,7 +990,7 @@ export default function MedicinesPage() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="grid gap-2">
                   <Label htmlFor="min_stock">Stok Minimum</Label>
                   <Input
@@ -1064,7 +1064,7 @@ export default function MedicinesPage() {
 
       {/* Batch Modal */}
       <Dialog open={isBatchModalOpen} onOpenChange={setIsBatchModalOpen}>
-        <DialogContent className="sm:max-w-[600px]">
+        <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Batch - {selectedMedicine?.name}</DialogTitle>
             <DialogDescription>
@@ -1107,7 +1107,7 @@ export default function MedicinesPage() {
                             <Badge variant="warning">Segera Exp</Badge>
                           )}
                           {batch.is_expired && (
-                            <Badge variant="destructive">Expired</Badge>
+                            <Badge variant="destructive">Kadaluarsa</Badge>
                           )}
                         </div>
                       </TableCell>

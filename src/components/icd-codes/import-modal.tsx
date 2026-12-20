@@ -138,14 +138,14 @@ export function ImportModal({
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-xl flex items-center gap-2">
             <FileUp className="h-5 w-5" />
-            Import Kode ICD
+            Impor Kode ICD
           </DialogTitle>
           <DialogDescription>
-            Upload file CSV atau JSON untuk mengimpor data kode ICD secara massal.
+            Unggah file CSV atau JSON untuk mengimpor data kode ICD secara massal.
           </DialogDescription>
         </DialogHeader>
 
@@ -161,7 +161,7 @@ export function ImportModal({
                   <div className="p-4 rounded-full bg-green-100 dark:bg-green-950 mb-4">
                     <CheckCircle className="h-10 w-10 text-green-600 dark:text-green-400" />
                   </div>
-                  <h3 className="font-semibold text-lg">Import Berhasil</h3>
+                  <h3 className="font-semibold text-lg">Impor Berhasil</h3>
                   <p className="text-sm text-muted-foreground mt-2">
                     {importResult.imported} kode berhasil diimpor
                     {importResult.skipped > 0 && `, ${importResult.skipped} dilewati`}
@@ -172,7 +172,7 @@ export function ImportModal({
                   <div className="p-4 rounded-full bg-red-100 dark:bg-red-950 mb-4">
                     <XCircle className="h-10 w-10 text-red-600 dark:text-red-400" />
                   </div>
-                  <h3 className="font-semibold text-lg">Import Gagal</h3>
+                  <h3 className="font-semibold text-lg">Impor Gagal</h3>
                   {importResult.errors.length > 0 && (
                     <div className="mt-4 text-left w-full max-h-40 overflow-y-auto">
                       <p className="text-sm font-medium mb-2">Errors:</p>
@@ -254,7 +254,16 @@ export function ImportModal({
                 File <span className="text-destructive">*</span>
               </Label>
               <div
+                role="button"
+                tabIndex={0}
+                aria-label="Pilih file untuk diimpor"
                 onClick={() => fileInputRef.current?.click()}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    fileInputRef.current?.click();
+                  }
+                }}
                 onDrop={handleDrop}
                 onDragOver={handleDragOver}
                 className="flex flex-col items-center justify-center p-8 border-2 border-dashed rounded-lg cursor-pointer hover:border-primary hover:bg-muted/50 transition-colors"
@@ -269,7 +278,7 @@ export function ImportModal({
                   </div>
                 ) : (
                   <div className="mt-3 text-center">
-                    <p className="font-medium">Klik atau drop file di sini</p>
+                    <p className="font-medium">Klik atau seret file ke sini</p>
                     <p className="text-sm text-muted-foreground">
                       Format: CSV atau JSON (maks 10MB)
                     </p>
@@ -338,7 +347,7 @@ export function ImportModal({
                 ) : (
                   <>
                     <Upload className="mr-2 h-4 w-4" />
-                    Import
+                    Impor
                   </>
                 )}
               </Button>

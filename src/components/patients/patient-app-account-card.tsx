@@ -239,7 +239,7 @@ export function PatientAppAccountCard({ patientId, defaultEmail }: Props) {
                   onClick={() => setConfirmAction("reset")}
                 >
                   <RotateCcw className="h-3.5 w-3.5 mr-1" />
-                  Reset Password
+                  Atur Ulang Password
                 </Button>
               )}
               <Button
@@ -295,7 +295,7 @@ export function PatientAppAccountCard({ patientId, defaultEmail }: Props) {
                   placeholder="Minimal 8 karakter"
                   className="font-mono"
                 />
-                <Button
+                <Button aria-label="Buat password acak"
                   type="button"
                   variant="outline"
                   size="icon"
@@ -353,7 +353,7 @@ export function PatientAppAccountCard({ patientId, defaultEmail }: Props) {
           <AlertDialogHeader>
             <AlertDialogTitle>
               {confirmAction === "reset"
-                ? "Reset password akun aplikasi?"
+                ? "Atur ulang password akun aplikasi?"
                 : "Nonaktifkan akun aplikasi?"}
             </AlertDialogTitle>
             <AlertDialogDescription>
@@ -378,7 +378,7 @@ export function PatientAppAccountCard({ patientId, defaultEmail }: Props) {
               }}
             >
               {isActing && <Loader2 className="h-4 w-4 mr-1 animate-spin" />}
-              {confirmAction === "reset" ? "Reset Password" : "Nonaktifkan"}
+              {confirmAction === "reset" ? "Atur Ulang Password" : "Nonaktifkan"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

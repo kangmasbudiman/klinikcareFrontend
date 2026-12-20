@@ -135,7 +135,7 @@ export default function QueueSettingsPage() {
         </div>
         <Button variant="outline" onClick={fetchData}>
           <RefreshCw className="h-4 w-4 mr-2" />
-          Refresh
+          Muat ulang
         </Button>
       </motion.div>
 

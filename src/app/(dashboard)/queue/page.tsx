@@ -304,12 +304,12 @@ export default function QueueManagementPage() {
             Kelola antrian pasien hari ini
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Select
             value={selectedDepartment}
             onValueChange={setSelectedDepartment}
           >
-            <SelectTrigger className="w-[200px]">
+            <SelectTrigger className="min-w-0 flex-1 sm:w-[200px] sm:flex-none">
               <Building2 className="mr-2 h-4 w-4" />
               <SelectValue placeholder="Semua Poli" />
             </SelectTrigger>
@@ -322,7 +322,7 @@ export default function QueueManagementPage() {
               ))}
             </SelectContent>
           </Select>
-          <Button
+          <Button aria-label="Muat ulang"
             variant="outline"
             size="icon"
             onClick={handleRefresh}

@@ -497,14 +497,14 @@ export default function GoodsReceiptPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Penerimaan Barang</h1>
           <p className="text-muted-foreground">
             Kelola penerimaan barang dari supplier
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {pendingPOs.length > 0 && (
             <Button variant="outline" onClick={() => setSelectPOModalOpen(true)}>
               <Package className="mr-2 h-4 w-4" />
@@ -535,7 +535,7 @@ export default function GoodsReceiptPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Draft</CardTitle>
+            <CardTitle className="text-sm font-medium">Konsep</CardTitle>
             <PackageCheck className="h-4 w-4 text-yellow-500" />
           </CardHeader>
           <CardContent>
@@ -594,7 +594,7 @@ export default function GoodsReceiptPage() {
                   className="pl-9"
                 />
               </div>
-              <Button
+              <Button aria-label="Tampilkan saringan"
                 variant="outline"
                 size="icon"
                 onClick={() => setShowFilters(!showFilters)}
@@ -617,7 +617,7 @@ export default function GoodsReceiptPage() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Semua Status</SelectItem>
-                    <SelectItem value="draft">Draft</SelectItem>
+                    <SelectItem value="draft">Konsep</SelectItem>
                     <SelectItem value="completed">Selesai</SelectItem>
                     <SelectItem value="cancelled">Dibatalkan</SelectItem>
                   </SelectContent>
@@ -700,7 +700,7 @@ export default function GoodsReceiptPage() {
                     <TableCell className="text-right">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon">
+                          <Button aria-label="Menu aksi" variant="ghost" size="icon">
                             <MoreHorizontal className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
@@ -715,7 +715,7 @@ export default function GoodsReceiptPage() {
                             <>
                               <DropdownMenuItem onClick={() => handleOpenModal(gr)}>
                                 <Pencil className="mr-2 h-4 w-4" />
-                                Edit
+                                Ubah
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 onClick={() => {
@@ -771,9 +771,9 @@ export default function GoodsReceiptPage() {
 
       {/* Select PO Modal */}
       <Dialog open={selectPOModalOpen} onOpenChange={setSelectPOModalOpen}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Pilih Purchase Order</DialogTitle>
+            <DialogTitle>Pilih Pesanan Pembelian</DialogTitle>
             <DialogDescription>
               Pilih PO yang akan diterima barangnya
             </DialogDescription>
@@ -819,7 +819,7 @@ export default function GoodsReceiptPage() {
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
-              {selectedGR ? "Edit Penerimaan Barang" : "Penerimaan Barang Baru"}
+              {selectedGR ? "Ubah Penerimaan Barang" : "Penerimaan Barang Baru"}
             </DialogTitle>
             <DialogDescription>
               {selectedGR
@@ -1006,7 +1006,7 @@ export default function GoodsReceiptPage() {
 
                         {fields.length > 1 && (
                           <div className="flex items-end">
-                            <Button
+                            <Button aria-label="Hapus item"
                               type="button"
                               variant="ghost"
                               size="icon"
@@ -1054,7 +1054,7 @@ export default function GoodsReceiptPage() {
               </Button>
               <Button type="submit" disabled={isSubmitting}>
                 {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {selectedGR ? "Simpan Perubahan" : "Simpan Draft"}
+                {selectedGR ? "Simpan Perubahan" : "Simpan Konsep"}
               </Button>
             </DialogFooter>
           </form>

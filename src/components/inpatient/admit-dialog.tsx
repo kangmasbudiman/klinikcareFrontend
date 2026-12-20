@@ -143,7 +143,7 @@ export function AdmitDialog({ open, onOpenChange, rooms, defaultBedId, onAdmitte
                     {patient.age != null && ` · ${patient.age} th`}
                   </p>
                 </div>
-                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => setPatient(null)}>
+                <Button aria-label="Batalkan pilihan pasien" size="icon" variant="ghost" className="h-8 w-8" onClick={() => setPatient(null)}>
                   <X className="h-4 w-4" />
                 </Button>
               </div>

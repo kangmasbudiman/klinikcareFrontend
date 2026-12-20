@@ -230,7 +230,7 @@ const pharmacySection: NavSection = {
       description: "Kelola data obat",
     },
     {
-      title: "Purchase Order",
+      title: "Pesanan Pembelian",
       href: "/pharmacy/purchase-orders",
       icon: ShoppingCart,
       description: "Kelola pesanan ke supplier",
@@ -248,7 +248,7 @@ const pharmacySection: NavSection = {
       description: "Catatan keluar masuk barang",
     },
     {
-      title: "Dispensing Resep",
+      title: "Penyerahan Resep",
       href: "/pharmacy/prescriptions",
       icon: Package,
       description: "Proses resep obat dari dokter",

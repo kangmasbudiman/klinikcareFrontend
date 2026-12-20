@@ -256,7 +256,7 @@ export default function PlatformIcdCodesPage() {
             sini langsung berlaku untuk seluruh klinik pelanggan.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
             size="sm"
@@ -266,7 +266,7 @@ export default function PlatformIcdCodesPage() {
             <RefreshCw
               className={`h-4 w-4 mr-2 ${isRefreshing ? "animate-spin" : ""}`}
             />
-            Refresh
+            Muat ulang
           </Button>
           <Button
             variant="outline"
@@ -274,7 +274,7 @@ export default function PlatformIcdCodesPage() {
             onClick={() => setIsImportModalOpen(true)}
           >
             <Upload className="h-4 w-4 mr-2" />
-            Import
+            Impor
           </Button>
           <Button size="sm" onClick={handleAddIcdCode}>
             <Plus className="h-4 w-4 mr-2" />
@@ -345,7 +345,7 @@ export default function PlatformIcdCodesPage() {
                   value={filters.type as string}
                   onValueChange={(value) => handleFilterChange("type", value)}
                 >
-                  <SelectTrigger className="w-[180px]">
+                  <SelectTrigger className="w-full sm:w-[180px]">
                     <SelectValue placeholder="Tipe ICD" />
                   </SelectTrigger>
                   <SelectContent>
@@ -364,7 +364,7 @@ export default function PlatformIcdCodesPage() {
                 value={filters.bpjs}
                 onValueChange={(value) => handleFilterChange("bpjs", value)}
               >
-                <SelectTrigger className="w-[160px]">
+                <SelectTrigger className="w-full sm:w-[160px]">
                   <SelectValue placeholder="Status BPJS" />
                 </SelectTrigger>
                 <SelectContent>
@@ -379,7 +379,7 @@ export default function PlatformIcdCodesPage() {
                 value={filters.status}
                 onValueChange={(value) => handleFilterChange("status", value)}
               >
-                <SelectTrigger className="w-[140px]">
+                <SelectTrigger className="w-full sm:w-[140px]">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>

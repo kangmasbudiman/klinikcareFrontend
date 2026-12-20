@@ -63,6 +63,7 @@ import type {
   StockReportSummary,
 } from "@/types/pharmacy";
 import { MOVEMENT_REASON_LABELS } from "@/types/pharmacy";
+import { fetchAllPages } from "@/lib/fetch-all-pages";
 
 export default function StockOutReportPage() {
   // Clinic settings for logo and name
@@ -141,16 +142,19 @@ export default function StockOutReportPage() {
   // Fetch all movements for export/print
   const fetchAllMovements = useCallback(async () => {
     try {
-      const response = await stockMovementService.getStockMovements({
-        movement_type: "out",
-        start_date: filters.start_date,
-        end_date: filters.end_date,
-        medicine_id: filters.medicine_id,
-        reason: filters.reason,
-        page: 1,
-        per_page: 10000,
+      const rows = await fetchAllPages(async (page, perPage) => {
+        const res = await stockMovementService.getStockMovements({
+          movement_type: "out",
+          start_date: filters.start_date,
+          end_date: filters.end_date,
+          medicine_id: filters.medicine_id,
+          reason: filters.reason,
+          page,
+          per_page: perPage,
+        });
+        return { data: res.data, meta: { last_page: res.last_page } };
       });
-      setAllMovements(response.data);
+      setAllMovements(rows);
     } catch (error) {
       console.error("Error fetching all movements:", error);
     }
@@ -332,7 +336,7 @@ export default function StockOutReportPage() {
       // Download file
       XLSX.writeFile(workbook, fileName);
 
-      toast.success("Export Excel berhasil!");
+      toast.success("Ekspor Excel berhasil!");
     } catch (error) {
       console.error("Error exporting to Excel:", error);
       toast.error("Gagal export Excel");
@@ -696,7 +700,7 @@ export default function StockOutReportPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">
             Laporan Stok Keluar
@@ -705,7 +709,7 @@ export default function StockOutReportPage() {
             Laporan obat keluar berdasarkan tanggal, alasan, dan obat
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             variant="outline"
             onClick={handlePrint}
@@ -716,7 +720,7 @@ export default function StockOutReportPage() {
             ) : (
               <Printer className="mr-2 h-4 w-4" />
             )}
-            Print
+            Cetak
           </Button>
           <Button onClick={handleExportExcel} disabled={exporting || loading}>
             {exporting ? (
@@ -724,7 +728,7 @@ export default function StockOutReportPage() {
             ) : (
               <FileSpreadsheet className="mr-2 h-4 w-4" />
             )}
-            Export Excel
+            Ekspor Excel
           </Button>
         </div>
       </div>
@@ -815,7 +819,7 @@ export default function StockOutReportPage() {
       <Card>
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
-            <CardTitle className="text-base">Filter Laporan</CardTitle>
+            <CardTitle className="text-base">Saring Laporan</CardTitle>
             <Button
               variant="ghost"
               size="sm"
@@ -884,17 +888,17 @@ export default function StockOutReportPage() {
                   }
                   allowClear
                   clearLabel="Semua Obat"
-                  aria-label="Filter obat"
+                  aria-label="Saring obat"
                 />
               </div>
             </div>
             <div className="flex gap-2">
               <Button onClick={handleApplyFilters}>
                 <Search className="mr-2 h-4 w-4" />
-                Terapkan Filter
+                Terapkan Saringan
               </Button>
               <Button variant="outline" onClick={handleResetFilters}>
-                Reset
+                Atur Ulang
               </Button>
             </div>
           </CardContent>
@@ -982,7 +986,7 @@ export default function StockOutReportPage() {
                           {movement.stock_after}
                         </TableCell>
                         <TableCell className="text-right">
-                          <Button
+                          <Button aria-label="Lihat detail"
                             variant="ghost"
                             size="icon"
                             onClick={() => handleViewDetail(movement)}
@@ -1160,7 +1164,7 @@ export default function StockOutReportPage() {
 
       {/* Detail Modal */}
       <Dialog open={detailModalOpen} onOpenChange={setDetailModalOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Detail Stok Keluar</DialogTitle>
             <DialogDescription>

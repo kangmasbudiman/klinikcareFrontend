@@ -323,7 +323,7 @@ export default function ClinicSettingsPage() {
             Kelola informasi dan konfigurasi klinik
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
             size="sm"
@@ -331,7 +331,7 @@ export default function ClinicSettingsPage() {
             disabled={isSaving}
           >
             <RefreshCw className="h-4 w-4 mr-2" />
-            Refresh
+            Muat ulang
           </Button>
           <Button
             size="sm"
@@ -405,7 +405,7 @@ export default function ClinicSettingsPage() {
                         ) : (
                           <Upload className="h-4 w-4 mr-2" />
                         )}
-                        Upload Logo
+                        Unggah Logo
                       </Button>
                       <p className="text-xs text-muted-foreground mt-1">
                         Format: JPG, PNG. Maks: 2MB
@@ -494,7 +494,7 @@ export default function ClinicSettingsPage() {
                 </div>
 
                 {/* City & Province */}
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-2">
                     <Label htmlFor="city">Kota</Label>
                     <Input id="city" placeholder="Kota" {...register("city")} />
@@ -534,7 +534,7 @@ export default function ClinicSettingsPage() {
                 </div>
 
                 {/* Phones */}
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-2">
                     <Label htmlFor="phone">
                       <Phone className="h-3 w-3 inline mr-1" />
@@ -557,7 +557,7 @@ export default function ClinicSettingsPage() {
                 </div>
 
                 {/* WhatsApp & Email */}
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-2">
                     <Label htmlFor="whatsapp">
                       <MessageCircle className="h-3 w-3 inline mr-1" />

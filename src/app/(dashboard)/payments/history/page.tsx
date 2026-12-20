@@ -58,6 +58,7 @@ import {
   PAYMENT_METHOD_LABELS,
   PAYMENT_STATUS_LABELS,
 } from "@/types/medical-record";
+import { fetchAllPages } from "@/lib/fetch-all-pages";
 
 interface Filters {
   start_date: string;
@@ -262,15 +263,15 @@ export default function PaymentsHistoryPage() {
 
     try {
       // Fetch all data for export (without pagination)
-      const response = await medicalRecordService.getInvoices({
-        date: filters.start_date,
-        payment_status: filters.payment_status || undefined,
-        search: filters.search || undefined,
-        page: 1,
-        per_page: 10000, // Get all data
-      });
-
-      const allInvoices = response.data;
+      const allInvoices = await fetchAllPages((page, perPage) =>
+        medicalRecordService.getInvoices({
+          date: filters.start_date,
+          payment_status: filters.payment_status || undefined,
+          search: filters.search || undefined,
+          page,
+          per_page: perPage,
+        }),
+      );
 
       const workbook = XLSX.utils.book_new();
 
@@ -346,7 +347,7 @@ export default function PaymentsHistoryPage() {
       // Download file
       XLSX.writeFile(workbook, fileName);
 
-      toast.success("Export Excel berhasil!");
+      toast.success("Ekspor Excel berhasil!");
     } catch (error) {
       console.error("Error exporting to Excel:", error);
       toast.error("Gagal export Excel", { description: getApiErrorMessage(error) });
@@ -667,7 +668,7 @@ export default function PaymentsHistoryPage() {
             Lihat dan kelola riwayat pembayaran pasien
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
             onClick={handlePrint}
@@ -678,7 +679,7 @@ export default function PaymentsHistoryPage() {
             ) : (
               <Printer className="mr-2 h-4 w-4" />
             )}
-            Print
+            Cetak
           </Button>
           <Button onClick={handleExportExcel} disabled={exporting || loading}>
             {exporting ? (
@@ -686,7 +687,7 @@ export default function PaymentsHistoryPage() {
             ) : (
               <FileSpreadsheet className="mr-2 h-4 w-4" />
             )}
-            Export Excel
+            Ekspor Excel
           </Button>
         </div>
       </motion.div>
@@ -736,7 +737,7 @@ export default function PaymentsHistoryPage() {
       <Card>
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
-            <CardTitle className="text-base">Filter</CardTitle>
+            <CardTitle className="text-base">Saring</CardTitle>
             <Button
               variant="ghost"
               size="sm"
@@ -835,14 +836,14 @@ export default function PaymentsHistoryPage() {
               <div className="flex gap-2 mt-4">
                 <Button type="submit">
                   <Search className="mr-2 h-4 w-4" />
-                  Terapkan Filter
+                  Terapkan Saringan
                 </Button>
                 <Button
                   type="button"
                   variant="outline"
                   onClick={handleResetFilters}
                 >
-                  Reset
+                  Atur Ulang
                 </Button>
               </div>
             </form>
@@ -863,7 +864,7 @@ export default function PaymentsHistoryPage() {
                 <span className="text-sm text-muted-foreground">
                   {totalItems} transaksi ditemukan
                 </span>
-                <Button
+                <Button aria-label="Muat ulang"
                   variant="outline"
                   size="icon"
                   onClick={() => {

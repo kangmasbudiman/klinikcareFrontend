@@ -452,7 +452,7 @@ export default function KioskPage() {
                 {isLoadingSchedules ? (
                   <div className="flex flex-col items-center justify-center py-16">
                     <Loader2 className="w-12 h-12 animate-spin text-blue-600 mb-4" />
-                    <p className="text-gray-500">Memuat jadwal dokter...</p>
+                    <p className="text-gray-500">Memuat jadwal dokter…</p>
                   </div>
                 ) : schedules.length > 0 ? (
                   /* Doctor Schedule Grid */

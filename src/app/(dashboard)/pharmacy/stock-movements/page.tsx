@@ -333,7 +333,7 @@ export default function StockMovementsPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Mutasi Stok</h1>
           <p className="text-muted-foreground">
@@ -433,7 +433,7 @@ export default function StockMovementsPage() {
                   className="pl-9"
                 />
               </div>
-              <Button
+              <Button aria-label="Tampilkan saringan"
                 variant="outline"
                 size="icon"
                 onClick={() => setShowFilters(!showFilters)}
@@ -487,7 +487,7 @@ export default function StockMovementsPage() {
                   onChange={(med) => handleMedicineFilter(med ? String(med.id) : "")}
                   allowClear
                   clearLabel="Semua Obat"
-                  aria-label="Filter obat"
+                  aria-label="Saring obat"
                 />
               </div>
             </div>
@@ -563,14 +563,14 @@ export default function StockMovementsPage() {
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-1">
-                        <Button
+                        <Button aria-label="Lihat detail"
                           variant="ghost"
                           size="icon"
                           onClick={() => handleViewDetail(movement)}
                         >
                           <Eye className="h-4 w-4" />
                         </Button>
-                        <Button
+                        <Button aria-label="Lihat kartu stok"
                           variant="ghost"
                           size="icon"
                           onClick={() => fetchStockCard(movement.medicine_id)}
@@ -601,7 +601,7 @@ export default function StockMovementsPage() {
 
       {/* Adjustment Modal */}
       <Dialog open={adjustmentModalOpen} onOpenChange={setAdjustmentModalOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Penyesuaian Stok</DialogTitle>
             <DialogDescription>
@@ -828,7 +828,7 @@ export default function StockMovementsPage() {
 
       {/* Detail Modal */}
       <Dialog open={detailModalOpen} onOpenChange={setDetailModalOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Detail Mutasi Stok</DialogTitle>
             <DialogDescription>

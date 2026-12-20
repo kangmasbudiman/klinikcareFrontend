@@ -255,7 +255,7 @@ export default function PlatformPermissionsPage() {
             untuk semua klinik pelanggan.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             variant="outline"
             onClick={() => {
@@ -419,7 +419,7 @@ export default function PlatformPermissionsPage() {
 
       {/* Tambah / ubah satu hak akses */}
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
-        <DialogContent>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
               {editing ? "Ubah Hak Akses" : "Tambah Hak Akses"}
@@ -431,7 +431,7 @@ export default function PlatformPermissionsPage() {
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-2">
                 <Label htmlFor="perm-module">Modul</Label>
                 <Input
@@ -515,7 +515,7 @@ export default function PlatformPermissionsPage() {
 
       {/* Tambah modul baru sekaligus beberapa aksi */}
       <Dialog open={bulkOpen} onOpenChange={setBulkOpen}>
-        <DialogContent>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Tambah Modul</DialogTitle>
             <DialogDescription>
@@ -524,7 +524,7 @@ export default function PlatformPermissionsPage() {
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-2">
                 <Label htmlFor="bulk-module">Kode modul</Label>
                 <Input

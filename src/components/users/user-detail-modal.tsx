@@ -44,7 +44,7 @@ export function UserDetailModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[450px]">
+      <DialogContent className="sm:max-w-[450px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-xl">Detail Pengguna</DialogTitle>
         </DialogHeader>
@@ -162,7 +162,7 @@ export function UserDetailModal({
               }}
             >
               <Edit className="mr-2 h-4 w-4" />
-              Edit
+              Ubah
             </Button>
             <Button
               variant={user.is_active ? "destructive" : "default"}

@@ -80,7 +80,7 @@ export function QueueCard({
               Mulai Layani
             </Button>
             {onRecall && (
-              <Button
+              <Button aria-label="Panggil ulang"
                 size="sm"
                 variant="outline"
                 onClick={guard(onRecall)}
@@ -105,7 +105,7 @@ export function QueueCard({
               Selesai
             </Button>
             {onRecall && (
-              <Button
+              <Button aria-label="Panggil ulang"
                 size="sm"
                 variant="outline"
                 onClick={guard(onRecall)}
@@ -186,7 +186,7 @@ export function QueueCard({
               queue.status === "in_service") && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-8 w-8">
+                  <Button aria-label="Aksi antrian lainnya" variant="ghost" size="icon" className="h-8 w-8">
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       width="16"

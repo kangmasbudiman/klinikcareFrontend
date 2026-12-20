@@ -393,7 +393,7 @@ export function ReceiptModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader className="flex flex-row items-center justify-between border-b pb-4">
-          <DialogTitle className="text-xl">Preview Invoice</DialogTitle>
+          <DialogTitle className="text-xl">Pratinjau Invoice</DialogTitle>
           <Button onClick={handlePrint} className="gap-2">
             <Printer className="h-4 w-4" />
             Cetak Invoice

@@ -115,7 +115,7 @@ export default function PlatformSatuSehatMonitorPage() {
             {summary?.target_percent ?? 50}% kunjungan (Encounter &amp; diagnosis) terkirim dalam 4 minggu.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Tabs value={String(days)} onValueChange={(v) => setDays(Number(v) as Days)}>
             <TabsList>
               <TabsTrigger value="7">7 hari</TabsTrigger>
@@ -211,7 +211,7 @@ export default function PlatformSatuSehatMonitorPage() {
               ) : visible.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={8} className="py-10 text-center text-muted-foreground">
-                    Tidak ada klinik untuk filter ini.
+                    Tidak ada klinik yang cocok dengan saringan ini.
                   </TableCell>
                 </TableRow>
               ) : (

@@ -1372,7 +1372,7 @@ function EncountersTab({ enabled }: { enabled: boolean }) {
                         colSpan={6}
                         className="text-center text-muted-foreground"
                       >
-                        Tidak ada kunjungan selesai untuk filter ini.
+                        Tidak ada kunjungan selesai yang cocok dengan saringan ini.
                       </TableCell>
                     </TableRow>
                   ) : (

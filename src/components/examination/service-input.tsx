@@ -295,7 +295,7 @@ export function ServiceInput({
 
                   {/* Delete Button */}
                   <div className="pt-6">
-                    <Button
+                    <Button aria-label="Hapus layanan"
                       type="button"
                       size="icon"
                       variant="ghost"

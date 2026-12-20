@@ -191,10 +191,10 @@ export function ScheduleModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-xl">
-            {isEditing ? "Edit Jadwal Dokter" : "Tambah Jadwal Dokter"}
+            {isEditing ? "Ubah Jadwal Dokter" : "Tambah Jadwal Dokter"}
           </DialogTitle>
           <DialogDescription>
             {isEditing

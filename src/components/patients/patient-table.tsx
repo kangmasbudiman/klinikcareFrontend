@@ -246,7 +246,7 @@ export function PatientTable({
                 <TableCell>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="h-8 w-8">
+                      <Button aria-label={`Aksi untuk ${patient.name}`} variant="ghost" size="icon" className="h-8 w-8">
                         <MoreHorizontal className="h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
@@ -263,7 +263,7 @@ export function PatientTable({
                       </DropdownMenuItem>
                       <DropdownMenuItem onClick={() => onEdit(patient)}>
                         <Pencil className="mr-2 h-4 w-4" />
-                        Edit
+                        Ubah
                       </DropdownMenuItem>
                       <DropdownMenuItem onClick={() => handleToggleStatus(patient)}>
                         <Power className="mr-2 h-4 w-4" />

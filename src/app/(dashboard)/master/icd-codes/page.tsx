@@ -245,7 +245,7 @@ export default function IcdCodesPage() {
             Kelola data kode ICD-10 dan ICD-9-CM untuk diagnosis dan prosedur
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
             size="sm"
@@ -255,7 +255,7 @@ export default function IcdCodesPage() {
             <RefreshCw
               className={`h-4 w-4 mr-2 ${isRefreshing ? "animate-spin" : ""}`}
             />
-            Refresh
+            Muat ulang
           </Button>
           {/* Kode ICD dipakai bersama semua klinik dan dikelola pusat */}
           <span className="text-xs text-muted-foreground">
@@ -326,7 +326,7 @@ export default function IcdCodesPage() {
                   value={filters.type as string}
                   onValueChange={(value) => handleFilterChange("type", value)}
                 >
-                  <SelectTrigger className="w-[180px]">
+                  <SelectTrigger className="w-full sm:w-[180px]">
                     <SelectValue placeholder="Tipe ICD" />
                   </SelectTrigger>
                   <SelectContent>
@@ -345,7 +345,7 @@ export default function IcdCodesPage() {
                 value={filters.bpjs}
                 onValueChange={(value) => handleFilterChange("bpjs", value)}
               >
-                <SelectTrigger className="w-[160px]">
+                <SelectTrigger className="w-full sm:w-[160px]">
                   <SelectValue placeholder="Status BPJS" />
                 </SelectTrigger>
                 <SelectContent>
@@ -360,7 +360,7 @@ export default function IcdCodesPage() {
                 value={filters.status}
                 onValueChange={(value) => handleFilterChange("status", value)}
               >
-                <SelectTrigger className="w-[140px]">
+                <SelectTrigger className="w-full sm:w-[140px]">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>

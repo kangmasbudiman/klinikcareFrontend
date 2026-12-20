@@ -47,7 +47,7 @@ export function AnamnesisTextareaField({
   );
 
   const handleError = useCallback((error: string) => {
-    toast.error("Voice Input Error", { description: error });
+    toast.error("Input suara gagal", { description: error });
   }, []);
 
   const {
@@ -97,7 +97,7 @@ export function AnamnesisTextareaField({
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button
+                <Button aria-label={isListening ? "Hentikan input suara" : "Mulai input suara"}
                   type="button"
                   variant={isListening ? "destructive" : "outline"}
                   size="icon"

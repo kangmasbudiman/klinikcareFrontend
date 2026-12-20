@@ -219,7 +219,7 @@ export default function InpatientRoomsPage() {
                     </p>
                   </div>
                   <div className="flex shrink-0 gap-1">
-                    <Button
+                    <Button aria-label={`Ubah ruangan ${room.name}`}
                       size="icon"
                       variant="ghost"
                       className="h-8 w-8"
@@ -238,7 +238,7 @@ export default function InpatientRoomsPage() {
                     >
                       <Pencil className="h-4 w-4" />
                     </Button>
-                    <Button
+                    <Button aria-label={`Hapus ruangan ${room.name}`}
                       size="icon"
                       variant="ghost"
                       className="h-8 w-8 text-destructive"
@@ -301,7 +301,7 @@ export default function InpatientRoomsPage() {
       )}
 
       <Dialog open={!!form} onOpenChange={(o) => !o && closeForm()}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
           {form && (
             <>
               <DialogHeader>
@@ -311,7 +311,7 @@ export default function InpatientRoomsPage() {
                 </DialogDescription>
               </DialogHeader>
               <div className="grid gap-4">
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div className="space-y-1.5">
                     <Label>
                       Kode <span className="text-destructive">*</span>
@@ -326,7 +326,7 @@ export default function InpatientRoomsPage() {
                       <p className="text-xs text-destructive">Kode wajib diisi</p>
                     )}
                   </div>
-                  <div className="col-span-2 space-y-1.5">
+                  <div className="space-y-1.5 sm:col-span-2">
                     <Label>
                       Nama kamar <span className="text-destructive">*</span>
                     </Label>

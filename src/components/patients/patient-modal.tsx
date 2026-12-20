@@ -223,7 +223,7 @@ export function PatientModal({
       <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-xl">
-            {isEdit ? "Edit Data Pasien" : "Registrasi Pasien Baru"}
+            {isEdit ? "Ubah Data Pasien" : "Registrasi Pasien Baru"}
           </DialogTitle>
           <DialogDescription>
             {isEdit
@@ -249,7 +249,7 @@ export function PatientModal({
           </motion.div>
 
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-4">
+            <TabsList className="grid h-auto w-full grid-cols-2 sm:grid-cols-4">
               <TabsTrigger value="basic">Data Diri</TabsTrigger>
               <TabsTrigger value="address">Alamat</TabsTrigger>
               <TabsTrigger value="emergency">Darurat</TabsTrigger>
@@ -259,7 +259,7 @@ export function PatientModal({
             {/* Tab 1: Basic Info */}
             <TabsContent value="basic" className="space-y-4 mt-4">
               {/* Name & Gender */}
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="name">
                     Nama Lengkap <span className="text-destructive">*</span>
@@ -307,7 +307,7 @@ export function PatientModal({
               </div>
 
               {/* NIK & BPJS */}
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="nik">NIK (No. KTP)</Label>
                   <div className="relative">
@@ -344,7 +344,7 @@ export function PatientModal({
               </div>
 
               {/* Birth */}
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="birth_place">Tempat Lahir</Label>
                   <Input
@@ -377,7 +377,7 @@ export function PatientModal({
               </div>
 
               {/* Contact */}
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="phone">No. Telepon</Label>
                   <div className="relative">
@@ -407,7 +407,7 @@ export function PatientModal({
               </div>
 
               {/* Demographics */}
-              <div className="grid grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
                 <div className="space-y-2">
                   <Label>Gol. Darah</Label>
                   <Controller
@@ -515,7 +515,7 @@ export function PatientModal({
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: "auto" }}
                     exit={{ opacity: 0, height: 0 }}
-                    className="grid grid-cols-2 gap-4"
+                    className="grid grid-cols-1 gap-4 sm:grid-cols-2"
                   >
                     <div className="space-y-2">
                       <Label htmlFor="insurance_name">Nama Asuransi</Label>
@@ -538,7 +538,7 @@ export function PatientModal({
               </AnimatePresence>
 
               {/* Occupation & Education */}
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="occupation">Pekerjaan</Label>
                   <Input
@@ -573,7 +573,7 @@ export function PatientModal({
                 </div>
               </div>
 
-              <div className="grid grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
                 <div className="space-y-2">
                   <Label htmlFor="rt">RT</Label>
                   <Input id="rt" placeholder="001" maxLength={5} {...register("rt")} />
@@ -588,7 +588,7 @@ export function PatientModal({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="district">Kecamatan</Label>
                   <Input id="district" placeholder="Nama kecamatan" {...register("district")} />
@@ -599,7 +599,7 @@ export function PatientModal({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="province">Provinsi</Label>
                   <Input id="province" placeholder="Nama provinsi" {...register("province")} />
@@ -632,7 +632,7 @@ export function PatientModal({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="emergency_contact_relation">Hubungan</Label>
                   <Input

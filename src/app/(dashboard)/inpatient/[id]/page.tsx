@@ -654,7 +654,7 @@ export default function AdmissionDetailPage({ params }: { params: Promise<{ id: 
       </Dialog>
 
       <Dialog open={dischargeOpen} onOpenChange={setDischargeOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Pulangkan Pasien</DialogTitle>
             <DialogDescription>

@@ -341,7 +341,7 @@ export default function PlatformClinicsPage() {
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4">
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="space-y-1.5">
                 <Label htmlFor="code">Kode</Label>
                 <Input
@@ -351,7 +351,7 @@ export default function PlatformClinicsPage() {
                   onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })}
                 />
               </div>
-              <div className="col-span-2 space-y-1.5">
+              <div className="sm:col-span-2 space-y-1.5">
                 <Label htmlFor="name">Nama Klinik</Label>
                 <Input id="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
               </div>
@@ -359,7 +359,7 @@ export default function PlatformClinicsPage() {
             <p className="text-xs text-muted-foreground -mt-2">
               Kode dipakai pasien saat aktivasi aplikasi dan di alamat kiosk (huruf, angka, tanda minus).
             </p>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label>Paket</Label>
                 <Select value={form.plan} onValueChange={(v) => setForm({ ...form, plan: v as ClinicPlan })}>
@@ -385,7 +385,7 @@ export default function PlatformClinicsPage() {
                 />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label htmlFor="contact_name">Kontak</Label>
                 <Input id="contact_name" value={form.contact_name} onChange={(e) => setForm({ ...form, contact_name: e.target.value })} />
@@ -401,7 +401,7 @@ export default function PlatformClinicsPage() {
                 <Label htmlFor="admin_name">Nama</Label>
                 <Input id="admin_name" value={form.admin_name} onChange={(e) => setForm({ ...form, admin_name: e.target.value })} />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label htmlFor="admin_email">Email</Label>
                   <Input id="admin_email" type="email" value={form.admin_email} onChange={(e) => setForm({ ...form, admin_email: e.target.value })} />
@@ -445,7 +445,7 @@ export default function PlatformClinicsPage() {
                   <Label htmlFor="e_name">Nama Klinik</Label>
                   <Input id="e_name" value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} />
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1.5">
                     <Label>Paket</Label>
                     <Select value={editing.plan} onValueChange={(v) => setEditing({ ...editing, plan: v as ClinicPlan })}>
@@ -491,7 +491,7 @@ export default function PlatformClinicsPage() {
                     onChange={(t, m) => setEditing({ ...editing, type: t, modules: m })}
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1.5">
                     <Label htmlFor="e_contact">Kontak</Label>
                     <Input id="e_contact" value={editing.contact_name ?? ""} onChange={(e) => setEditing({ ...editing, contact_name: e.target.value })} />

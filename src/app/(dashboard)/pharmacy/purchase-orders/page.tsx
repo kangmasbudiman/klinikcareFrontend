@@ -505,9 +505,9 @@ export default function PurchaseOrdersPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Purchase Order</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Pesanan Pembelian</h1>
           <p className="text-muted-foreground">
             Kelola pesanan pembelian obat ke supplier
           </p>
@@ -600,7 +600,7 @@ export default function PurchaseOrdersPage() {
                   className="pl-9"
                 />
               </div>
-              <Button
+              <Button aria-label="Tampilkan saringan"
                 variant="outline"
                 size="icon"
                 onClick={() => setShowFilters(!showFilters)}
@@ -623,7 +623,7 @@ export default function PurchaseOrdersPage() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Semua Status</SelectItem>
-                    <SelectItem value="draft">Draft</SelectItem>
+                    <SelectItem value="draft">Konsep</SelectItem>
                     <SelectItem value="pending_approval">
                       Menunggu Approval
                     </SelectItem>
@@ -676,7 +676,7 @@ export default function PurchaseOrdersPage() {
                   }}
                 >
                   <X className="mr-2 h-4 w-4" />
-                  Reset Filter
+                  Atur Ulang Saringan
                 </Button>
               </div>
             </div>
@@ -737,7 +737,7 @@ export default function PurchaseOrdersPage() {
                     <TableCell className="text-right">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon">
+                          <Button aria-label="Menu aksi" variant="ghost" size="icon">
                             <MoreHorizontal className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
@@ -756,7 +756,7 @@ export default function PurchaseOrdersPage() {
                                 onClick={() => handleOpenModal(po)}
                               >
                                 <Pencil className="mr-2 h-4 w-4" />
-                                Edit
+                                Ubah
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 onClick={() => handleSubmitForApproval(po)}
@@ -846,7 +846,7 @@ export default function PurchaseOrdersPage() {
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
-              {selectedPO ? "Edit Purchase Order" : "Buat Purchase Order Baru"}
+              {selectedPO ? "Ubah Pesanan Pembelian" : "Buat Pesanan Pembelian Baru"}
             </DialogTitle>
             <DialogDescription>
               {selectedPO
@@ -1024,7 +1024,7 @@ export default function PurchaseOrdersPage() {
 
                         {fields.length > 1 && (
                           <div className="flex items-end">
-                            <Button
+                            <Button aria-label="Hapus item"
                               type="button"
                               variant="ghost"
                               size="icon"
@@ -1080,7 +1080,7 @@ export default function PurchaseOrdersPage() {
       <Dialog open={detailModalOpen} onOpenChange={setDetailModalOpen}>
         <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Detail Purchase Order</DialogTitle>
+            <DialogTitle>Detail Pesanan Pembelian</DialogTitle>
             <DialogDescription>{selectedPO?.po_number}</DialogDescription>
           </DialogHeader>
 
@@ -1181,7 +1181,7 @@ export default function PurchaseOrdersPage() {
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Hapus Purchase Order?</AlertDialogTitle>
+            <AlertDialogTitle>Hapus Pesanan Pembelian?</AlertDialogTitle>
             <AlertDialogDescription>
               PO {selectedPO?.po_number} akan dihapus permanen. Tindakan ini
               tidak dapat dibatalkan.
@@ -1207,7 +1207,7 @@ export default function PurchaseOrdersPage() {
       <AlertDialog open={approveDialogOpen} onOpenChange={setApproveDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Setujui Purchase Order?</AlertDialogTitle>
+            <AlertDialogTitle>Setujui Pesanan Pembelian?</AlertDialogTitle>
             <AlertDialogDescription>
               PO {selectedPO?.po_number} dengan total{" "}
               {formatCurrency(selectedPO?.total_amount || 0)} akan disetujui.
@@ -1243,7 +1243,7 @@ export default function PurchaseOrdersPage() {
       <AlertDialog open={rejectDialogOpen} onOpenChange={setRejectDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Tolak Purchase Order?</AlertDialogTitle>
+            <AlertDialogTitle>Tolak Pesanan Pembelian?</AlertDialogTitle>
             <AlertDialogDescription>
               PO {selectedPO?.po_number} akan ditolak. Mohon berikan alasan
               penolakan.

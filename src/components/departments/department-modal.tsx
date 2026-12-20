@@ -177,10 +177,10 @@ export function DepartmentModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-xl">
-            {isEdit ? "Edit Departemen" : "Tambah Departemen Baru"}
+            {isEdit ? "Ubah Departemen" : "Tambah Departemen Baru"}
           </DialogTitle>
           <DialogDescription>
             {isEdit
@@ -205,7 +205,7 @@ export function DepartmentModal({
               />
             </div>
             <p className="text-xs text-muted-foreground">
-              Preview ikon dan warna departemen
+              Pratinjau ikon dan warna departemen
             </p>
           </motion.div>
 
@@ -313,7 +313,7 @@ export function DepartmentModal({
           </motion.div>
 
           {/* Icon & Color Row */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Icon Field */}
             <motion.div
               initial={{ opacity: 0, y: 10 }}
@@ -490,7 +490,7 @@ export function DepartmentModal({
                       <SelectValue
                         placeholder={
                           loadingServices
-                            ? "Memuat..."
+                            ? "Memuat…"
                             : "Pilih layanan konsultasi"
                         }
                       >

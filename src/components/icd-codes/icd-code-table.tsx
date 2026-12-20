@@ -208,7 +208,7 @@ export function IcdCodeTable({
                         {onEdit && (
                           <DropdownMenuItem onClick={() => onEdit(icdCode)}>
                             <Edit className="mr-2 h-4 w-4" />
-                            Edit
+                            Ubah
                           </DropdownMenuItem>
                         )}
                         {onToggleStatus && (

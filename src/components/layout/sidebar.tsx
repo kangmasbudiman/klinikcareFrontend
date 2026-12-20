@@ -162,6 +162,7 @@ export function Sidebar({
               size="icon"
               onClick={onToggle}
               className="h-8 w-8 hover:bg-muted"
+              aria-label="Bentangkan menu"
             >
               <ChevronLeft className="h-4 w-4 rotate-180" />
             </Button>
@@ -259,6 +260,7 @@ export function Sidebar({
                     variant="ghost"
                     size="icon"
                     onClick={logout}
+                    aria-label="Keluar"
                     className="h-8 w-8 rounded-full text-primary-foreground/70 hover:bg-primary-foreground/10 hover:text-primary-foreground"
                   >
                     <LogOut className="h-4 w-4" />
@@ -271,6 +273,7 @@ export function Sidebar({
                 variant="ghost"
                 size="icon"
                 onClick={logout}
+                aria-label="Keluar"
                 className="h-8 w-8 rounded-full text-primary-foreground/70 hover:bg-primary-foreground/10 hover:text-primary-foreground"
               >
                 <LogOut className="h-4 w-4" />

@@ -346,16 +346,16 @@ export default function CashierPage() {
           <p className="text-muted-foreground">Kelola pembayaran pasien</p>
         </div>
         <div className="flex items-center gap-2">
-          <div className="relative">
+          <div className="relative flex-1 sm:flex-none">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Cari invoice atau pasien..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 w-[250px]"
+              className="pl-9 w-full sm:w-[250px]"
             />
           </div>
-          <Button
+          <Button aria-label="Muat ulang"
             variant="outline"
             size="icon"
             onClick={handleRefresh}
@@ -498,14 +498,20 @@ export default function CashierPage() {
                             </TableCell>
                             <TableCell className="text-center">
                               {totalMedicines > 0 ? (
-                                <Badge
-                                  variant="secondary"
-                                  className="gap-1 cursor-pointer hover:bg-secondary/80 transition-colors"
+                                <button
+                                  type="button"
                                   onClick={() => handleViewPrescription(record)}
+                                  aria-label={`Lihat resep (${totalMedicines} obat)`}
+                                  className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 >
-                                  <Pill className="h-3 w-3" />
-                                  {totalMedicines} obat
-                                </Badge>
+                                  <Badge
+                                    variant="secondary"
+                                    className="gap-1 cursor-pointer hover:bg-secondary/80 transition-colors"
+                                  >
+                                    <Pill className="h-3 w-3" />
+                                    {totalMedicines} obat
+                                  </Badge>
+                                </button>
                               ) : (
                                 <span className="text-sm text-muted-foreground">
                                   -

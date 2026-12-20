@@ -199,7 +199,7 @@ export default function QueueDisplayPage() {
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-3xl font-bold">Antrian Pasien</h1>
-            <p className="text-slate-400">Memuat...</p>
+            <p className="text-slate-400">Memuat…</p>
           </div>
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2 text-2xl font-mono">
@@ -214,7 +214,7 @@ export default function QueueDisplayPage() {
               Sedang Dipanggil
             </h2>
             <div className="p-16 rounded-3xl bg-slate-800/50 text-center animate-pulse">
-              <p className="text-4xl text-slate-500">Memuat...</p>
+              <p className="text-4xl text-slate-500">Memuat…</p>
             </div>
           </div>
           <div>
@@ -222,7 +222,7 @@ export default function QueueDisplayPage() {
               Antrian Berikutnya
             </h2>
             <div className="p-8 rounded-xl bg-slate-800/50 text-center animate-pulse">
-              <p className="text-slate-500">Memuat...</p>
+              <p className="text-slate-500">Memuat…</p>
             </div>
           </div>
         </div>
@@ -267,6 +267,7 @@ export default function QueueDisplayPage() {
                 variant="ghost"
                 size="icon"
                 className="text-white hover:bg-white/10"
+                aria-label="Pengaturan audio"
               >
                 <Settings className="h-5 w-5" />
               </Button>
@@ -299,7 +300,7 @@ export default function QueueDisplayPage() {
                   className="w-full"
                 >
                   <Volume2 className="h-4 w-4 mr-2" />
-                  Test Suara
+                  Uji Suara
                 </Button>
 
                 <p className="text-xs text-muted-foreground">
@@ -313,6 +314,7 @@ export default function QueueDisplayPage() {
             variant="ghost"
             size="icon"
             onClick={() => setIsMuted(!isMuted)}
+            aria-label={isMuted ? "Nyalakan suara" : "Matikan suara"}
             className="text-white hover:bg-white/10"
           >
             {isMuted ? (
@@ -325,6 +327,7 @@ export default function QueueDisplayPage() {
             variant="ghost"
             size="icon"
             onClick={toggleFullscreen}
+            aria-label="Layar penuh"
             className="text-white hover:bg-white/10"
           >
             <Maximize className="h-5 w-5" />

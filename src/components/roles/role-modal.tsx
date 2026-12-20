@@ -209,7 +209,7 @@ export function RoleModal({
       <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-xl">
-            {isEdit ? "Edit Role" : "Tambah Role Baru"}
+            {isEdit ? "Ubah Role" : "Tambah Role Baru"}
           </DialogTitle>
           <DialogDescription>
             {isEdit
@@ -232,7 +232,7 @@ export function RoleModal({
             </div>
             <div className="text-center">
               <p className="text-xs text-muted-foreground">
-                Preview warna role
+                Pratinjau warna role
               </p>
               <p className="font-medium mt-1">
                 {selectedPermissions.length} permission dipilih
@@ -241,7 +241,7 @@ export function RoleModal({
           </motion.div>
 
           {/* Name Row */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -317,12 +317,12 @@ export function RoleModal({
           </div>
 
           {/* Description & Color Row */}
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
-              className="col-span-2 space-y-2"
+              className="sm:col-span-2 space-y-2"
             >
               <Label htmlFor="description" className="text-sm font-medium">
                 Deskripsi
@@ -436,6 +436,10 @@ export function RoleModal({
                       >
                         <Checkbox
                           checked={isModuleFullySelected(group.permissions)}
+                          aria-label={`Pilih semua hak akses ${group.label}`}
+                          // Klik di kotak sudah ditangani onCheckedChange; jangan
+                          // diteruskan ke pembungkus (bisa ter-toggle dua kali).
+                          onClick={(e) => e.stopPropagation()}
                           onCheckedChange={() =>
                             handleModuleToggle(group.permissions)
                           }

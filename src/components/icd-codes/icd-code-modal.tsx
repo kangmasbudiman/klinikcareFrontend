@@ -167,7 +167,7 @@ export function IcdCodeModal({
       <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-xl">
-            {isEdit ? "Edit Kode ICD" : "Tambah Kode ICD Baru"}
+            {isEdit ? "Ubah Kode ICD" : "Tambah Kode ICD Baru"}
           </DialogTitle>
           <DialogDescription>
             {isEdit
@@ -199,7 +199,7 @@ export function IcdCodeModal({
           </motion.div>
 
           {/* Type & Code Row */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -416,7 +416,7 @@ export function IcdCodeModal({
           )}
 
           {/* Parent & DTD Code Row */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -487,7 +487,7 @@ export function IcdCodeModal({
           </motion.div>
 
           {/* Status Switches */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}

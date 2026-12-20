@@ -155,6 +155,15 @@ export function PatientHistoryModal({
                   <Card
                     className="cursor-pointer"
                     onClick={() => toggleExpand(record.id)}
+                    role="button"
+                    tabIndex={0}
+                    aria-expanded={expandedId === record.id}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        toggleExpand(record.id);
+                      }
+                    }}
                   >
                     <CardHeader className="p-4 pb-2">
                       <div className="flex items-center justify-between">

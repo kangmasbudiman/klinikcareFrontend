@@ -151,7 +151,7 @@ export function DiagnosisInput({ diagnoses, onChange }: DiagnosisInputProps) {
   return (
     <Card>
       <CardHeader className="pb-3">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="text-lg flex items-center gap-2">
             <FileText className="h-5 w-5" />
             Diagnosis (ICD-10)
@@ -216,6 +216,15 @@ export function DiagnosisInput({ diagnoses, onChange }: DiagnosisInputProps) {
                           isAdded ? "bg-muted/30 opacity-60" : ""
                         }`}
                         onClick={() => !isAdded && handleAddDiagnosis(icd)}
+                        role="button"
+                        tabIndex={0}
+                        aria-disabled={isAdded}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            if (!isAdded) handleAddDiagnosis(icd);
+                          }
+                        }}
                       >
                         <div className="flex items-start justify-between">
                           <div>
@@ -239,7 +248,7 @@ export function DiagnosisInput({ diagnoses, onChange }: DiagnosisInputProps) {
                             )}
                           </div>
                           {!isAdded && (
-                            <Button size="sm" variant="ghost">
+                            <Button aria-label="Tambah diagnosis" size="sm" variant="ghost">
                               <Plus className="h-4 w-4" />
                             </Button>
                           )}
@@ -248,6 +257,12 @@ export function DiagnosisInput({ diagnoses, onChange }: DiagnosisInputProps) {
                     );
                   })}
                 </div>
+              )}
+
+              {searchQuery.trim().length === 1 && (
+                <p className="text-xs text-muted-foreground">
+                  Ketik minimal 2 huruf untuk mencari
+                </p>
               )}
 
               {!isSearching &&
@@ -328,7 +343,7 @@ export function DiagnosisInput({ diagnoses, onChange }: DiagnosisInputProps) {
                     />
                   </div>
 
-                  <Button
+                  <Button aria-label="Hapus diagnosis"
                     type="button"
                     size="icon"
                     variant="ghost"

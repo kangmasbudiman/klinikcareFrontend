@@ -229,6 +229,12 @@ export function QueueAssignPatientModal({
                           </div>
                         )}
 
+                        {searchQuery.trim().length === 1 && (
+                          <p className="py-2 text-center text-xs text-muted-foreground">
+                            Ketik minimal 2 huruf untuk mencari
+                          </p>
+                        )}
+
                         {!isSearching &&
                           searchResults.length === 0 &&
                           searchQuery.length >= 2 && (
@@ -242,8 +248,16 @@ export function QueueAssignPatientModal({
                             key={patient.id}
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
-                            className="p-3 rounded-lg border hover:bg-muted/50 cursor-pointer transition-colors"
+                            className="p-3 rounded-lg border hover:bg-muted/50 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             onClick={() => handleSelectPatient(patient)}
+                            role="button"
+                            tabIndex={0}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                handleSelectPatient(patient);
+                              }
+                            }}
                           >
                             <div className="flex items-center gap-3">
                               <div

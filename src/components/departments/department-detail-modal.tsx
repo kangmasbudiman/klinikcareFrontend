@@ -44,7 +44,7 @@ export function DepartmentDetailModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[450px]">
+      <DialogContent className="sm:max-w-[450px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-xl">Detail Departemen</DialogTitle>
         </DialogHeader>
@@ -163,7 +163,7 @@ export function DepartmentDetailModal({
               }}
             >
               <Edit className="mr-2 h-4 w-4" />
-              Edit
+              Ubah
             </Button>
             <Button
               variant={department.is_active ? "destructive" : "default"}

@@ -276,23 +276,23 @@ export default function PharmacyPrescriptionsPage() {
       >
         <div>
           <h1 className="text-2xl font-bold tracking-tight">
-            Dispensing Resep
+            Penyerahan Resep
           </h1>
           <p className="text-muted-foreground">
             Kelola dan proses resep obat dari dokter
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <div className="relative">
+          <div className="relative flex-1 sm:flex-none">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Cari resep atau pasien..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 w-[250px]"
+              className="pl-9 w-full sm:w-[250px]"
             />
           </div>
-          <Button
+          <Button aria-label="Muat ulang"
             variant="outline"
             size="icon"
             onClick={handleRefresh}

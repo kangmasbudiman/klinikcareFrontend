@@ -33,8 +33,16 @@ export function ExaminationPatientList({
           inProgressRecords.map((record) => (
             <div
               key={record.id}
-              className="p-4 rounded-lg border bg-blue-50 dark:bg-blue-950/30 cursor-pointer hover:border-blue-300"
+              className="p-4 rounded-lg border bg-blue-50 dark:bg-blue-950/30 cursor-pointer hover:border-blue-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               onClick={() => onContinueExamination(record)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onContinueExamination(record);
+                }
+              }}
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">

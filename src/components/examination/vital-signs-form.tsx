@@ -44,7 +44,7 @@ export function VitalSignsForm({ values, onChange, disabled }: VitalSignsFormPro
       <CardHeader className="pb-4">
         <CardTitle className="text-lg flex items-center gap-2">
           <Heart className="h-5 w-5 text-red-500" />
-          Tanda Vital (Vital Signs)
+          Tanda Vital
         </CardTitle>
       </CardHeader>
       <CardContent>

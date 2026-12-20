@@ -237,14 +237,14 @@ export default function MedicineCategoriesPage() {
                       <TableCell>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon">
+                            <Button aria-label="Menu aksi" variant="ghost" size="icon">
                               <MoreHorizontal className="h-4 w-4" />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem onClick={() => handleOpenModal(category)}>
                               <Pencil className="h-4 w-4 mr-2" />
-                              Edit
+                              Ubah
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem
@@ -274,7 +274,7 @@ export default function MedicineCategoriesPage() {
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
             <DialogTitle>
-              {selectedCategory ? "Edit Kategori" : "Tambah Kategori"}
+              {selectedCategory ? "Ubah Kategori" : "Tambah Kategori"}
             </DialogTitle>
             <DialogDescription>
               {selectedCategory

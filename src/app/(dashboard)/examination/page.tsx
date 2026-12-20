@@ -314,12 +314,12 @@ export default function ExaminationPage() {
               : "Layanan pemeriksaan pasien hari ini"}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Select
             value={selectedDepartment}
             onValueChange={setSelectedDepartment}
           >
-            <SelectTrigger className="w-[200px]">
+            <SelectTrigger className="min-w-0 flex-1 sm:w-[200px] sm:flex-none">
               <Building2 className="mr-2 h-4 w-4" />
               <SelectValue placeholder="Semua Poli" />
             </SelectTrigger>
@@ -335,7 +335,7 @@ export default function ExaminationPage() {
               ))}
             </SelectContent>
           </Select>
-          <Button
+          <Button aria-label="Muat ulang"
             variant="outline"
             size="icon"
             onClick={handleRefresh}
@@ -436,8 +436,16 @@ export default function ExaminationPage() {
                     inProgressRecords.map((record) => (
                       <div
                         key={record.id}
-                        className="p-4 rounded-lg border bg-blue-50 dark:bg-blue-950/30 hover:border-blue-300 transition-colors cursor-pointer"
+                        className="p-4 rounded-lg border bg-blue-50 dark:bg-blue-950/30 hover:border-blue-300 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         onClick={() => handleContinueExamination(record)}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            handleContinueExamination(record);
+                          }
+                        }}
                       >
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-3">

@@ -200,7 +200,7 @@ export function ServiceModal({
       <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-xl">
-            {isEdit ? "Edit Layanan" : "Tambah Layanan Baru"}
+            {isEdit ? "Ubah Layanan" : "Tambah Layanan Baru"}
           </DialogTitle>
           <DialogDescription>
             {isEdit
@@ -222,12 +222,12 @@ export function ServiceModal({
               <ServiceIcon icon={watchedIcon || "stethoscope"} className="h-10 w-10" />
             </div>
             <p className="text-xs text-muted-foreground">
-              Preview ikon dan warna layanan
+              Pratinjau ikon dan warna layanan
             </p>
           </motion.div>
 
           {/* Code & Name Row */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -297,7 +297,7 @@ export function ServiceModal({
           </div>
 
           {/* Category & Department Row */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -425,7 +425,7 @@ export function ServiceModal({
               <Banknote className="h-4 w-4 text-muted-foreground" />
               <Label className="text-sm font-medium">Informasi Tarif</Label>
             </div>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="space-y-2">
                 <Label htmlFor="base_price" className="text-xs">
                   Tarif Dasar <span className="text-destructive">*</span>
@@ -475,7 +475,7 @@ export function ServiceModal({
           </motion.div>
 
           {/* Duration & Icon/Color Row */}
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -589,7 +589,7 @@ export function ServiceModal({
           </div>
 
           {/* Status Switches */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}

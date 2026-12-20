@@ -253,7 +253,7 @@ export default function DepartmentsPage() {
             Kelola data departemen dan poliklinik
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
             size="sm"
@@ -263,7 +263,7 @@ export default function DepartmentsPage() {
             <RefreshCw
               className={`h-4 w-4 mr-2 ${isRefreshing ? "animate-spin" : ""}`}
             />
-            Refresh
+            Muat ulang
           </Button>
           <Button size="sm" onClick={handleAddDepartment}>
             <Plus className="h-4 w-4 mr-2" />
@@ -334,7 +334,7 @@ export default function DepartmentsPage() {
                   value={filters.status}
                   onValueChange={(value) => handleFilterChange("status", value)}
                 >
-                  <SelectTrigger className="w-[160px]">
+                  <SelectTrigger className="w-full sm:w-[160px]">
                     <SelectValue placeholder="Semua Status" />
                   </SelectTrigger>
                   <SelectContent>

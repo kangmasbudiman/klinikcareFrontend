@@ -215,7 +215,7 @@ export function ServiceTable({
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => onEdit(service)}>
                           <Edit className="mr-2 h-4 w-4" />
-                          Edit
+                          Ubah
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           onClick={() => onToggleStatus(service)}

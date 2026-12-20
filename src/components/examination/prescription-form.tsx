@@ -243,6 +243,7 @@ function PrescriptionItemRow({
         className="absolute top-2 right-2 h-8 w-8 text-red-500 hover:text-red-700"
         onClick={() => onRemove(index)}
         disabled={disabled}
+        aria-label={`Hapus obat ke-${index + 1}`}
       >
         <Trash2 className="h-4 w-4" />
       </Button>
@@ -266,6 +267,11 @@ function PrescriptionItemRow({
               <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-muted-foreground" />
             )}
           </div>
+          {!disabled && inputValue.length === 1 && (
+            <p className="mt-1 text-xs text-muted-foreground">
+              Ketik minimal 2 huruf untuk mencari obat
+            </p>
+          )}
 
           {/* Search Results Dropdown */}
           {showDropdown && inputValue.length >= 2 && (
@@ -276,7 +282,8 @@ function PrescriptionItemRow({
                   Mencari obat...
                 </div>
               ) : searchResults.length > 0 ? (
-                searchResults.map((medicine) => (
+                <>
+                {searchResults.map((medicine) => (
                   <div
                     key={medicine.id}
                     className="px-3 py-2 hover:bg-muted cursor-pointer border-b last:border-b-0"
@@ -310,7 +317,13 @@ function PrescriptionItemRow({
                       </div>
                     </div>
                   </div>
-                ))
+                ))}
+                {searchResults.length >= 50 && (
+                  <div className="px-3 py-2 text-center text-xs text-muted-foreground">
+                    Menampilkan 50 hasil pertama — ketik lebih spesifik
+                  </div>
+                )}
+                </>
               ) : (
                 <div className="px-3 py-4 text-center text-sm text-muted-foreground">
                   Tidak ditemukan obat dengan kata kunci &quot;{inputValue}

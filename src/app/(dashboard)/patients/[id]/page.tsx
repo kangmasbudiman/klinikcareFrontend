@@ -197,7 +197,7 @@ export default function PatientDetailPage() {
         className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
       >
         <div className="flex items-center gap-4">
-          <Button
+          <Button aria-label="Kembali ke daftar pasien"
             variant="outline"
             size="icon"
             onClick={() => router.push("/patients")}
@@ -211,7 +211,7 @@ export default function PatientDetailPage() {
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
             onClick={() => {
@@ -220,11 +220,11 @@ export default function PatientDetailPage() {
             }}
           >
             <RefreshCw className="mr-2 h-4 w-4" />
-            Refresh
+            Muat ulang
           </Button>
           <Button onClick={() => router.push(`/patients?edit=${patient.id}`)}>
             <Edit className="mr-2 h-4 w-4" />
-            Edit Pasien
+            Ubah Pasien
           </Button>
         </div>
       </motion.div>

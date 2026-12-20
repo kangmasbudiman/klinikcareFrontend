@@ -352,7 +352,7 @@ export function ExaminationForm({
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {isDirty && (
             <span className="flex items-center gap-1.5 text-xs font-medium text-amber-600 dark:text-amber-400">
               <span className="h-2 w-2 rounded-full bg-amber-500" />
@@ -393,7 +393,7 @@ export function ExaminationForm({
               <div className="p-3 rounded-full bg-primary/10">
                 <User className="h-8 w-8 text-primary" />
               </div>
-              <div className="flex-1 grid gap-2 sm:grid-cols-4">
+              <div className="flex-1 grid grid-cols-2 gap-2 md:grid-cols-4">
                 <div>
                   <p className="text-sm text-muted-foreground">Nama Pasien</p>
                   <p className="font-semibold">{patient?.name}</p>
@@ -423,7 +423,7 @@ export function ExaminationForm({
                   </Badge>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Button
                   variant="outline"
                   size="sm"
@@ -461,37 +461,37 @@ export function ExaminationForm({
       >
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList
-            className={`grid w-full ${hasPenunjang ? "grid-cols-7" : "grid-cols-6"}`}
+            className={`flex w-full justify-start overflow-x-auto lg:grid ${hasPenunjang ? "lg:grid-cols-7" : "lg:grid-cols-6"}`}
           >
-            <TabsTrigger value="anamnesis" className="gap-1">
+            <TabsTrigger value="anamnesis" className="shrink-0 gap-1">
               <ClipboardList className="h-4 w-4" />
-              <span className="hidden sm:inline">Anamnesis</span>
+              <span>Anamnesis</span>
             </TabsTrigger>
-            <TabsTrigger value="vitals" className="gap-1">
+            <TabsTrigger value="vitals" className="shrink-0 gap-1">
               <Stethoscope className="h-4 w-4" />
-              <span className="hidden sm:inline">Vital Signs</span>
+              <span>Tanda Vital</span>
             </TabsTrigger>
-            <TabsTrigger value="diagnosis" className="gap-1">
+            <TabsTrigger value="diagnosis" className="shrink-0 gap-1">
               <FileText className="h-4 w-4" />
-              <span className="hidden sm:inline">Diagnosis</span>
+              <span>Diagnosis</span>
             </TabsTrigger>
             {hasPenunjang && (
-              <TabsTrigger value="results" className="gap-1">
+              <TabsTrigger value="results" className="shrink-0 gap-1">
                 <FlaskConical className="h-4 w-4" />
-                <span className="hidden sm:inline">Penunjang</span>
+                <span>Penunjang</span>
               </TabsTrigger>
             )}
-            <TabsTrigger value="prescription" className="gap-1">
+            <TabsTrigger value="prescription" className="shrink-0 gap-1">
               <Pill className="h-4 w-4" />
-              <span className="hidden sm:inline">Resep</span>
+              <span>Resep</span>
             </TabsTrigger>
-            <TabsTrigger value="recommendation" className="gap-1">
+            <TabsTrigger value="recommendation" className="shrink-0 gap-1">
               <MessageSquare className="h-4 w-4" />
-              <span className="hidden sm:inline">Anjuran</span>
+              <span>Anjuran</span>
             </TabsTrigger>
-            <TabsTrigger value="cppt" className="gap-1">
+            <TabsTrigger value="cppt" className="shrink-0 gap-1">
               <NotebookPen className="h-4 w-4" />
-              <span className="hidden sm:inline">CPPT</span>
+              <span>CPPT</span>
             </TabsTrigger>
           </TabsList>
 
@@ -700,7 +700,7 @@ export function ExaminationForm({
                     onChange={(e) =>
                       handleFieldChange("follow_up_date", e.target.value)
                     }
-                    className="w-48"
+                    className="w-full sm:w-48"
                   />
                 </div>
               </CardContent>

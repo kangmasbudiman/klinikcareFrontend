@@ -285,7 +285,7 @@ export default function LettersPage() {
             Buat dan kelola surat-surat medis klinik
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button onClick={handleCreate}>
             <Plus className="mr-2 h-4 w-4" />
             Buat Surat Baru
@@ -331,7 +331,7 @@ export default function LettersPage() {
       <Card>
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
-            <CardTitle className="text-base">Filter</CardTitle>
+            <CardTitle className="text-base">Saring</CardTitle>
             <Button
               variant="ghost"
               size="sm"
@@ -422,7 +422,7 @@ export default function LettersPage() {
                   variant="outline"
                   onClick={handleResetFilters}
                 >
-                  Reset
+                  Atur ulang
                 </Button>
               </div>
             </form>
@@ -443,7 +443,7 @@ export default function LettersPage() {
                 <span className="text-sm text-muted-foreground">
                   {totalItems} surat ditemukan
                 </span>
-                <Button
+                <Button aria-label="Muat ulang"
                   variant="outline"
                   size="icon"
                   onClick={() => {
@@ -526,7 +526,7 @@ export default function LettersPage() {
                         </TableCell>
                         <TableCell className="text-right">
                           <div className="flex items-center justify-end gap-1">
-                            <Button
+                            <Button aria-label="Lihat detail surat"
                               size="icon"
                               variant="outline"
                               onClick={() => handleViewDetail(letter)}
@@ -534,7 +534,7 @@ export default function LettersPage() {
                             >
                               <Eye className="h-4 w-4" />
                             </Button>
-                            <Button
+                            <Button aria-label="Cetak surat"
                               size="icon"
                               variant="outline"
                               onClick={() =>
@@ -544,15 +544,15 @@ export default function LettersPage() {
                             >
                               <Printer className="h-4 w-4" />
                             </Button>
-                            <Button
+                            <Button aria-label="Ubah surat"
                               size="icon"
                               variant="outline"
                               onClick={() => handleEdit(letter)}
-                              title="Edit Surat"
+                              title="Ubah Surat"
                             >
                               <Pencil className="h-4 w-4" />
                             </Button>
-                            <Button
+                            <Button aria-label="Hapus surat"
                               size="icon"
                               variant="outline"
                               className="text-red-500 hover:text-red-700"

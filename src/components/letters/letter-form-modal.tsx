@@ -410,7 +410,7 @@ export function LetterFormModal({
       <DialogContent className="sm:max-w-[600px] max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-xl">
-            {isEdit ? "Edit Surat Medis" : "Buat Surat Medis Baru"}
+            {isEdit ? "Ubah Surat Medis" : "Buat Surat Medis Baru"}
           </DialogTitle>
           <DialogDescription>
             {isEdit
@@ -507,7 +507,7 @@ export function LetterFormModal({
                     </p>
                   )}
                 </div>
-                <Button
+                <Button aria-label="Batalkan pilihan pasien"
                   type="button"
                   variant="ghost"
                   size="icon"
@@ -558,6 +558,12 @@ export function LetterFormModal({
                       ))}
                     </div>
                   </div>
+                )}
+
+                {patientSearchQuery.trim().length === 1 && (
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Ketik minimal 2 huruf untuk mencari
+                  </p>
                 )}
 
                 {showPatientDropdown &&
