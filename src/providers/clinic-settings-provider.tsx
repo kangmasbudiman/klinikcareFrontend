@@ -30,7 +30,6 @@ const publicRoutes = [
   "/login",
   "/forgot-password",
   "/landing",
-  "/logo-preview",
 ];
 
 export function ClinicSettingsProvider({

@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { getClinicCode, setClinicCode } from "@/lib/clinic-code";
 
 /** Halaman pemasaran Clinexa sendiri: tidak terikat ke klinik mana pun. */
-const OPEN_PATHS = ["/landing", "/logo-preview"];
+const OPEN_PATHS = ["/landing"];
 
 /**
  * Halaman publik milik klinik (kiosk, layar antrian) butuh kode klinik.
