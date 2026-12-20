@@ -9,7 +9,7 @@ import {
 } from "react";
 import { usePathname } from "next/navigation";
 import type { ClinicSetting } from "@/types/clinic-setting";
-import { getClinicCode } from "@/lib/clinic-code";
+import { getClinicCode, staffClinicCode } from "@/lib/clinic-code";
 import clinicSettingService from "@/services/clinic-setting.service";
 
 interface ClinicSettingsContextType {
@@ -50,7 +50,7 @@ export function ClinicSettingsProvider({
   const fetchSettings = useCallback(async () => {
     // Multi-tenant: pengaturan milik satu klinik. Tanpa klinik (halaman
     // login sebelum masuk, atau admin platform) tidak ada yang diambil.
-    const clinicCode = getClinicCode();
+    const clinicCode = isPublicRoute ? getClinicCode() : staffClinicCode();
     const isPlatformAdmin = (() => {
       try {
         return !!JSON.parse(localStorage.getItem("auth_user") || "null")

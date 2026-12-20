@@ -25,6 +25,15 @@ export function getClinicCode(): string | null {
   );
 }
 
+/**
+ * Klinik untuk halaman staf (sudah login): selalu klinik akunnya, bukan kode
+ * yang tersimpan dari halaman publik (kiosk/landing) klinik lain.
+ */
+export function staffClinicCode(): string | null {
+  if (typeof window === "undefined") return null;
+  return loggedInClinicCode() || getClinicCode();
+}
+
 /** Staf yang membuka kiosk/layar antrian dari menu: pakai klinik akunnya. */
 function loggedInClinicCode(): string | null {
   try {
