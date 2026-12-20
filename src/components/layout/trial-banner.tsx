@@ -35,6 +35,23 @@ export function TrialBanner({
 }) {
   if (!clinic?.subscription_ends_at) return null;
 
+  if (clinic.subscription_expired) {
+    return (
+      <div className="mb-6 flex items-start gap-2 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-200">
+        <CalendarClock className="mt-0.5 h-4 w-4 shrink-0" />
+        <span>
+          <strong>Langganan klinik sudah berakhir</strong> pada{" "}
+          {new Date(clinic.subscription_ends_at).toLocaleDateString("id-ID", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+          })}
+          . Semua fitur terkunci sampai pembayaran dikonfirmasi. Data klinik tetap aman.
+        </span>
+      </div>
+    );
+  }
+
   const trial = clinic.plan === "trial";
   const left = daysLeft(clinic.subscription_ends_at);
   if (!trial && left > REMIND_DAYS) return null;

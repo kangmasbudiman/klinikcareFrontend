@@ -13,6 +13,7 @@ import {
   Building2,
   Crown,
   Layers,
+  Wallet,
   Shield,
   Monitor,
   Ticket,
@@ -362,6 +363,12 @@ export const roleNavigation: Record<UserRole | PlatformRole, NavSection[]> = {
           href: "/platform/clinics",
           icon: Building2,
           description: "Daftar klinik, langganan, dan pendaftaran klinik baru",
+        },
+        {
+          title: "Pembayaran Langganan",
+          href: "/platform/billing",
+          icon: Wallet,
+          description: "Konfirmasi bukti transfer & rekening pembayaran",
         },
         {
           title: "Paket & Modul",

@@ -79,11 +79,24 @@ const poToNotification = (
   };
 };
 
+const isSubscriptionExpired = (): boolean => {
+  if (typeof window === "undefined") return false;
+  try {
+    const u = JSON.parse(localStorage.getItem("auth_user") || "null");
+    return !!u?.clinic?.subscription_expired;
+  } catch {
+    return false;
+  }
+};
+
 export const notificationService = {
   // Fetch all notifications (combines different sources)
   async getNotifications(): Promise<Notification[]> {
     const notifications: Notification[] = [];
     const readIds = getReadNotificationIds();
+
+    // Langganan berakhir: semua API klinik terkunci, jangan polling.
+    if (isSubscriptionExpired()) return notifications;
 
     try {
       // Fetch PO pending approval

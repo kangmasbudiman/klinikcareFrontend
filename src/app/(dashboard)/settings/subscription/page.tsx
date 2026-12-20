@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   CalendarClock,
@@ -19,6 +19,7 @@ import { getApiErrorMessage } from "@/lib/api-error";
 import { CLINIC_MODULES } from "@/lib/clinic-modules";
 import { formatRupiah, pricingPlans } from "@/lib/plans";
 import { cn } from "@/lib/utils";
+import { OrderHistory, PurchaseSection } from "@/components/subscription/purchase-section";
 import subscriptionService, {
   salesLink,
   type SubscriptionInfo,
@@ -38,13 +39,21 @@ const longDate = (d: string) =>
 
 export default function SubscriptionPage() {
   const [info, setInfo] = useState<SubscriptionInfo | null>(null);
+  const [preselect, setPreselect] = useState<string | null>(null);
+  const purchaseRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  const load = useCallback(() => {
     subscriptionService
       .get()
       .then(setInfo)
       .catch((e) => toast.error("Gagal memuat info langganan", { description: getApiErrorMessage(e) }));
   }, []);
+  useEffect(load, [load]);
+
+  const goPurchase = (plan?: string) => {
+    if (plan) setPreselect(plan);
+    purchaseRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   if (!info) {
     return (
@@ -108,22 +117,30 @@ export default function SubscriptionPage() {
             </div>
           </div>
           <div className="flex flex-col items-stretch gap-2 md:items-end">
-            {renewLink ? (
-              <Button asChild size="lg">
-                <a href={renewLink} target="_blank" rel="noopener noreferrer">
-                  <MessageCircle className="mr-2 h-4 w-4" />
-                  {info.status === "trial" ? "Berlangganan Sekarang" : "Perpanjang Langganan"}
-                </a>
-              </Button>
-            ) : (
-              <p className="max-w-xs text-sm text-muted-foreground">
-                Hubungi tim Clinexa untuk perpanjang atau upgrade paket.
-              </p>
+            <Button size="lg" onClick={() => goPurchase()}>
+              {info.open_order
+                ? "Lihat Tagihan"
+                : info.status === "trial"
+                  ? "Berlangganan Sekarang"
+                  : "Perpanjang Langganan"}
+            </Button>
+            {renewLink && (
+              <a
+                href={renewLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline md:justify-end"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                Ada pertanyaan? Chat tim Clinexa
+              </a>
             )}
             <p className="text-xs text-muted-foreground">Data klinik tetap aman saat perpanjang/upgrade.</p>
           </div>
         </CardContent>
       </Card>
+
+      <PurchaseSection ref={purchaseRef} info={info} preselect={preselect} onChanged={load} />
 
       {/* Fitur / modul */}
       <Card>
@@ -191,6 +208,7 @@ export default function SubscriptionPage() {
         <div className="grid gap-4 md:grid-cols-3">
           {pricingPlans.map((p) => {
             const current = p.key === info.plan;
+            const purchasable = info.prices.some((x) => x.plan === p.key) && !info.open_order;
             const mods = info.plans.find((x) => x.key === p.key)?.modules ?? [];
             const extra = mods.filter((m) => !planModules.includes(m));
             const link = salesLink(
@@ -233,12 +251,22 @@ export default function SubscriptionPage() {
                         </li>
                       ))}
                   </ul>
-                  {link && (
-                    <Button asChild variant={current ? "default" : "outline"} className="w-full">
-                      <a href={link} target="_blank" rel="noopener noreferrer">
-                        {current ? "Perpanjang" : "Pilih paket ini"}
-                      </a>
+                  {purchasable ? (
+                    <Button
+                      variant={current ? "default" : "outline"}
+                      className="w-full"
+                      onClick={() => goPurchase(p.key)}
+                    >
+                      {current ? "Perpanjang" : "Pilih paket ini"}
                     </Button>
+                  ) : (
+                    link && (
+                      <Button asChild variant="outline" className="w-full">
+                        <a href={link} target="_blank" rel="noopener noreferrer">
+                          Tanya tim Clinexa
+                        </a>
+                      </Button>
+                    )
                   )}
                 </CardContent>
               </Card>
@@ -246,6 +274,8 @@ export default function SubscriptionPage() {
           })}
         </div>
       </div>
+
+      <OrderHistory orders={info.orders} />
     </div>
   );
 }

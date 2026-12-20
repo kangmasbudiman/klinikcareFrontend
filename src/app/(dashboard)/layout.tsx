@@ -63,6 +63,14 @@ export default function DashboardLayout({
     }
   }, [isAuthenticated, isLoading, router]);
 
+  // Langganan habis: admin klinik hanya bisa membuka halaman Langganan
+  const subscriptionExpired = !!user?.clinic?.subscription_expired;
+  useEffect(() => {
+    if (subscriptionExpired && pathname !== "/settings/subscription") {
+      router.replace("/settings/subscription");
+    }
+  }, [subscriptionExpired, pathname, router]);
+
   // Admin platform hanya di /platform; user klinik tidak boleh ke /platform
   useEffect(() => {
     if (isLoading || !isAuthenticated) return;

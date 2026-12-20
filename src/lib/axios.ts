@@ -33,7 +33,28 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    // Klinik dinonaktifkan / langganan habis (multi-tenant) → keluar dengan pesan
+    // Langganan habis: admin klinik diarahkan ke halaman Langganan untuk
+    // memperpanjang; staf lain keluar dengan pesan.
+    if (error.response?.status === 403 && error.response?.data?.code === 'subscription_expired') {
+      if (typeof window !== 'undefined') {
+        let role = '';
+        try {
+          role = JSON.parse(localStorage.getItem('auth_user') || '{}')?.role ?? '';
+        } catch {}
+        if (role === 'admin_klinik' || role === 'super_admin') {
+          if (window.location.pathname !== '/settings/subscription') {
+            window.location.href = '/settings/subscription';
+          }
+        } else {
+          localStorage.removeItem('auth_token');
+          localStorage.removeItem('auth_user');
+          window.location.href = '/login?expired=1';
+        }
+      }
+      return Promise.reject(error);
+    }
+
+    // Klinik dinonaktifkan admin platform (multi-tenant) → keluar dengan pesan
     if (error.response?.status === 403 && error.response?.data?.code === 'clinic_suspended') {
       if (typeof window !== 'undefined') {
         localStorage.removeItem('auth_token');

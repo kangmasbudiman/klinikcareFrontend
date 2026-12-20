@@ -1,5 +1,6 @@
 import type { ClinicModule, ClinicType } from "@/lib/clinic-modules";
 import api from "@/lib/axios";
+import type { BankInfo, SubscriptionOrder } from "@/services/subscription.service";
 
 /** basic = paket "Klinik", pro = "Klinik Plus" (kunci lama dipertahankan) */
 export type ClinicPlan = "trial" | "perintis" | "basic" | "pro";
@@ -191,6 +192,42 @@ const platformService = {
       "/api/platform/sales-contact",
       { whatsapp: contact.whatsapp || null, email: contact.email || null },
     );
+    return res.data;
+  },
+
+  async getSubscriptionOrders(params: { status?: string; search?: string; page?: number }) {
+    const res = await api.get<{
+      data: SubscriptionOrder[];
+      meta: { current_page: number; last_page: number; total: number; awaiting: number };
+      bank: BankInfo;
+    }>("/api/platform/subscription-orders", { params });
+    return res.data;
+  },
+
+  /** Bukti transfer sebagai blob URL (butuh token, jadi tidak bisa <a href> biasa). */
+  async getOrderProofUrl(orderId: number) {
+    const res = await api.get(`/api/platform/subscription-orders/${orderId}/proof`, { responseType: "blob" });
+    return URL.createObjectURL(res.data as Blob);
+  },
+
+  async confirmOrder(orderId: number, admin_note?: string) {
+    const res = await api.post<{ data: SubscriptionOrder; message: string }>(
+      `/api/platform/subscription-orders/${orderId}/confirm`,
+      { admin_note: admin_note || null },
+    );
+    return res.data;
+  },
+
+  async rejectOrder(orderId: number, admin_note: string) {
+    const res = await api.post<{ data: SubscriptionOrder; message: string }>(
+      `/api/platform/subscription-orders/${orderId}/reject`,
+      { admin_note },
+    );
+    return res.data;
+  },
+
+  async updatePaymentBank(bank: BankInfo) {
+    const res = await api.put<{ data: BankInfo; message: string }>("/api/platform/payment-bank", bank);
     return res.data;
   },
 

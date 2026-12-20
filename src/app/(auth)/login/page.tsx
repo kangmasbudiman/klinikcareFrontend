@@ -70,6 +70,12 @@ export default function LoginPage() {
 
   // Dikirim ke sini oleh axios saat klinik dinonaktifkan / langganan habis
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("expired")) {
+      toast.error(
+        "Langganan klinik Anda sudah berakhir. Hubungi admin klinik untuk memperpanjang.",
+        { duration: 8000 },
+      );
+    }
     if (new URLSearchParams(window.location.search).get("suspended")) {
       toast.error(
         "Layanan klinik Anda sedang tidak aktif. Hubungi pengelola klinik.",

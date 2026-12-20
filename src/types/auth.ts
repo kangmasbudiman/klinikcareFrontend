@@ -29,6 +29,8 @@ export interface UserClinic {
   type_label?: string;
   modules?: string[];
   is_active: boolean;
+  /** Masa langganan lewat (klinik terkunci; admin tetap bisa memperpanjang) */
+  subscription_expired?: boolean;
   subscription_ends_at: string | null;
 }
 

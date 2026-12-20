@@ -230,6 +230,8 @@ const ROLE_HOME: Record<string, string> = {
 export function homePathFor(user: User | null | undefined): string {
   if (!user) return "/login";
   if (user.is_platform_admin) return "/platform/clinics";
+  // Langganan habis: admin langsung ke halaman Langganan untuk memperpanjang
+  if (user.clinic?.subscription_expired) return "/settings/subscription";
   const path = ROLE_HOME[user.role as string];
   return path && isPathEnabled(path, activeModules(user)) ? path : "/dashboard";
 }
