@@ -1,7 +1,8 @@
 import type { ClinicModule, ClinicType } from "@/lib/clinic-modules";
 import api from "@/lib/axios";
 
-export type ClinicPlan = "trial" | "basic" | "pro";
+/** basic = paket "Klinik", pro = "Klinik Plus" (kunci lama dipertahankan) */
+export type ClinicPlan = "trial" | "perintis" | "basic" | "pro";
 
 export interface PlatformClinic {
   id: number;

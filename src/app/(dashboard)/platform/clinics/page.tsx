@@ -55,8 +55,9 @@ import { ALL_MODULES, CLINIC_TYPES } from "@/lib/clinic-modules";
 
 const PLAN_LABELS: Record<ClinicPlan, string> = {
   trial: "Trial",
-  basic: "Basic",
-  pro: "Pro",
+  perintis: "Perintis (Rp199rb)",
+  basic: "Klinik (Rp249rb)",
+  pro: "Klinik Plus (Rp499rb)",
 };
 
 function typeLabel(type?: string) {

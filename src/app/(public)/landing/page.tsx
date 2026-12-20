@@ -218,56 +218,72 @@ const testimonials = [
   },
 ];
 
-const pricingPlans = [
+type PricingPlan = {
+  name: string;
+  desc: string;
+  monthly: number;
+  /** null = tidak ada pilihan tahunan */
+  yearly: number | null;
+  features: string[];
+  badge?: string;
+  highlight?: "popular" | "promo";
+  note?: string;
+  cta: { label: string; href: string };
+};
+
+const pricingPlans: PricingPlan[] = [
   {
-    name: "Starter",
-    price: "500K",
-    period: "/bulan",
-    desc: "Untuk klinik kecil dengan 1-2 dokter",
+    name: "Klinik",
+    desc: "Semua yang dibutuhkan klinik untuk beroperasi penuh",
+    monthly: 249000,
+    yearly: 2490000,
     features: [
-      "Maks 3 pengguna",
-      "Manajemen pasien",
-      "Antrian dasar",
-      "Rekam medis digital",
-      "Laporan standar",
+      "Pendaftaran & antrean",
+      "Rekam medis",
+      "Farmasi & stok",
+      "Kasir",
+      "Laporan",
+      "SATUSEHAT",
+      "BPJS",
+      "Aplikasi mobile",
+      "Pengguna tanpa batas",
+      "1 lokasi",
     ],
-    popular: false,
+    badge: "Paling Populer",
+    highlight: "popular",
+    cta: { label: "Coba Gratis", href: "/daftar-klinik" },
   },
   {
-    name: "Professional",
-    price: "1JT",
-    period: "/bulan",
-    desc: "Untuk klinik menengah dengan multi-poli",
+    name: "Klinik Plus",
+    desc: "Untuk klinik yang berkembang dan punya beberapa cabang",
+    monthly: 499000,
+    yearly: 4990000,
     features: [
-      "Maks 15 pengguna",
-      "Semua fitur Starter",
-      "Voice Command AI",
-      "Manajemen farmasi lengkap",
-      "Multi metode pembayaran",
-      "Integrasi BPJS",
-      "Laporan analitik lanjutan",
-      "Kiosk & display antrian",
-    ],
-    popular: true,
-  },
-  {
-    name: "Enterprise",
-    price: "Custom",
-    period: "",
-    desc: "Untuk jaringan klinik & rumah sakit",
-    features: [
-      "Pengguna tak terbatas",
-      "Semua fitur Professional",
+      "Semua isi paket Klinik",
       "Multi-cabang",
-      "Integrasi SatuSehat",
-      "Custom branding",
-      "Dedicated support",
-      "SLA 99.9%",
-      "On-premise option",
+      "Pengingat WhatsApp ke pasien",
+      "Laporan lanjutan",
     ],
-    popular: false,
+    cta: { label: "Coba Gratis", href: "/daftar-klinik" },
+  },
+  {
+    name: "Perintis",
+    desc: "Khusus 10 klinik pertama",
+    monthly: 199000,
+    yearly: null,
+    features: [
+      "Isi paket Klinik",
+      "Harga dikunci 12 bulan",
+      "Didampingi langsung sampai jalan",
+    ],
+    badge: "Terbatas 10 Klinik",
+    highlight: "promo",
+    note: "Hanya bulanan · harga dikunci 12 bulan",
+    cta: { label: "Daftar Perintis", href: "#kontak" },
   },
 ];
+
+const formatRupiah = (n: number) => `Rp${n.toLocaleString("id-ID")}`;
 
 // ============================================================
 // ANIMATION VARIANTS
@@ -390,6 +406,7 @@ function AnimatedCounter({ value, label }: { value: string; label: string }) {
 
 export default function LandingPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [billing, setBilling] = useState<"monthly" | "yearly">("monthly");
   const [scrolled, setScrolled] = useState(false);
   const [currentImage, setCurrentImage] = useState(0);
   const heroRef = useRef(null);
@@ -1117,57 +1134,128 @@ export default function LandingPage() {
               </span>
             </h2>
             <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-              Mulai dari klinik kecil hingga jaringan rumah sakit. Semua paket
-              termasuk update gratis dan dukungan teknis.
+              Harga jelas tanpa biaya tersembunyi. Semua paket termasuk update
+              gratis dan dukungan teknis.
             </p>
           </motion.div>
 
-          <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-            {pricingPlans.map((plan, index) => (
-              <motion.div
-                key={plan.name}
-                variants={fadeInUp}
-                whileHover={{ y: -8 }}
-                className={`relative p-8 rounded-2xl border transition-all duration-300 ${
-                  plan.popular
-                    ? "bg-gradient-to-b from-primary-50 to-card border-primary-300 shadow-xl dark:from-primary-950/50 dark:border-primary-700"
-                    : "bg-card border-border hover:shadow-lg"
-                }`}
-              >
-                {plan.popular && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-gradient-to-r from-primary-500 to-primary-700 text-white text-xs font-bold">
-                    Paling Populer
-                  </span>
-                )}
-                <h3 className="text-xl font-bold mb-1">{plan.name}</h3>
-                <p className="text-sm text-muted-foreground mb-4">
-                  {plan.desc}
-                </p>
-                <div className="mb-6">
-                  <span className="text-4xl font-bold">Rp {plan.price}</span>
-                  <span className="text-muted-foreground">{plan.period}</span>
-                </div>
-                <ul className="space-y-3 mb-8">
-                  {plan.features.map((f) => (
-                    <li key={f} className="flex items-center gap-2 text-sm">
-                      <CheckCircle2 className="w-4 h-4 text-primary-500 shrink-0" />
-                      <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-                <a
-                  href="#kontak"
-                  className={`block text-center py-3 rounded-xl font-semibold transition-all duration-300 ${
-                    plan.popular
-                      ? "bg-gradient-to-r from-primary-500 to-primary-700 text-white hover:shadow-lg hover:scale-105"
-                      : "bg-muted hover:bg-muted/80 text-foreground"
+          {/* Bulanan / Tahunan */}
+          <div className="mb-10 flex justify-center">
+            <div
+              role="radiogroup"
+              aria-label="Periode tagihan"
+              className="inline-flex rounded-full border bg-card p-1 shadow-sm"
+            >
+              {(["monthly", "yearly"] as const).map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  role="radio"
+                  aria-checked={billing === p}
+                  onClick={() => setBilling(p)}
+                  className={`rounded-full px-5 py-2 text-sm font-semibold transition-colors ${
+                    billing === p
+                      ? "bg-primary-600 text-white shadow"
+                      : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  {plan.price === "Custom" ? "Hubungi Kami" : "Mulai Sekarang"}
-                </a>
-              </motion.div>
-            ))}
+                  {p === "monthly" ? "Bulanan" : "Tahunan"}
+                  {p === "yearly" && (
+                    <span
+                      className={`ml-2 rounded-full px-2 py-0.5 text-[11px] ${
+                        billing === p
+                          ? "bg-white/20"
+                          : "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"
+                      }`}
+                    >
+                      Gratis 2 bulan
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
           </div>
+
+          <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+            {pricingPlans.map((plan) => {
+              const showYearly = billing === "yearly" && plan.yearly !== null;
+              const price = showYearly ? plan.yearly! : plan.monthly;
+              return (
+                <motion.div
+                  key={plan.name}
+                  variants={fadeInUp}
+                  whileHover={{ y: -8 }}
+                  className={`relative flex flex-col p-8 rounded-2xl border transition-all duration-300 ${
+                    plan.highlight === "popular"
+                      ? "bg-gradient-to-b from-primary-50 to-card border-primary-300 shadow-xl dark:from-primary-950/50 dark:border-primary-700"
+                      : plan.highlight === "promo"
+                        ? "bg-gradient-to-b from-amber-50 to-card border-amber-300 dark:from-amber-950/30 dark:border-amber-700"
+                        : "bg-card border-border hover:shadow-lg"
+                  }`}
+                >
+                  {plan.badge && (
+                    <span
+                      className={`absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap px-4 py-1 rounded-full text-white text-xs font-bold ${
+                        plan.highlight === "promo"
+                          ? "bg-gradient-to-r from-amber-500 to-orange-500"
+                          : "bg-gradient-to-r from-primary-500 to-primary-700"
+                      }`}
+                    >
+                      {plan.badge}
+                    </span>
+                  )}
+                  <h3 className="text-xl font-bold mb-1">{plan.name}</h3>
+                  <p className="text-sm text-muted-foreground mb-4">
+                    {plan.desc}
+                  </p>
+                  <div className="mb-1">
+                    <span className="text-4xl font-bold">
+                      {formatRupiah(price)}
+                    </span>
+                    <span className="text-muted-foreground">
+                      {showYearly ? "/tahun" : "/bulan"}
+                    </span>
+                  </div>
+                  <p className="mb-6 min-h-5 text-xs text-muted-foreground">
+                    {showYearly
+                      ? `setara ${formatRupiah(Math.round(plan.yearly! / 12))}/bulan`
+                      : billing === "yearly" && plan.yearly === null
+                        ? "Paket ini hanya tersedia bulanan"
+                        : plan.note ?? ""}
+                  </p>
+                  <ul className="space-y-3 mb-8 flex-1">
+                    {plan.features.map((f) => (
+                      <li key={f} className="flex items-center gap-2 text-sm">
+                        <CheckCircle2
+                          className={`w-4 h-4 shrink-0 ${
+                            plan.highlight === "promo"
+                              ? "text-amber-500"
+                              : "text-primary-500"
+                          }`}
+                        />
+                        <span>{f}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <a
+                    href={plan.cta.href}
+                    className={`block text-center py-3 rounded-xl font-semibold transition-all duration-300 ${
+                      plan.highlight === "popular"
+                        ? "bg-gradient-to-r from-primary-500 to-primary-700 text-white hover:shadow-lg hover:scale-105"
+                        : plan.highlight === "promo"
+                          ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white hover:shadow-lg hover:scale-105"
+                          : "bg-muted hover:bg-muted/80 text-foreground"
+                    }`}
+                  >
+                    {plan.cta.label}
+                  </a>
+                </motion.div>
+              );
+            })}
+          </div>
+          <p className="mt-8 text-center text-sm text-muted-foreground">
+            Semua paket bisa dicoba gratis dulu, tanpa kartu kredit.
+          </p>
         </div>
       </Section>
 
