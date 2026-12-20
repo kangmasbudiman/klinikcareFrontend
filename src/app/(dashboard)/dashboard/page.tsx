@@ -52,6 +52,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useAuth } from "@/providers/auth-provider";
+import { OnboardingChecklist } from "@/components/dashboard/onboarding-checklist";
 import { ROLE_LABELS, type UserRole } from "@/types";
 import { getInitials } from "@/lib/utils";
 
@@ -631,6 +632,10 @@ export default function DashboardPage() {
           </Button>
         </div>
       </motion.div>
+
+      {(user?.role === "super_admin" || user?.role === "admin_klinik") && (
+        <OnboardingChecklist clinicCode={user?.clinic?.code} />
+      )}
 
       {/* Running Text / Announcements */}
       {announcements.length > 0 && (
