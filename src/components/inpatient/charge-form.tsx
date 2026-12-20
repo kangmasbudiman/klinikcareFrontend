@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Loader2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -18,16 +18,28 @@ import serviceService from "@/services/service.service";
 import { medicineService } from "@/services/pharmacy.service";
 import inpatientService, { apiMessage } from "@/services/inpatient.service";
 import type { ChargeType } from "@/types/inpatient";
+import { useAuth } from "@/providers/auth-provider";
+import { activeModules } from "@/lib/clinic-modules";
 
 interface Option {
   id: number;
   name: string;
   price: number;
   hint?: string;
+  stock?: number;
 }
 
 /** Tambah tindakan, obat, atau biaya lain ke rawat inap. */
-export function ChargeForm({ admissionId, onSaved }: { admissionId: number; onSaved: () => void }) {
+export function ChargeForm({
+  admissionId,
+  chargeCount = 0,
+  onSaved,
+}: {
+  admissionId: number;
+  /** Berubah saat biaya ditambah/dihapus, agar sisa stok obat dimuat ulang. */
+  chargeCount?: number;
+  onSaved: () => void;
+}) {
   const [type, setType] = useState<ChargeType>("service");
   const [services, setServices] = useState<Option[]>([]);
   const [medicines, setMedicines] = useState<Option[]>([]);
@@ -36,6 +48,26 @@ export function ChargeForm({ admissionId, onSaved }: { admissionId: number; onSa
   const [qty, setQty] = useState("1");
   const [price, setPrice] = useState("");
   const [saving, setSaving] = useState(false);
+  const { user } = useAuth();
+  // Stok hanya dipotong bila modul farmasi aktif (sama dengan aturan backend).
+  const tracksStock = activeModules(user).includes("farmasi");
+
+  const loadMedicines = useCallback(() => {
+    medicineService
+      .getActiveMedicines()
+      .then((r) =>
+        setMedicines(
+          r.data.map((m) => ({
+            id: m.id,
+            name: m.name,
+            price: Number(m.selling_price ?? 0),
+            hint: m.unit ?? undefined,
+            stock: Number(m.current_stock ?? 0),
+          })),
+        ),
+      )
+      .catch(() => setMedicines([]));
+  }, []);
 
   useEffect(() => {
     serviceService
@@ -51,23 +83,16 @@ export function ChargeForm({ admissionId, onSaved }: { admissionId: number; onSa
         ),
       )
       .catch(() => setServices([]));
-    medicineService
-      .getActiveMedicines()
-      .then((r) =>
-        setMedicines(
-          r.data.map((m) => ({
-            id: m.id,
-            name: m.name,
-            price: Number(m.selling_price ?? 0),
-            hint: m.unit ?? undefined,
-          })),
-        ),
-      )
-      .catch(() => setMedicines([]));
   }, []);
+
+  useEffect(() => {
+    loadMedicines();
+  }, [loadMedicines, chargeCount]);
 
   const options = type === "service" ? services : type === "medicine" ? medicines : [];
   const selected = options.find((o) => String(o.id) === itemId);
+  const showStock = type === "medicine" && tracksStock;
+  const overStock = showStock && selected?.stock !== undefined && (Number(qty) || 1) > selected.stock;
 
   const submit = async () => {
     if (type !== "other" && !itemId) {
@@ -76,6 +101,10 @@ export function ChargeForm({ admissionId, onSaved }: { admissionId: number; onSa
     }
     if (type === "other" && !name.trim()) {
       toast.error("Isi nama biaya");
+      return;
+    }
+    if (overStock) {
+      toast.error(`Stok ${selected?.name} tinggal ${selected?.stock} ${selected?.hint ?? ""}`.trim());
       return;
     }
     setSaving(true);
@@ -139,8 +168,17 @@ export function ChargeForm({ admissionId, onSaved }: { admissionId: number; onSa
             </SelectTrigger>
             <SelectContent className="max-h-72">
               {options.map((o) => (
-                <SelectItem key={o.id} value={String(o.id)}>
+                <SelectItem
+                  key={o.id}
+                  value={String(o.id)}
+                  disabled={showStock && (o.stock ?? 0) <= 0}
+                >
                   {o.name} · {formatCurrency(o.price)}
+                  {showStock && (
+                    <span className={(o.stock ?? 0) > 0 ? "text-muted-foreground" : "text-destructive"}>
+                      {" "}· {(o.stock ?? 0) > 0 ? `stok ${o.stock} ${o.hint ?? ""}` : "stok habis"}
+                    </span>
+                  )}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -149,7 +187,14 @@ export function ChargeForm({ admissionId, onSaved }: { admissionId: number; onSa
       </div>
       <div className="space-y-1">
         <Label className="text-xs">Jumlah</Label>
-        <Input className="h-9" type="number" min={1} value={qty} onChange={(e) => setQty(e.target.value)} />
+        <Input
+          className={overStock ? "h-9 border-destructive" : "h-9"}
+          type="number"
+          min={1}
+          max={showStock ? selected?.stock : undefined}
+          value={qty}
+          onChange={(e) => setQty(e.target.value)}
+        />
       </div>
       <div className="space-y-1">
         <Label className="text-xs">Harga satuan</Label>

@@ -386,7 +386,7 @@ export default function AdmissionDetailPage({ params }: { params: Promise<{ id: 
           {active && canEdit && (
             <Card>
               <CardContent className="pt-6">
-                <ChargeForm admissionId={data.id} onSaved={load} />
+                <ChargeForm admissionId={data.id} chargeCount={data.charges?.length ?? 0} onSaved={load} />
               </CardContent>
             </Card>
           )}
