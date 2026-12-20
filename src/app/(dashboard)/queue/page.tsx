@@ -220,9 +220,10 @@ export default function QueueManagementPage() {
   // Handle complete service
   const handleComplete = async (queue: Queue) => {
     const ok = await confirm({
-      title: `Selesaikan layanan ${queue.queue_code}?`,
-      description: "Antrian akan ditandai selesai dilayani dan dipindahkan ke riwayat.",
-      confirmText: "Ya, Selesai",
+      title: `Tutup antrian ${queue.queue_code}?`,
+      description:
+        "Biasanya tidak perlu: antrian otomatis selesai saat dokter menekan \"Selesai Periksa\". Tutup manual hanya untuk layanan tanpa pemeriksaan dokter.",
+      confirmText: "Ya, Tutup Antrian",
     });
     if (!ok) return;
     try {

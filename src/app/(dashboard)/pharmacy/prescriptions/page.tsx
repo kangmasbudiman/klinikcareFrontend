@@ -124,10 +124,10 @@ export default function PharmacyPrescriptionsPage() {
   const handleUpdateStatus = async (id: number, status: PrescriptionStatus) => {
     if (status === "completed") {
       const ok = await confirm({
-        title: "Tandai resep selesai?",
+        title: "Serahkan obat ke pasien?",
         description:
-          "Stok obat akan dikurangi otomatis sesuai item resep. Pastikan obat sudah diserahkan ke pasien.",
-        confirmText: "Ya, Selesai",
+          "Resep ditandai selesai dan stok obat dikurangi otomatis sesuai item resep.",
+        confirmText: "Ya, Serahkan",
       });
       if (!ok) return;
     }
@@ -449,6 +449,8 @@ export default function PharmacyPrescriptionsPage() {
                               {prescription.status === "pending" && (
                                 <Button
                                   size="sm"
+                                  variant="outline"
+                                  title="Tandai sedang disiapkan (opsional)"
                                   onClick={() =>
                                     handleUpdateStatus(
                                       prescription.id,
@@ -458,10 +460,10 @@ export default function PharmacyPrescriptionsPage() {
                                   disabled={isProcessing}
                                 >
                                   <PlayCircle className="h-4 w-4 mr-1" />
-                                  Proses
+                                  Siapkan
                                 </Button>
                               )}
-                              {prescription.status === "processed" && (
+                              {(prescription.status === "processed" || prescription.status === "pending") && (
                                 <Button
                                   size="sm"
                                   className="bg-emerald-600 text-white shadow-sm hover:bg-emerald-700"
@@ -474,7 +476,7 @@ export default function PharmacyPrescriptionsPage() {
                                   disabled={isProcessing}
                                 >
                                   <CheckCircle2 className="h-4 w-4 mr-1" />
-                                  Selesai
+                                  Serahkan Obat
                                 </Button>
                               )}
                             </div>
@@ -625,17 +627,18 @@ export default function PharmacyPrescriptionsPage() {
 
             {selectedPrescription?.status === "pending" && (
               <Button
+                variant="outline"
                 onClick={() =>
                   handleUpdateStatus(selectedPrescription.id, "processed")
                 }
                 disabled={isProcessing}
               >
                 <PlayCircle className="h-4 w-4 mr-2" />
-                Mulai Proses
+                Siapkan
               </Button>
             )}
 
-            {selectedPrescription?.status === "processed" && (
+            {(selectedPrescription?.status === "processed" || selectedPrescription?.status === "pending") && (
               <Button
                 className="bg-emerald-600 text-white shadow-sm hover:bg-emerald-700"
                 onClick={() =>
@@ -644,7 +647,7 @@ export default function PharmacyPrescriptionsPage() {
                 disabled={isProcessing}
               >
                 <CheckCircle2 className="h-4 w-4 mr-2" />
-                Tandai Selesai
+                Serahkan Obat
               </Button>
             )}
           </DialogFooter>

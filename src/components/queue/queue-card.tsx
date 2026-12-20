@@ -95,14 +95,19 @@ export function QueueCard({
       case "in_service":
         return (
           <div className="flex items-center gap-1">
+            {/* Antrian otomatis selesai saat dokter menyelesaikan pemeriksaan;
+                tombol ini hanya untuk layanan tanpa pemeriksaan. */}
+            <span className="mr-1 text-xs text-muted-foreground">Di ruang periksa</span>
             <Button
               size="sm"
+              variant="ghost"
               onClick={guard(onComplete)}
               disabled={busy}
-              className="bg-green-600 hover:bg-green-700 text-white"
+              title="Tutup antrian tanpa pemeriksaan dokter"
+              className="text-muted-foreground"
             >
               <CheckCircle className="mr-1 h-3 w-3" />
-              Selesai
+              Tutup
             </Button>
             {onRecall && (
               <Button aria-label="Panggil ulang"

@@ -215,3 +215,21 @@ export function isPathEnabled(path: string, modules: ClinicModule[]) {
   const mod = moduleForPath(path);
   return !mod || modules.includes(mod);
 }
+
+/**
+ * Halaman awal setelah login sesuai pekerjaan sehari-hari tiap peran.
+ * Bila modul halamannya tidak aktif, kembali ke Dashboard.
+ */
+const ROLE_HOME: Record<string, string> = {
+  dokter: "/examination",
+  perawat: "/queue",
+  kasir: "/cashier",
+  apoteker: "/pharmacy/prescriptions",
+};
+
+export function homePathFor(user: User | null | undefined): string {
+  if (!user) return "/login";
+  if (user.is_platform_admin) return "/platform/clinics";
+  const path = ROLE_HOME[user.role as string];
+  return path && isPathEnabled(path, activeModules(user)) ? path : "/dashboard";
+}

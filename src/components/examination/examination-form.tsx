@@ -20,6 +20,7 @@ import {
   NotebookPen,
   FlaskConical,
   SkipForward,
+  Copy,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -45,6 +46,7 @@ import type {
   UpdateMedicalRecordPayload,
 } from "@/types/medical-record";
 import type { Queue } from "@/types/queue";
+import type { MedicalRecord as PastRecord } from "@/types/medical-record";
 import medicalRecordService from "@/services/medical-record.service";
 import { toast } from "sonner";
 import { useAuth } from "@/providers/auth-provider";
@@ -174,6 +176,75 @@ export function ExaminationForm({
       );
     }
   }, [medicalRecord.diagnoses]);
+
+  // Kunjungan terakhir pasien (untuk "Salin dari kunjungan terakhir")
+  // Diambil terpisah: kunjungan terakhir yang punya diagnosis, dan yang punya resep.
+  const [pastVisits, setPastVisits] = useState<PastRecord[]>([]);
+  useEffect(() => {
+    if (!medicalRecord.patient_id) return;
+    let cancelled = false;
+    medicalRecordService
+      .getPatientMedicalHistory(medicalRecord.patient_id, 1, 5)
+      .then((res) => {
+        if (!cancelled) setPastVisits(res.data.filter((r) => r.id !== medicalRecord.id));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [medicalRecord.patient_id, medicalRecord.id]);
+  const lastDxVisit = pastVisits.find((r) => (r.diagnoses ?? []).length > 0) ?? null;
+  const lastRxVisit =
+    pastVisits.find((r) =>
+      (r.prescriptions ?? []).some((p) => p.status !== "cancelled" && (p.items ?? []).length > 0),
+    ) ?? null;
+  const visitDate = (r: PastRecord | null) =>
+    r?.visit_date
+      ? new Date(r.visit_date).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })
+      : "";
+
+  const lastDiagnoses: DiagnosisData[] = (lastDxVisit?.diagnoses ?? []).map((d) => ({
+    icd_code: d.icd_code || "",
+    icd_name: d.icd_name || "",
+    diagnosis_type: d.diagnosis_type,
+    notes: "",
+  }));
+  const lastPrescriptionItems: PrescriptionItemData[] = (lastRxVisit?.prescriptions ?? [])
+    .filter((p) => p.status !== "cancelled")
+    .flatMap((p) =>
+      (p.items || []).map((item) => ({
+        medicine_id: item.medicine_id ?? undefined,
+        medicine_name: item.medicine_name,
+        dosage: item.dosage || "",
+        frequency: item.frequency || "",
+        duration: item.duration || "",
+        quantity: item.quantity,
+        instructions: item.instructions || "",
+      })),
+    );
+
+  const copyLastDiagnoses = () => {
+    const have = new Set(diagnoses.map((d) => d.icd_code));
+    const add = lastDiagnoses.filter((d) => !have.has(d.icd_code));
+    const hasPrimary = diagnoses.some((d) => d.diagnosis_type === "primary");
+    setDiagnoses([
+      ...diagnoses,
+      ...add.map((d) =>
+        hasPrimary && d.diagnosis_type === "primary" ? { ...d, diagnosis_type: "secondary" as DiagnosisData["diagnosis_type"] } : d,
+      ),
+    ]);
+    toast.success(`${add.length} diagnosis disalin dari kunjungan ${visitDate(lastDxVisit)}`);
+  };
+
+  const copyLastPrescription = () => {
+    const key = (i: PrescriptionItemData) => i.medicine_id ?? i.medicine_name.toLowerCase();
+    const have = new Set(prescriptionItems.filter((i) => i.medicine_name).map(key));
+    const add = lastPrescriptionItems.filter((i) => !have.has(key(i)));
+    setPrescriptionItems([...prescriptionItems.filter((i) => i.medicine_name), ...add]);
+    toast.success(`${add.length} obat disalin dari kunjungan ${visitDate(lastRxVisit)}`, {
+      description: "Periksa kembali dosis dan jumlahnya.",
+    });
+  };
 
   // Deteksi perubahan belum disimpan: bandingkan isi form dengan
   // patokan (diambil setelah data awal dimuat, dan setelah simpan berhasil).
@@ -639,6 +710,20 @@ export function ExaminationForm({
 
           {/* Diagnosis Tab */}
           <TabsContent value="diagnosis" className="space-y-4 mt-4">
+            {lastDiagnoses.length > 0 && (
+              <div className="flex flex-col gap-2 rounded-lg border border-dashed p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+                <span className="text-muted-foreground">
+                  Diagnosis kunjungan {visitDate(lastDxVisit)}:{" "}
+                  <span className="text-foreground">
+                    {lastDiagnoses.map((d) => `${d.icd_code} ${d.icd_name}`.trim()).join(", ")}
+                  </span>
+                </span>
+                <Button type="button" size="sm" variant="outline" onClick={copyLastDiagnoses}>
+                  <Copy className="mr-1.5 h-3.5 w-3.5" />
+                  Salin diagnosis
+                </Button>
+              </div>
+            )}
             <DiagnosisInput diagnoses={diagnoses} onChange={setDiagnoses} />
 
             <Card>
@@ -691,7 +776,21 @@ export function ExaminationForm({
           )}
 
           {/* Prescription Tab */}
-          <TabsContent value="prescription" className="mt-4">
+          <TabsContent value="prescription" className="mt-4 space-y-4">
+            {lastPrescriptionItems.length > 0 && (
+              <div className="flex flex-col gap-2 rounded-lg border border-dashed p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+                <span className="text-muted-foreground">
+                  Resep kunjungan {visitDate(lastRxVisit)}:{" "}
+                  <span className="text-foreground">
+                    {lastPrescriptionItems.map((i) => `${i.medicine_name}${i.frequency ? ` ${i.frequency}` : ""}`).join(", ")}
+                  </span>
+                </span>
+                <Button type="button" size="sm" variant="outline" onClick={copyLastPrescription}>
+                  <Copy className="mr-1.5 h-3.5 w-3.5" />
+                  Salin resep
+                </Button>
+              </div>
+            )}
             <PrescriptionForm
               items={prescriptionItems}
               onChange={setPrescriptionItems}

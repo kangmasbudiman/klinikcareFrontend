@@ -1,5 +1,7 @@
 "use client";
 
+import { homePathFor } from "@/lib/clinic-modules";
+
 import {
   createContext,
   useContext,
@@ -78,10 +80,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (response.success && response.data.user) {
         setUser(response.data.user);
-        // Admin platform tidak punya dashboard klinik
-        router.push(
-          response.data.user.is_platform_admin ? "/platform/clinics" : "/dashboard",
-        );
+        // Langsung ke halaman kerja sesuai peran (dokter → Pemeriksaan, kasir → Kasir, dst.)
+        router.push(homePathFor(response.data.user));
       } else {
         throw new Error(response.message || "Login gagal");
       }

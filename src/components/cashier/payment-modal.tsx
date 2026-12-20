@@ -93,14 +93,25 @@ export function PaymentModal({
     fetchInvoiceDetails();
   }, [open, invoice?.id]);
 
+  // Metode bayar bawaan mengikuti tipe pasien (BPJS → BPJS, asuransi → Asuransi)
+  const patientType =
+    (invoiceDetails ?? invoice)?.patient?.patient_type ??
+    (invoiceDetails ?? invoice)?.medical_record?.patient?.patient_type;
+  const defaultMethod: PaymentMethod =
+    patientType === "bpjs" ? "bpjs" : patientType === "asuransi" ? "insurance" : "cash";
+
   // Reset form when invoice changes
   useEffect(() => {
     if (invoice) {
       setPaidAmount(invoice.total_amount.toString());
-      setPaymentMethod("cash");
       setNotes("");
     }
   }, [invoice]);
+
+  useEffect(() => {
+    if (invoice) setPaymentMethod(defaultMethod);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [invoice?.id, defaultMethod]);
 
   if (!invoice) return null;
 

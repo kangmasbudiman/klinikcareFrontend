@@ -50,6 +50,22 @@ const FREQUENCIES = [
   "Jika perlu",
 ];
 
+/**
+ * Hitung jumlah obat dari frekuensi × durasi, mis. "3x1" × "5 hari" = 15.
+ * Mengembalikan null bila tidak bisa dihitung (mis. "Jika perlu").
+ */
+export function computeQuantity(frequency: string, duration: string): number | null {
+  const f = frequency.trim().toLowerCase().match(/^(\d+)\s*[x×]\s*(\d+(?:[.,]\d+)?)/);
+  const d = duration.trim().toLowerCase().match(/^(\d+)\s*(hari|hr|h|minggu|mgg|bulan|bln)?\b/);
+  if (!f || !d) return null;
+  const perDay = parseInt(f[1]) * parseFloat(f[2].replace(",", "."));
+  const unit = d[2] ?? "hari";
+  const days =
+    parseInt(d[1]) * (unit.startsWith("m") ? 7 : unit.startsWith("b") ? 30 : 1);
+  const qty = Math.ceil(perDay * days);
+  return qty > 0 ? qty : null;
+}
+
 // Common durations
 const DURATIONS = [
   "3 hari",
@@ -227,11 +243,22 @@ function PrescriptionItemRow({
     });
   };
 
+  // Jumlah dihitung otomatis dari frekuensi × durasi sampai dokter mengubahnya sendiri
+  const [quantityTouched, setQuantityTouched] = useState(false);
+  const autoQuantity = computeQuantity(item.frequency, item.duration);
+
   const handleFieldChange = (
     field: keyof PrescriptionItemData,
     value: string | number,
   ) => {
-    onUpdate(index, { [field]: value });
+    const updates: Partial<PrescriptionItemData> = { [field]: value };
+    if (field === "quantity") setQuantityTouched(true);
+    if ((field === "frequency" || field === "duration") && !quantityTouched) {
+      const next = { ...item, ...updates };
+      const q = computeQuantity(next.frequency, next.duration);
+      if (q) updates.quantity = q;
+    }
+    onUpdate(index, updates);
   };
 
   return (
@@ -400,6 +427,25 @@ function PrescriptionItemRow({
             }
             disabled={disabled}
           />
+          {autoQuantity !== null && (
+            <p className="mt-1 text-[11px] text-muted-foreground">
+              {autoQuantity === item.quantity ? (
+                <>Otomatis: {item.frequency} × {item.duration}</>
+              ) : (
+                <button
+                  type="button"
+                  className="text-primary hover:underline"
+                  onClick={() => {
+                    setQuantityTouched(false);
+                    onUpdate(index, { quantity: autoQuantity });
+                  }}
+                  disabled={disabled}
+                >
+                  Hitung otomatis ({autoQuantity})
+                </button>
+              )}
+            </p>
+          )}
         </div>
       </div>
 
