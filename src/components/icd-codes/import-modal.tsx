@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/select";
 import { icdCodeImportSchema, type IcdCodeImportFormData } from "@/lib/validations/icd-code";
 import icdCodeService from "@/services/icd-code.service";
+import { getApiErrorMessage } from "@/lib/api-error";
 
 interface ImportModalProps {
   open: boolean;
@@ -111,7 +112,7 @@ export function ImportModal({
         success: false,
         imported: 0,
         skipped: 0,
-        errors: ["Terjadi kesalahan saat mengimpor data"],
+        errors: [getApiErrorMessage(error, "Terjadi kesalahan saat mengimpor data")],
       });
     } finally {
       setIsImporting(false);

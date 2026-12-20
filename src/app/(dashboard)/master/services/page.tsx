@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
+import { getApiErrorMessage } from "@/lib/api-error";
 import {
   ClipboardList,
   CheckCircle,
@@ -101,7 +102,7 @@ export default function ServicesPage() {
       setTotalPages(response.meta.last_page);
     } catch (error) {
       console.error("Error fetching services:", error);
-      toast.error("Gagal memuat data layanan");
+      toast.error("Gagal memuat data layanan", { description: getApiErrorMessage(error) });
     }
   }, [filters]);
 
@@ -180,7 +181,7 @@ export default function ServicesPage() {
       await Promise.all([fetchServices(), fetchStats()]);
     } catch (error) {
       console.error("Error toggling status:", error);
-      toast.error("Gagal mengubah status layanan");
+      toast.error("Gagal mengubah status layanan", { description: getApiErrorMessage(error) });
     }
   };
 
@@ -206,7 +207,7 @@ export default function ServicesPage() {
       await Promise.all([fetchServices(), fetchStats()]);
     } catch (error) {
       console.error("Error deleting service:", error);
-      toast.error("Gagal menghapus layanan");
+      toast.error("Gagal menghapus layanan", { description: getApiErrorMessage(error) });
       throw error;
     }
   };

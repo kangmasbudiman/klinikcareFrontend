@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { isAxiosError } from "axios";
 import { toast } from "sonner";
+import { useConfirm } from "@/providers/confirm-provider";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -128,6 +129,7 @@ function ResultRow({
   const [form, setForm] = useState<LabResultPayload>({});
   const [saving, setSaving] = useState(false);
   const [removing, setRemoving] = useState(false);
+  const confirm = useConfirm();
 
   useEffect(() => {
     setForm({
@@ -162,7 +164,13 @@ function ResultRow({
   };
 
   const remove = async () => {
-    if (!confirm(`Hapus hasil ${row.service_name}?`)) return;
+    const ok = await confirm({
+      title: `Hapus hasil ${row.service_name}?`,
+      description: "Hasil pemeriksaan yang sudah diisi akan dihapus dan perlu diinput ulang.",
+      confirmText: "Hapus",
+      variant: "destructive",
+    });
+    if (!ok) return;
     setRemoving(true);
     try {
       const res = await labResultService.remove(medicalRecordId, row.service_id);

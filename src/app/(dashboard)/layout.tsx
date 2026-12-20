@@ -21,6 +21,9 @@ export default function DashboardLayout({
 }) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
+  // Layar < 1024px: sidebar jadi laci (drawer) tertutup, dibuka lewat ☰
+  const [isMobile, setIsMobile] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const { isAuthenticated, isLoading, user } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
@@ -29,7 +32,30 @@ export default function DashboardLayout({
 
   useEffect(() => {
     setIsMounted(true);
+    const mq = window.matchMedia("(max-width: 1023px)");
+    const update = () => {
+      setIsMobile(mq.matches);
+      if (!mq.matches) setMobileNavOpen(false);
+    };
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
   }, []);
+
+  // Tutup laci setiap pindah halaman
+  useEffect(() => {
+    setMobileNavOpen(false);
+  }, [pathname]);
+
+  // Kunci scroll halaman selama laci terbuka
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [mobileNavOpen]);
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -66,23 +92,43 @@ export default function DashboardLayout({
     <div className="relative isolate min-h-screen">
       <AnimatedBackground />
 
+      {/* Latar gelap di belakang laci menu (HP/tablet) */}
+      {isMobile && mobileNavOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px]"
+          onClick={() => setMobileNavOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       {/* Sidebar */}
       <Sidebar
-        isCollapsed={sidebarCollapsed}
-        onToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
+        isCollapsed={!isMobile && sidebarCollapsed}
+        onToggle={() =>
+          isMobile
+            ? setMobileNavOpen(false)
+            : setSidebarCollapsed(!sidebarCollapsed)
+        }
+        mobile={isMobile}
+        mobileOpen={mobileNavOpen}
       />
 
       {/* Header */}
       <Header
-        onMenuClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+        onMenuClick={() =>
+          isMobile
+            ? setMobileNavOpen((o) => !o)
+            : setSidebarCollapsed(!sidebarCollapsed)
+        }
         sidebarCollapsed={sidebarCollapsed}
+        mobile={isMobile}
       />
 
       {/* Main content */}
       <main
         className={cn(
           "min-h-screen pt-24 transition-all duration-300",
-          sidebarCollapsed ? "pl-28" : "pl-[288px]",
+          isMobile ? "pl-4" : sidebarCollapsed ? "pl-28" : "pl-[288px]",
         )}
       >
         <div className="w-full pb-8 pr-4 pt-2">

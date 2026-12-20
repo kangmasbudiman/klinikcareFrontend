@@ -33,6 +33,7 @@ import { Badge } from "@/components/ui/badge";
 import type { User } from "@/types/auth";
 import { ROLE_LABELS } from "@/types/auth";
 import { getInitials, formatDate } from "@/lib/utils";
+import { useConfirm } from "@/providers/confirm-provider";
 
 interface UserTableProps {
   users: User[];
@@ -115,6 +116,22 @@ export function UserTable({
   onToggleStatus,
   onAssignDepartments,
 }: UserTableProps) {
+  const confirm = useConfirm();
+
+  // Konfirmasi hanya saat menonaktifkan; mengaktifkan kembali langsung jalan.
+  const handleToggleStatus = async (user: User) => {
+    if (user.is_active) {
+      const ok = await confirm({
+        title: `Nonaktifkan pengguna ${user.name}?`,
+        description:
+          "Pengguna tidak akan bisa login sampai diaktifkan kembali. Data dan riwayatnya tetap tersimpan.",
+        confirmText: "Nonaktifkan",
+        variant: "destructive",
+      });
+      if (!ok) return;
+    }
+    onToggleStatus(user);
+  };
   return (
     <div className="space-y-4">
       <div className="rounded-xl border bg-card overflow-hidden">
@@ -235,7 +252,7 @@ export function UserTable({
                               Assign Poli
                             </DropdownMenuItem>
                           )}
-                        <DropdownMenuItem onClick={() => onToggleStatus(user)}>
+                        <DropdownMenuItem onClick={() => handleToggleStatus(user)}>
                           <Power className="mr-2 h-4 w-4" />
                           {user.is_active ? "Nonaktifkan" : "Aktifkan"}
                         </DropdownMenuItem>

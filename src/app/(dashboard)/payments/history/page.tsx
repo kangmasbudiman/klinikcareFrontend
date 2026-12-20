@@ -20,6 +20,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
+import { getApiErrorMessage } from "@/lib/api-error";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -108,9 +109,13 @@ export default function PaymentsHistoryPage() {
   const fetchInvoices = useCallback(async () => {
     setLoading(true);
     try {
+      // Tunggakan (belum/sebagian bayar) tampil dari tanggal mana pun
+      const outstanding =
+        filters.payment_status === "unpaid" ||
+        filters.payment_status === "partial";
       const response = await medicalRecordService.getInvoices({
-        start_date: filters.start_date,
-        end_date: filters.end_date,
+        start_date: outstanding ? undefined : filters.start_date,
+        end_date: outstanding ? undefined : filters.end_date,
         payment_status: filters.payment_status || undefined,
         payment_method: filters.payment_method || undefined,
         search: filters.search || undefined,
@@ -126,7 +131,7 @@ export default function PaymentsHistoryPage() {
       }
     } catch (error) {
       console.error("Error fetching invoices:", error);
-      toast.error("Gagal memuat data transaksi");
+      toast.error("Gagal memuat data transaksi", { description: getApiErrorMessage(error) });
     } finally {
       setLoading(false);
     }
@@ -344,7 +349,7 @@ export default function PaymentsHistoryPage() {
       toast.success("Export Excel berhasil!");
     } catch (error) {
       console.error("Error exporting to Excel:", error);
-      toast.error("Gagal export Excel");
+      toast.error("Gagal export Excel", { description: getApiErrorMessage(error) });
     } finally {
       setExporting(false);
     }
@@ -597,7 +602,7 @@ export default function PaymentsHistoryPage() {
       toast.success("Menyiapkan halaman cetak...");
     } catch (error) {
       console.error("Error printing:", error);
-      toast.error("Gagal mencetak");
+      toast.error("Gagal mencetak", { description: getApiErrorMessage(error) });
     } finally {
       setPrinting(false);
     }

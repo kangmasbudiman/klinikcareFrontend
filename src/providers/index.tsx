@@ -4,6 +4,7 @@ import { ThemeProvider } from "./theme-provider";
 import { QueryProvider } from "./query-provider";
 import { AuthProvider } from "./auth-provider";
 import { ClinicSettingsProvider } from "./clinic-settings-provider";
+import { ConfirmProvider } from "./confirm-provider";
 import { Toaster } from "sonner";
 
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -17,8 +18,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <QueryProvider>
         <AuthProvider>
           <ClinicSettingsProvider>
-            {children}
-            <Toaster position="top-right" richColors />
+            <ConfirmProvider>
+              {children}
+              <Toaster position="top-right" richColors />
+            </ConfirmProvider>
           </ClinicSettingsProvider>
         </AuthProvider>
       </QueryProvider>

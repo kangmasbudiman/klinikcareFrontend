@@ -42,6 +42,8 @@ export interface NavItem {
   icon: LucideIcon;
   description?: string;
   children?: NavItem[];
+  /** Layar publik (monitor/kiosk) — dibuka di tab baru */
+  newTab?: boolean;
 }
 
 export interface NavSection {
@@ -151,7 +153,7 @@ const operationalSection: NavSection = {
       description: "Sistem antrian pasien",
     },
     {
-      title: "Pengaturan Antrian",
+      title: "Atur Antrian per Poli",
       href: "/queue/settings",
       icon: Settings,
       description: "Konfigurasi antrian per poli",
@@ -162,23 +164,26 @@ const operationalSection: NavSection = {
       icon: Stethoscope,
       description: "Pemeriksaan pasien",
     },
-    {
-      title: "Kasir",
-      href: "/cashier",
-      icon: Banknote,
-      description: "Pembayaran pasien",
-    },
+  ],
+};
+
+// Layar untuk monitor ruang tunggu & mesin anjungan — di luar tampilan aplikasi
+const publicScreenSection: NavSection = {
+  title: "Layar Publik",
+  items: [
     {
       title: "Display Antrian",
       href: "/queue/display",
       icon: Monitor,
       description: "Tampilan antrian untuk monitor",
+      newTab: true,
     },
     {
       title: "Anjungan Pasien",
       href: "/kiosk",
       icon: Ticket,
       description: "Mesin ambil antrian pasien",
+      newTab: true,
     },
   ],
 };
@@ -312,10 +317,21 @@ const reportSection: NavSection = {
 };
 
 const settingsItem: NavItem = {
-  title: "Pengaturan",
+  title: "Akun Saya",
   href: "/settings",
   icon: Settings,
-  description: "Pengaturan akun",
+  description: "Profil dan kata sandi",
+};
+
+// Admin: semua laporan dalam satu grup; Surat Medis ke grup Pasien
+const adminPatientSection: NavSection = {
+  ...patientSection,
+  items: [...patientSection.items, reportSection.items[1]],
+};
+
+const adminReportSection: NavSection = {
+  title: "Laporan",
+  items: [reportSection.items[0], ...pharmacyReportSection.items],
 };
 
 // Role-based navigation configuration
@@ -359,28 +375,28 @@ export const roleNavigation: Record<UserRole | PlatformRole, NavSection[]> = {
   ],
   super_admin: [
     { title: "Menu Utama", items: [dashboardItem] },
-    masterDataSection,
-    userManagementSection,
-    patientSection,
+    adminPatientSection,
     operationalSection,
     inpatientSection,
-    pharmacySection,
-    pharmacyReportSection,
     paymentSection,
-    reportSection,
+    pharmacySection,
+    adminReportSection,
+    publicScreenSection,
+    masterDataSection,
+    userManagementSection,
     { title: "Lainnya", items: [settingsItem] },
   ],
   admin_klinik: [
     { title: "Menu Utama", items: [dashboardItem] },
-    masterDataSection,
-    userManagementSection,
-    patientSection,
+    adminPatientSection,
     operationalSection,
     inpatientSection,
-    pharmacySection,
-    pharmacyReportSection,
     paymentSection,
-    reportSection,
+    pharmacySection,
+    adminReportSection,
+    publicScreenSection,
+    masterDataSection,
+    userManagementSection,
     { title: "Lainnya", items: [settingsItem] },
   ],
   dokter: [

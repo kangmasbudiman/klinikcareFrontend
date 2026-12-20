@@ -62,6 +62,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
+import { getApiErrorMessage } from "@/lib/api-error";
 import { supplierService } from "@/services/pharmacy.service";
 import type { Supplier, SupplierPayload, SupplierStats } from "@/types/pharmacy";
 
@@ -109,7 +110,7 @@ export default function SuppliersPage() {
       setTotal(response.meta.total);
     } catch (error) {
       console.error("Error fetching suppliers:", error);
-      toast.error("Gagal memuat data supplier");
+      toast.error("Gagal memuat data supplier", { description: getApiErrorMessage(error) });
     } finally {
       setIsLoading(false);
     }
@@ -184,7 +185,7 @@ export default function SuppliersPage() {
       fetchSuppliers();
       fetchStats();
     } catch (error: any) {
-      toast.error(error.response?.data?.message || "Gagal menyimpan supplier");
+      toast.error("Gagal menyimpan supplier", { description: getApiErrorMessage(error) });
     } finally {
       setIsSubmitting(false);
     }
@@ -202,7 +203,7 @@ export default function SuppliersPage() {
       fetchSuppliers();
       fetchStats();
     } catch (error: any) {
-      toast.error(error.response?.data?.message || "Gagal menghapus supplier");
+      toast.error("Gagal menghapus supplier", { description: getApiErrorMessage(error) });
     } finally {
       setIsSubmitting(false);
     }
@@ -219,7 +220,7 @@ export default function SuppliersPage() {
       fetchSuppliers();
       fetchStats();
     } catch (error) {
-      toast.error("Gagal mengubah status supplier");
+      toast.error("Gagal mengubah status supplier", { description: getApiErrorMessage(error) });
     }
   };
 

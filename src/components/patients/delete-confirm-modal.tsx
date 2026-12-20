@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import type { Patient } from "@/types/patient";
 import patientService from "@/services/patient.service";
+import { getApiErrorMessage } from "@/lib/api-error";
 
 interface DeleteConfirmModalProps {
   open: boolean;
@@ -41,10 +42,7 @@ export function DeleteConfirmModal({
       onSuccess();
       onOpenChange(false);
     } catch (err: any) {
-      setError(
-        err.response?.data?.message ||
-          "Gagal menghapus pasien. Silakan coba lagi."
-      );
+      setError(getApiErrorMessage(err, "Gagal menghapus pasien. Silakan coba lagi."));
     } finally {
       setIsDeleting(false);
     }

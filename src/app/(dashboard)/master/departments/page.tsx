@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
+import { getApiErrorMessage } from "@/lib/api-error";
 import {
   Building2,
   CheckCircle,
@@ -102,7 +103,7 @@ export default function DepartmentsPage() {
       setTotalPages(response.meta.last_page);
     } catch (error) {
       console.error("Error fetching departments:", error);
-      toast.error("Gagal memuat data departemen");
+      toast.error("Gagal memuat data departemen", { description: getApiErrorMessage(error) });
     }
   }, [filters]);
 
@@ -182,7 +183,7 @@ export default function DepartmentsPage() {
       await Promise.all([fetchDepartments(), fetchStats()]);
     } catch (error) {
       console.error("Error toggling status:", error);
-      toast.error("Gagal mengubah status departemen");
+      toast.error("Gagal mengubah status departemen", { description: getApiErrorMessage(error) });
     }
   };
 
@@ -211,7 +212,7 @@ export default function DepartmentsPage() {
       await Promise.all([fetchDepartments(), fetchStats()]);
     } catch (error) {
       console.error("Error deleting department:", error);
-      toast.error("Gagal menghapus departemen");
+      toast.error("Gagal menghapus departemen", { description: getApiErrorMessage(error) });
       throw error;
     }
   };

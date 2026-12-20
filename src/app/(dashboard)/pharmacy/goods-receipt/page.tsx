@@ -24,6 +24,8 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useConfirm } from "@/providers/confirm-provider";
+import { getApiErrorMessage } from "@/lib/api-error";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -123,6 +125,7 @@ const grSchema = z.object({
 type GRFormData = z.infer<typeof grSchema>;
 
 export default function GoodsReceiptPage() {
+  const confirm = useConfirm();
   // State
   const [goodsReceipts, setGoodsReceipts] = useState<GoodsReceipt[]>([]);
   const [stats, setStats] = useState<GoodsReceiptStats | null>(null);
@@ -442,13 +445,21 @@ export default function GoodsReceiptPage() {
   };
 
   const handleCancel = async (gr: GoodsReceipt) => {
+    const ok = await confirm({
+      title: `Batalkan penerimaan ${gr.receipt_number}?`,
+      description: "Penerimaan barang yang dibatalkan tidak bisa diselesaikan, dan stok tidak akan ditambahkan.",
+      confirmText: "Batalkan Penerimaan",
+      cancelText: "Kembali",
+      variant: "destructive",
+    });
+    if (!ok) return;
     try {
       await goodsReceiptService.cancel(gr.id);
       toast.success("Penerimaan barang berhasil dibatalkan");
       fetchGoodsReceipts();
       fetchStats();
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Gagal membatalkan penerimaan");
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, "Gagal membatalkan penerimaan"));
     }
   };
 

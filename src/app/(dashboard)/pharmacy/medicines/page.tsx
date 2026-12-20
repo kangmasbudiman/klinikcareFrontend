@@ -61,6 +61,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
+import { getApiErrorMessage } from "@/lib/api-error";
 import { KfaSuggest } from "@/components/satusehat/kfa-suggest";
 import {
   medicineService,
@@ -149,7 +150,7 @@ export default function MedicinesPage() {
       setTotal(response.meta.total);
     } catch (error) {
       console.error("Error fetching medicines:", error);
-      toast.error("Gagal memuat data obat");
+      toast.error("Gagal memuat data obat", { description: getApiErrorMessage(error) });
     } finally {
       setIsLoading(false);
     }
@@ -297,7 +298,7 @@ export default function MedicinesPage() {
       setSelectedBatches(response.data);
       setIsBatchModalOpen(true);
     } catch (error) {
-      toast.error("Gagal memuat data batch");
+      toast.error("Gagal memuat data batch", { description: getApiErrorMessage(error) });
     }
   };
 
@@ -328,7 +329,7 @@ export default function MedicinesPage() {
       fetchMedicines();
       fetchStats();
     } catch (error: any) {
-      toast.error(error.response?.data?.message || "Gagal menyimpan obat");
+      toast.error("Gagal menyimpan obat", { description: getApiErrorMessage(error) });
     } finally {
       setIsSubmitting(false);
     }
@@ -346,7 +347,7 @@ export default function MedicinesPage() {
       fetchMedicines();
       fetchStats();
     } catch (error: any) {
-      toast.error(error.response?.data?.message || "Gagal menghapus obat");
+      toast.error("Gagal menghapus obat", { description: getApiErrorMessage(error) });
     } finally {
       setIsSubmitting(false);
     }
@@ -363,7 +364,7 @@ export default function MedicinesPage() {
       fetchMedicines();
       fetchStats();
     } catch (error) {
-      toast.error("Gagal mengubah status obat");
+      toast.error("Gagal mengubah status obat", { description: getApiErrorMessage(error) });
     }
   };
 
@@ -737,7 +738,7 @@ export default function MedicinesPage() {
 
             <TabsContent value="basic" className="space-y-4 mt-4">
               <div className="grid gap-2">
-                <Label htmlFor="name">Nama Obat *</Label>
+                <Label htmlFor="name">Nama Obat <span className="text-destructive">*</span></Label>
                 <Input
                   id="name"
                   value={formData.name}
@@ -793,7 +794,7 @@ export default function MedicinesPage() {
                   </Select>
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="unit">Satuan *</Label>
+                  <Label htmlFor="unit">Satuan <span className="text-destructive">*</span></Label>
                   <Select
                     value={formData.unit}
                     onValueChange={(value) =>
@@ -970,7 +971,7 @@ export default function MedicinesPage() {
               {/* Manual Override Harga Jual */}
               <div className="grid gap-2">
                 <Label htmlFor="selling_price">
-                  Harga Jual (Manual Override)
+                  Harga Jual (Manual Override) <span className="text-destructive">*</span>
                 </Label>
                 <Input
                   id="selling_price"

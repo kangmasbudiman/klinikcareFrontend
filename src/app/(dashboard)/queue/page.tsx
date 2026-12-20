@@ -14,6 +14,7 @@ import {
   Play,
   SkipForward,
   XCircle,
+  AlertTriangle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -40,6 +41,8 @@ import queueService from "@/services/queue.service";
 import departmentService from "@/services/department.service";
 import queueAudio from "@/lib/queue-audio";
 import { toast } from "sonner";
+import { getApiErrorMessage } from "@/lib/api-error";
+import { useConfirm } from "@/providers/confirm-provider";
 
 export default function QueueManagementPage() {
   // State
@@ -63,6 +66,8 @@ export default function QueueManagementPage() {
   const [selectedDepartment, setSelectedDepartment] = useState<string>("all");
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const confirm = useConfirm();
 
   // Modals
   const [isTakeModalOpen, setIsTakeModalOpen] = useState(false);
@@ -80,8 +85,10 @@ export default function QueueManagementPage() {
         selectedDepartment !== "all" ? parseInt(selectedDepartment) : undefined;
       const response = await queueService.getTodayQueues(deptId);
       setQueues(response.data);
+      setLoadError(null);
     } catch (error) {
       console.error("Error fetching queues:", error);
+      setLoadError(getApiErrorMessage(error, "Gagal memuat data antrian."));
     }
   }, [selectedDepartment]);
 
@@ -168,39 +175,59 @@ export default function QueueManagementPage() {
 
   // Handle complete service
   const handleComplete = async (queue: Queue) => {
+    const ok = await confirm({
+      title: `Selesaikan layanan ${queue.queue_code}?`,
+      description: "Antrian akan ditandai selesai dilayani dan dipindahkan ke riwayat.",
+      confirmText: "Ya, Selesai",
+    });
+    if (!ok) return;
     try {
       await queueService.completeQueue(queue.id);
       toast.success("Layanan selesai", {
         description: `Antrian ${queue.queue_code} telah selesai dilayani`,
       });
       handleRefresh();
-    } catch (error: any) {
+    } catch (error) {
       console.error("Error completing service:", error);
       toast.error("Gagal menyelesaikan layanan", {
-        description: error.response?.data?.message || "Terjadi kesalahan",
+        description: getApiErrorMessage(error),
       });
     }
   };
 
   // Handle skip queue
   const handleSkip = async (queue: Queue) => {
+    const ok = await confirm({
+      title: `Lewati antrian ${queue.queue_code}?`,
+      description: "Antrian akan ditandai dilewati (pasien tidak hadir) dan keluar dari daftar aktif.",
+      confirmText: "Lewati",
+      variant: "destructive",
+    });
+    if (!ok) return;
     try {
       await queueService.skipQueue(queue.id, "Pasien tidak hadir");
       toast.info("Antrian dilewati", {
         description: `${queue.queue_code} telah dilewati`,
       });
       handleRefresh();
-    } catch (error: any) {
+    } catch (error) {
       console.error("Error skipping queue:", error);
       toast.error("Gagal melewati antrian", {
-        description: error.response?.data?.message || "Terjadi kesalahan",
+        description: getApiErrorMessage(error),
       });
     }
   };
 
   // Handle cancel queue
   const handleCancel = async (queue: Queue) => {
-    if (!confirm("Apakah Anda yakin ingin membatalkan antrian ini?")) return;
+    const ok = await confirm({
+      title: `Batalkan antrian ${queue.queue_code}?`,
+      description: "Antrian yang dibatalkan tidak bisa dipanggil atau dilayani lagi.",
+      confirmText: "Batalkan Antrian",
+      cancelText: "Kembali",
+      variant: "destructive",
+    });
+    if (!ok) return;
 
     try {
       await queueService.cancelQueue(queue.id, "Dibatalkan oleh petugas");
@@ -208,10 +235,10 @@ export default function QueueManagementPage() {
         description: `${queue.queue_code} telah dibatalkan`,
       });
       handleRefresh();
-    } catch (error: any) {
+    } catch (error) {
       console.error("Error cancelling queue:", error);
       toast.error("Gagal membatalkan antrian", {
-        description: error.response?.data?.message || "Terjadi kesalahan",
+        description: getApiErrorMessage(error),
       });
     }
   };
@@ -259,6 +286,7 @@ export default function QueueManagementPage() {
 
   // Active queues (called + in_service)
   const activeQueues = [...queues.called, ...queues.in_service];
+  const hasAnyQueue = Object.values(queues).some((list) => list.length > 0);
 
   return (
     <div className="space-y-6">
@@ -373,6 +401,36 @@ export default function QueueManagementPage() {
         </motion.div>
       )}
 
+      {/* Load error */}
+      {loadError && !isLoading && hasAnyQueue && (
+        <div className="flex flex-col gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2 text-destructive">
+            <AlertTriangle className="h-4 w-4 shrink-0" />
+            <span>{loadError} Data yang tampil mungkin belum terbaru.</span>
+          </div>
+          <Button size="sm" variant="outline" onClick={handleRefresh} disabled={isRefreshing}>
+            <RefreshCw className={`mr-2 h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`} />
+            Coba lagi
+          </Button>
+        </div>
+      )}
+
+      {loadError && !isLoading && !hasAnyQueue ? (
+        <Card>
+          <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
+            <AlertTriangle className="h-10 w-10 text-destructive" />
+            <div>
+              <p className="font-medium">Gagal memuat antrian</p>
+              <p className="mt-1 text-sm text-muted-foreground">{loadError}</p>
+            </div>
+            <Button variant="outline" onClick={handleRefresh} disabled={isRefreshing}>
+              <RefreshCw className={`mr-2 h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`} />
+              Coba lagi
+            </Button>
+          </CardContent>
+        </Card>
+      ) : (
+      <>
       {/* Queue Panels */}
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Active Queue */}
@@ -563,6 +621,8 @@ export default function QueueManagementPage() {
           </CardContent>
         </Card>
       </motion.div>
+      </>
+      )}
 
       {/* Modals */}
       <QueueTakeModal

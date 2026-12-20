@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
+import { getApiErrorMessage } from "@/lib/api-error";
 import {
   Users,
   UserCheck,
@@ -108,7 +109,7 @@ export default function UsersPage() {
       setTotalPages(response.meta.last_page);
     } catch (error) {
       console.error("Error fetching users:", error);
-      toast.error("Gagal memuat data pengguna");
+      toast.error("Gagal memuat data pengguna", { description: getApiErrorMessage(error) });
     }
   }, [filters]);
 
@@ -188,7 +189,7 @@ export default function UsersPage() {
       await Promise.all([fetchUsers(), fetchStats()]);
     } catch (error) {
       console.error("Error toggling status:", error);
-      toast.error("Gagal mengubah status pengguna");
+      toast.error("Gagal mengubah status pengguna", { description: getApiErrorMessage(error) });
     }
   };
 
@@ -217,7 +218,7 @@ export default function UsersPage() {
       await Promise.all([fetchUsers(), fetchStats()]);
     } catch (error) {
       console.error("Error deleting user:", error);
-      toast.error("Gagal menghapus pengguna");
+      toast.error("Gagal menghapus pengguna", { description: getApiErrorMessage(error) });
       throw error;
     }
   };

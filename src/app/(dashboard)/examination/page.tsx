@@ -17,6 +17,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { PastDateBadge } from "@/components/shared/past-date-badge";
+import { LoadErrorBanner } from "@/components/shared/load-error-banner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -56,6 +57,7 @@ export default function ExaminationPage() {
   const [selectedDepartment, setSelectedDepartment] = useState<string>("all");
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const [activeTab, setActiveTab] = useState<"active" | "completed">("active");
 
   // Selected patient for examination
@@ -88,8 +90,10 @@ export default function ExaminationPage() {
         await medicalRecordService.getPendingExaminations(deptId);
       setWaitingQueues(response.data.waiting);
       setInProgressRecords(response.data.in_progress);
+      setLoadError(false);
     } catch (error) {
       console.error("Error fetching pending examinations:", error);
+      setLoadError(true);
     }
   }, [selectedDepartment]);
 
@@ -377,6 +381,14 @@ export default function ExaminationPage() {
           </motion.div>
         ))}
       </motion.div>
+
+      {loadError && (
+        <LoadErrorBanner
+          message="Daftar pasien gagal dimuat — daftar di bawah mungkin tidak lengkap."
+          onRetry={handleRefresh}
+          retrying={isRefreshing}
+        />
+      )}
 
       {/* Patient Lists with Tabs */}
       <Tabs

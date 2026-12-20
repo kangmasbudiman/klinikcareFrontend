@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { getApiErrorMessage } from "@/lib/api-error";
 import { Blocks, Loader2, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -26,7 +27,7 @@ export default function ClinicModulesPage() {
         setModules(d.modules);
         setSaved(JSON.stringify([d.type, [...d.modules].sort()]));
       })
-      .catch(() => toast.error("Gagal memuat pengaturan modul"))
+      .catch((error) => toast.error("Gagal memuat pengaturan modul", { description: getApiErrorMessage(error) }))
       .finally(() => setLoading(false));
   }, []);
 
@@ -40,8 +41,8 @@ export default function ClinicModulesPage() {
       toast.success(res.message);
       // Muat ulang data user agar menu langsung menyesuaikan
       await refreshUser();
-    } catch {
-      toast.error("Gagal menyimpan. Coba lagi.");
+    } catch (error) {
+      toast.error("Gagal menyimpan pengaturan modul", { description: getApiErrorMessage(error) });
     } finally {
       setSaving(false);
     }

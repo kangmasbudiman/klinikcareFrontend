@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
+import { getApiErrorMessage } from "@/lib/api-error";
 import {
   User,
   Lock,
@@ -124,9 +125,7 @@ export default function SettingsPage() {
         await checkAuth();
       }
     } catch (error: any) {
-      const message =
-        error?.response?.data?.message || "Gagal memperbarui profil";
-      toast.error(message);
+      toast.error("Gagal memperbarui profil", { description: getApiErrorMessage(error) });
     } finally {
       setSavingProfile(false);
     }
@@ -161,9 +160,7 @@ export default function SettingsPage() {
         setConfirmPassword("");
       }
     } catch (error: any) {
-      const message =
-        error?.response?.data?.message || "Gagal mengubah password";
-      toast.error(message);
+      toast.error("Gagal mengubah password", { description: getApiErrorMessage(error) });
     } finally {
       setSavingPassword(false);
     }

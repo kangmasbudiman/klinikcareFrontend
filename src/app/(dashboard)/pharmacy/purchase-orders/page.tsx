@@ -26,6 +26,8 @@ import {
   Building2,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useConfirm } from "@/providers/confirm-provider";
+import { getApiErrorMessage } from "@/lib/api-error";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -120,6 +122,7 @@ const poSchema = z.object({
 type POFormData = z.infer<typeof poSchema>;
 
 export default function PurchaseOrdersPage() {
+  const confirm = useConfirm();
   // State
   const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrder[]>([]);
   const [stats, setStats] = useState<PurchaseOrderStats | null>(null);
@@ -436,13 +439,21 @@ export default function PurchaseOrdersPage() {
   };
 
   const handleCancel = async (po: PurchaseOrder) => {
+    const ok = await confirm({
+      title: `Batalkan PO ${po.po_number}?`,
+      description: "Purchase order yang dibatalkan tidak bisa diproses atau dipesan lagi.",
+      confirmText: "Batalkan PO",
+      cancelText: "Kembali",
+      variant: "destructive",
+    });
+    if (!ok) return;
     try {
       await purchaseOrderService.cancel(po.id);
       toast.success("PO berhasil dibatalkan");
       fetchPurchaseOrders();
       fetchStats();
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Gagal membatalkan PO");
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, "Gagal membatalkan PO"));
     }
   };
 

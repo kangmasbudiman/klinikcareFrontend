@@ -53,6 +53,7 @@ import {
 } from "@/components/ui/table";
 import { cn, formatCurrency } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
+import { useConfirm } from "@/providers/confirm-provider";
 import inpatientService, { apiMessage } from "@/services/inpatient.service";
 import { NoteForm } from "@/components/inpatient/note-form";
 import { ChargeForm } from "@/components/inpatient/charge-form";
@@ -77,6 +78,7 @@ export default function AdmissionDetailPage({ params }: { params: Promise<{ id: 
   const { id } = use(params);
   const router = useRouter();
   const { user } = useAuth();
+  const confirm = useConfirm();
   const role = user?.role;
   const isAdmin = role === "super_admin" || role === "admin_klinik";
   const canEdit = isAdmin || role === "dokter" || role === "perawat";
@@ -92,6 +94,7 @@ export default function AdmissionDetailPage({ params }: { params: Promise<{ id: 
     diagnosis: "",
     notes: "",
   });
+  const [dischargeTypeError, setDischargeTypeError] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -167,7 +170,7 @@ export default function AdmissionDetailPage({ params }: { params: Promise<{ id: 
 
   const doDischarge = async () => {
     if (!discharge.type) {
-      toast.error("Pilih keadaan saat pulang");
+      setDischargeTypeError(true);
       return;
     }
     setBusy(true);
@@ -188,7 +191,14 @@ export default function AdmissionDetailPage({ params }: { params: Promise<{ id: 
   };
 
   const doCancel = async () => {
-    if (!confirm("Batalkan pendaftaran rawat inap ini? Gunakan hanya bila salah input. Bed akan dikosongkan tanpa tagihan.")) return;
+    const ok = await confirm({
+      title: "Batalkan pendaftaran rawat inap?",
+      description: "Gunakan hanya bila salah input. Bed akan dikosongkan dan tidak ada tagihan yang dibuat.",
+      confirmText: "Batalkan Rawat Inap",
+      cancelText: "Kembali",
+      variant: "destructive",
+    });
+    if (!ok) return;
     try {
       await inpatientService.cancel(data.id);
       toast.success("Pendaftaran rawat inap dibatalkan");
@@ -198,7 +208,18 @@ export default function AdmissionDetailPage({ params }: { params: Promise<{ id: 
     }
   };
 
-  const removeCharge = async (chargeId: number) => {
+  const removeCharge = async (charge: AdmissionDetail["charges"][number]) => {
+    const ok = await confirm({
+      title: `Hapus biaya "${charge.item_name}"?`,
+      description:
+        charge.item_type === "medicine"
+          ? "Biaya akan dihapus dari tagihan rawat inap dan stok obat/BHP akan dikembalikan."
+          : "Biaya akan dihapus dari tagihan rawat inap.",
+      confirmText: "Hapus",
+      variant: "destructive",
+    });
+    if (!ok) return;
+    const chargeId = charge.id;
     try {
       await inpatientService.removeCharge(data.id, chargeId);
       load();
@@ -260,7 +281,12 @@ export default function AdmissionDetailPage({ params }: { params: Promise<{ id: 
               <ArrowRightLeft className="mr-2 h-4 w-4" />
               Pindah Kamar
             </Button>
-            <Button onClick={() => setDischargeOpen(true)}>
+            <Button
+              onClick={() => {
+                setDischargeTypeError(false);
+                setDischargeOpen(true);
+              }}
+            >
               <LogOut className="mr-2 h-4 w-4" />
               Pulangkan
             </Button>
@@ -427,7 +453,7 @@ export default function AdmissionDetailPage({ params }: { params: Promise<{ id: 
                               size="icon"
                               variant="ghost"
                               className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                              onClick={() => removeCharge(c.id)}
+                              onClick={() => removeCharge(c)}
                               aria-label="Hapus biaya"
                             >
                               <Trash2 className="h-4 w-4" />
@@ -638,12 +664,17 @@ export default function AdmissionDetailPage({ params }: { params: Promise<{ id: 
           </DialogHeader>
           <div className="grid gap-4">
             <div className="space-y-1.5">
-              <Label>Keadaan saat pulang</Label>
+              <Label>
+                Keadaan saat pulang <span className="text-destructive">*</span>
+              </Label>
               <Select
                 value={discharge.type}
-                onValueChange={(v) => setDischarge({ ...discharge, type: v as DischargeType })}
+                onValueChange={(v) => {
+                  setDischarge({ ...discharge, type: v as DischargeType });
+                  setDischargeTypeError(false);
+                }}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-invalid={dischargeTypeError || undefined}>
                   <SelectValue placeholder="Pilih…" />
                 </SelectTrigger>
                 <SelectContent>
@@ -654,6 +685,9 @@ export default function AdmissionDetailPage({ params }: { params: Promise<{ id: 
                   ))}
                 </SelectContent>
               </Select>
+              {dischargeTypeError && (
+                <p className="text-xs text-destructive">Pilih keadaan saat pulang</p>
+              )}
             </div>
             <div className="space-y-1.5">
               <Label>Diagnosis akhir (opsional)</Label>

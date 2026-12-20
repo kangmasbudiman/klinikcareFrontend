@@ -62,6 +62,7 @@ import { NOTIFICATION_TYPE_COLORS } from "@/types/notification";
 interface HeaderProps {
   onMenuClick: () => void;
   sidebarCollapsed: boolean;
+  mobile?: boolean;
 }
 
 // Icon mapping for notification types
@@ -128,7 +129,8 @@ function MenuSearch({ items }: { items: FlatNavItem[] }) {
 
   const go = (item?: FlatNavItem) => {
     if (!item) return;
-    router.push(item.href);
+    if (item.newTab) window.open(item.href, "_blank", "noopener");
+    else router.push(item.href);
     setQuery("");
     setOpen(false);
     inputRef.current?.blur();
@@ -221,7 +223,7 @@ function MenuSearch({ items }: { items: FlatNavItem[] }) {
   );
 }
 
-export function Header({ onMenuClick, sidebarCollapsed }: HeaderProps) {
+export function Header({ onMenuClick, sidebarCollapsed, mobile = false }: HeaderProps) {
   const { user, logout } = useAuth();
   const { theme, setTheme, resolvedTheme } = useTheme();
   const router = useRouter();
@@ -342,7 +344,7 @@ export function Header({ onMenuClick, sidebarCollapsed }: HeaderProps) {
         "border border-border/60 bg-card/70 backdrop-blur-xl",
         "transition-all duration-300",
         scrolled ? "shadow-[0_12px_32px_-12px_rgb(0_0_0/0.18)]" : "shadow-[0_1px_2px_rgb(0_0_0/0.04)]",
-        sidebarCollapsed ? "left-28" : "left-[288px]",
+        mobile ? "left-4 gap-2" : sidebarCollapsed ? "left-28" : "left-[288px]",
       )}
     >
       {/* Left side: menu + judul halaman */}
@@ -383,6 +385,8 @@ export function Header({ onMenuClick, sidebarCollapsed }: HeaderProps) {
       {/* Right side */}
       <div className="flex shrink-0 items-center gap-2">
         <div className="flex items-center gap-0.5 rounded-full bg-muted/70 p-1">
+        {/* Tema & suara: disembunyikan di HP agar header tidak sesak */}
+        <div className="hidden items-center gap-0.5 sm:flex">
         {/* Theme toggle */}
         {mounted && (
           <Button
@@ -578,6 +582,7 @@ export function Header({ onMenuClick, sidebarCollapsed }: HeaderProps) {
             </PopoverContent>
           </Popover>
         )}
+        </div>
 
         {/* Notifications */}
         <DropdownMenu

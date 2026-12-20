@@ -48,6 +48,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
+import { getApiErrorMessage } from "@/lib/api-error";
 import { medicineCategoryService } from "@/services/pharmacy.service";
 import type { MedicineCategory, MedicineCategoryPayload } from "@/types/pharmacy";
 
@@ -77,7 +78,7 @@ export default function MedicineCategoriesPage() {
       setCategories(response.data);
     } catch (error) {
       console.error("Error fetching categories:", error);
-      toast.error("Gagal memuat data kategori");
+      toast.error("Gagal memuat data kategori", { description: getApiErrorMessage(error) });
     } finally {
       setIsLoading(false);
     }
@@ -122,7 +123,7 @@ export default function MedicineCategoriesPage() {
       setIsModalOpen(false);
       fetchCategories();
     } catch (error: any) {
-      toast.error(error.response?.data?.message || "Gagal menyimpan kategori");
+      toast.error("Gagal menyimpan kategori", { description: getApiErrorMessage(error) });
     } finally {
       setIsSubmitting(false);
     }
@@ -139,7 +140,7 @@ export default function MedicineCategoriesPage() {
       setSelectedCategory(null);
       fetchCategories();
     } catch (error: any) {
-      toast.error(error.response?.data?.message || "Gagal menghapus kategori");
+      toast.error("Gagal menghapus kategori", { description: getApiErrorMessage(error) });
     } finally {
       setIsSubmitting(false);
     }

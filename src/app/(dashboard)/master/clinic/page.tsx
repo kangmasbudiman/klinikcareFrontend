@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
+import { getApiErrorMessage } from "@/lib/api-error";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -183,7 +184,7 @@ export default function ClinicSettingsPage() {
         }
       } catch (error) {
         console.error("Error fetching settings:", error);
-        toast.error("Gagal memuat pengaturan klinik");
+        toast.error("Gagal memuat pengaturan klinik", { description: getApiErrorMessage(error) });
       } finally {
         setIsLoading(false);
       }
@@ -202,7 +203,7 @@ export default function ClinicSettingsPage() {
       await refetchClinicSettings();
     } catch (error) {
       console.error("Error saving settings:", error);
-      toast.error("Gagal menyimpan pengaturan");
+      toast.error("Gagal menyimpan pengaturan", { description: getApiErrorMessage(error) });
     } finally {
       setIsSaving(false);
     }
@@ -234,7 +235,7 @@ export default function ClinicSettingsPage() {
       await refetchClinicSettings();
     } catch (error) {
       console.error("Error uploading logo:", error);
-      toast.error("Gagal mengunggah logo");
+      toast.error("Gagal mengunggah logo", { description: getApiErrorMessage(error) });
     } finally {
       setIsUploadingLogo(false);
     }

@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
+import { getApiErrorMessage } from "@/lib/api-error";
 import {
   Shield,
   CheckCircle,
@@ -96,7 +97,7 @@ export default function RolesPage() {
       setTotalPages(response.meta.last_page);
     } catch (error) {
       console.error("Error fetching roles:", error);
-      toast.error("Gagal memuat data role");
+      toast.error("Gagal memuat data role", { description: getApiErrorMessage(error) });
     }
   }, [filters]);
 
@@ -148,7 +149,7 @@ export default function RolesPage() {
       setIsDetailModalOpen(true);
     } catch (error) {
       console.error("Error fetching role details:", error);
-      toast.error("Gagal memuat detail role");
+      toast.error("Gagal memuat detail role", { description: getApiErrorMessage(error) });
     }
   };
 
@@ -160,7 +161,7 @@ export default function RolesPage() {
       setIsRoleModalOpen(true);
     } catch (error) {
       console.error("Error fetching role details:", error);
-      toast.error("Gagal memuat detail role");
+      toast.error("Gagal memuat detail role", { description: getApiErrorMessage(error) });
     }
   };
 
@@ -180,7 +181,7 @@ export default function RolesPage() {
       await Promise.all([fetchRoles(), fetchStats()]);
     } catch (error) {
       console.error("Error toggling status:", error);
-      toast.error("Gagal mengubah status role");
+      toast.error("Gagal mengubah status role", { description: getApiErrorMessage(error) });
     }
   };
 
@@ -206,7 +207,7 @@ export default function RolesPage() {
       await Promise.all([fetchRoles(), fetchStats()]);
     } catch (error) {
       console.error("Error deleting role:", error);
-      toast.error("Gagal menghapus role");
+      toast.error("Gagal menghapus role", { description: getApiErrorMessage(error) });
       throw error;
     }
   };

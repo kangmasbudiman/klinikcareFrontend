@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { useConfirm } from "@/providers/confirm-provider";
 import { motion } from "framer-motion";
 import {
   ArrowLeft,
@@ -167,7 +168,48 @@ export function ExaminationForm({
     }
   }, [medicalRecord.diagnoses]);
 
-  // Handle form field change
+  // Deteksi perubahan belum disimpan: bandingkan isi form dengan
+  // patokan (diambil setelah data awal dimuat, dan setelah simpan berhasil).
+  const confirmDialog = useConfirm();
+  const snapshot = JSON.stringify({ formData, prescriptionItems, services, diagnoses });
+  const snapshotRef = useRef(snapshot);
+  snapshotRef.current = snapshot;
+  const [baseline, setBaseline] = useState<string | null>(null);
+  const resetBaseline = () =>
+    setTimeout(() => setBaseline(snapshotRef.current), 0);
+  useEffect(() => {
+    const t = setTimeout(() => setBaseline(snapshotRef.current), 0);
+    return () => clearTimeout(t);
+  }, []);
+  const isDirty = baseline !== null && baseline !== snapshot;
+
+  useEffect(() => {
+    if (!isDirty) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [isDirty]);
+
+  const handleBack = async () => {
+    if (
+      isDirty &&
+      !(await confirmDialog({
+        title: "Keluar tanpa menyimpan?",
+        description:
+          "Ada perubahan pada form pemeriksaan yang belum disimpan dan akan hilang.",
+        confirmText: "Keluar",
+        cancelText: "Tetap di sini",
+        variant: "destructive",
+      }))
+    )
+      return;
+    onClose();
+  };
+
+
   const handleFieldChange = (field: string, value: any) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
@@ -216,6 +258,7 @@ export function ExaminationForm({
         });
       }
 
+      resetBaseline();
       if (!silent) {
         toast.success("Data berhasil disimpan", {
           description: "Data pemeriksaan telah tersimpan",
@@ -235,7 +278,14 @@ export function ExaminationForm({
 
   // Complete examination
   const handleComplete = async () => {
-    if (!confirm("Apakah Anda yakin ingin menyelesaikan pemeriksaan ini?"))
+    if (
+      !(await confirmDialog({
+        title: "Selesaikan pemeriksaan?",
+        description:
+          "Data akan disimpan, tagihan dibuat, dan pasien diteruskan ke kasir.",
+        confirmText: "Selesaikan",
+      }))
+    )
       return;
 
     setIsLoading(true);
@@ -285,7 +335,12 @@ export function ExaminationForm({
         className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
       >
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" onClick={onClose}>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={handleBack}
+            aria-label="Kembali"
+          >
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div>
@@ -298,6 +353,12 @@ export function ExaminationForm({
           </div>
         </div>
         <div className="flex items-center gap-2">
+          {isDirty && (
+            <span className="flex items-center gap-1.5 text-xs font-medium text-amber-600 dark:text-amber-400">
+              <span className="h-2 w-2 rounded-full bg-amber-500" />
+              Belum disimpan
+            </span>
+          )}
           <Button
             variant="outline"
             onClick={() => handleSave()}

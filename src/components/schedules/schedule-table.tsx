@@ -40,6 +40,7 @@ import {
 import { Pagination } from "@/components/ui/pagination";
 import { useState } from "react";
 import { toast } from "sonner";
+import { getApiErrorMessage } from "@/lib/api-error";
 
 import type { DoctorSchedule } from "@/types/schedule";
 import scheduleService from "@/services/schedule.service";
@@ -82,7 +83,7 @@ export function ScheduleTable({
       toast.success("Jadwal berhasil dihapus");
       onRefresh();
     } catch (error) {
-      toast.error("Gagal menghapus jadwal");
+      toast.error("Gagal menghapus jadwal", { description: getApiErrorMessage(error) });
     } finally {
       setIsDeleting(false);
       setDeleteDialogOpen(false);
@@ -99,7 +100,7 @@ export function ScheduleTable({
       );
       onRefresh();
     } catch (error) {
-      toast.error("Gagal mengubah status jadwal");
+      toast.error("Gagal mengubah status jadwal", { description: getApiErrorMessage(error) });
     }
   };
 

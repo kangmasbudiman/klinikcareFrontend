@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
@@ -24,6 +25,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { PastDateBadge } from "@/components/shared/past-date-badge";
+import { LoadErrorBanner } from "@/components/shared/load-error-banner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Table,
@@ -74,6 +76,7 @@ export default function CashierPage() {
   const [stats, setStats] = useState<InvoiceStats | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState(() =>
     typeof window !== "undefined" &&
@@ -123,8 +126,10 @@ export default function CashierPage() {
       );
 
       setCompletedExaminations(examinationsWithPrescriptions);
+      setLoadError(false);
     } catch (error) {
       console.error("Error fetching completed examinations:", error);
+      setLoadError(true);
     }
   }, []);
 
@@ -134,6 +139,7 @@ export default function CashierPage() {
       const response = await medicalRecordService.getInvoices({
         date: medicalRecordService.getTodayDateString(),
         payment_status: "paid",
+        per_page: 200,
       });
       setPaidInvoices(response.data);
     } catch (error) {
@@ -403,6 +409,14 @@ export default function CashierPage() {
         ))}
       </motion.div>
 
+      {loadError && (
+        <LoadErrorBanner
+          message="Daftar tagihan gagal dimuat — jangan anggap tidak ada pasien yang menunggu pembayaran."
+          onRetry={handleRefresh}
+          retrying={isRefreshing}
+        />
+      )}
+
       {/* Cashier Tables */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -612,6 +626,14 @@ export default function CashierPage() {
                     </TableBody>
                   </Table>
                 )}
+                <div className="mt-3 text-right">
+                  <Link
+                    href="/payments/history"
+                    className="text-sm font-medium text-primary hover:underline"
+                  >
+                    Lihat semua di Riwayat Transaksi →
+                  </Link>
+                </div>
               </TabsContent>
 
               {/* Tagihan rawat inap (dibuat saat pasien dipulangkan) */}

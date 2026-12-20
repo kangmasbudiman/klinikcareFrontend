@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronLeft, ChevronDown, LogOut } from "lucide-react";
+import { ChevronLeft, ChevronDown, LogOut, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -31,20 +31,34 @@ import { getInitials } from "@/lib/utils";
 interface SidebarProps {
   isCollapsed: boolean;
   onToggle: () => void;
+  /** Layar kecil: tampil sebagai laci yang bisa ditutup */
+  mobile?: boolean;
+  mobileOpen?: boolean;
 }
 
-export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
+export function Sidebar({
+  isCollapsed,
+  onToggle,
+  mobile = false,
+  mobileOpen = false,
+}: SidebarProps) {
   const pathname = usePathname();
   const { user, logout } = useAuth();
   const { settings } = useClinicSettings();
+  // Menu harian terbuka; menu penyiapan (Master Data, User, Farmasi,
+  // Laporan, Layar Publik) terlipat — terbuka otomatis bila halaman aktif.
   const [expandedSections, setExpandedSections] = useState<string[]>([
     "Menu Utama",
-    "Master Data",
-    "Manajemen User",
+    "Pasien",
     "Operasional",
     "Rawat Inap",
     "Praktek",
     "Pembayaran",
+    "Pendaftaran",
+    "Antrian",
+    "Resep",
+    "Layanan",
+    "Lainnya",
   ]);
 
   // Get clinic logo for mini version
@@ -72,10 +86,17 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
     <TooltipProvider delayDuration={0}>
       <motion.aside
         initial={false}
-        animate={{ width: isCollapsed ? 80 : 256 }}
+        animate={
+          mobile
+            ? { width: 256, x: mobileOpen ? 0 : -300 }
+            : { width: isCollapsed ? 80 : 256, x: 0 }
+        }
         transition={{ duration: 0.3, ease: "easeInOut" }}
+        aria-hidden={mobile && !mobileOpen ? true : undefined}
+        inert={mobile && !mobileOpen ? true : undefined}
         className={cn(
-          "fixed left-4 top-4 bottom-4 z-40",
+          "fixed left-4 top-4 bottom-4",
+          mobile ? "z-50" : "z-40",
           "flex flex-col overflow-hidden rounded-[22px]",
           "bg-card shadow-lg dark:border dark:border-border",
         )}
@@ -126,8 +147,9 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
               size="icon"
               onClick={onToggle}
               className="h-8 w-8 rounded-full hover:bg-muted"
+              aria-label={mobile ? "Tutup menu" : "Ciutkan menu"}
             >
-              <ChevronLeft className="h-4 w-4" />
+              {mobile ? <X className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
             </Button>
           )}
         </div>
@@ -273,6 +295,9 @@ function NavLink({ item, isActive, isCollapsed }: NavLinkProps) {
   const content = (
     <Link
       href={item.href}
+      {...(item.newTab
+        ? { target: "_blank", rel: "noopener noreferrer", title: "Buka di tab baru" }
+        : {})}
       className={cn(
         "flex items-center gap-3 rounded-full px-3.5 py-2.5 text-[14.5px] font-medium",
         "transition-all duration-200 relative",

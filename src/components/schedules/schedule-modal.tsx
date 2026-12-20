@@ -16,6 +16,7 @@ import {
   FileText,
 } from "lucide-react";
 import { toast } from "sonner";
+import { getApiErrorMessage } from "@/lib/api-error";
 
 import {
   Dialog,
@@ -114,7 +115,7 @@ export function ScheduleModal({
         setDepartments(departmentsRes.data);
       } catch (error) {
         console.error("Error fetching data:", error);
-        toast.error("Gagal memuat data");
+        toast.error("Gagal memuat data", { description: getApiErrorMessage(error) });
       } finally {
         setIsLoadingData(false);
       }
@@ -179,8 +180,7 @@ export function ScheduleModal({
       onSuccess();
       onOpenChange(false);
     } catch (error: any) {
-      const message = error.response?.data?.message || "Gagal menyimpan jadwal";
-      toast.error(message);
+      toast.error("Gagal menyimpan jadwal", { description: getApiErrorMessage(error) });
     } finally {
       setIsLoading(false);
     }

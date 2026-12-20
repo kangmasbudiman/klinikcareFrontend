@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
+import { getApiErrorMessage } from "@/lib/api-error";
 import {
   FileCode2,
   CheckCircle,
@@ -103,7 +104,7 @@ export default function IcdCodesPage() {
       setTotalPages(response.meta.last_page);
     } catch (error) {
       console.error("Error fetching ICD codes:", error);
-      toast.error("Gagal memuat data kode ICD");
+      toast.error("Gagal memuat data kode ICD", { description: getApiErrorMessage(error) });
     }
   }, [filters]);
 
@@ -173,7 +174,7 @@ export default function IcdCodesPage() {
       await Promise.all([fetchIcdCodes(), fetchStats()]);
     } catch (error) {
       console.error("Error toggling status:", error);
-      toast.error("Gagal mengubah status kode ICD");
+      toast.error("Gagal mengubah status kode ICD", { description: getApiErrorMessage(error) });
     }
   };
 
@@ -199,7 +200,7 @@ export default function IcdCodesPage() {
       await Promise.all([fetchIcdCodes(), fetchStats()]);
     } catch (error) {
       console.error("Error deleting ICD code:", error);
-      toast.error("Gagal menghapus kode ICD");
+      toast.error("Gagal menghapus kode ICD", { description: getApiErrorMessage(error) });
       throw error;
     }
   };

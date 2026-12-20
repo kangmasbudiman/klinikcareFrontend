@@ -34,6 +34,7 @@ import {
   type RoomClass,
 } from "@/types/inpatient";
 import { BED_STATUS_STYLES } from "@/components/inpatient/bed-status";
+import { useConfirm } from "@/providers/confirm-provider";
 
 const EMPTY: RoomPayload & { bed_text: string } = {
   code: "",
@@ -51,6 +52,13 @@ export default function InpatientRoomsPage() {
   const [form, setForm] = useState<(typeof EMPTY & { id?: number }) | null>(null);
   const [saving, setSaving] = useState(false);
   const [newBed, setNewBed] = useState<Record<number, string>>({});
+  const [triedSave, setTriedSave] = useState(false);
+  const confirm = useConfirm();
+
+  const closeForm = () => {
+    setForm(null);
+    setTriedSave(false);
+  };
 
   const load = useCallback(async () => {
     try {
@@ -69,6 +77,10 @@ export default function InpatientRoomsPage() {
 
   const save = async () => {
     if (!form) return;
+    if (!form.code.trim() || !form.name.trim()) {
+      setTriedSave(true);
+      return;
+    }
     setSaving(true);
     try {
       const payload: RoomPayload = {
@@ -90,7 +102,7 @@ export default function InpatientRoomsPage() {
         await inpatientService.createRoom(payload);
         toast.success("Kamar ditambahkan");
       }
-      setForm(null);
+      closeForm();
       load();
     } catch (e) {
       toast.error(apiMessage(e, "Gagal menyimpan kamar"));
@@ -100,7 +112,13 @@ export default function InpatientRoomsPage() {
   };
 
   const removeRoom = async (room: InpatientRoom) => {
-    if (!confirm(`Hapus kamar ${room.name} beserta semua bed-nya?`)) return;
+    const ok = await confirm({
+      title: `Hapus kamar ${room.name}?`,
+      description: `Kamar beserta ${room.beds.length} bed di dalamnya akan dihapus permanen.`,
+      confirmText: "Hapus Kamar",
+      variant: "destructive",
+    });
+    if (!ok) return;
     try {
       await inpatientService.deleteRoom(room.id);
       toast.success("Kamar dihapus");
@@ -128,8 +146,16 @@ export default function InpatientRoomsPage() {
     }
   };
 
-  const removeBed = async (bedId: number) => {
+  const removeBed = async (room: InpatientRoom, bed: InpatientRoom["beds"][number]) => {
     if (bedBusy) return;
+    const ok = await confirm({
+      title: `Hapus bed ${bed.code}?`,
+      description: `Bed ${bed.code} akan dihapus dari kamar ${room.name}.`,
+      confirmText: "Hapus Bed",
+      variant: "destructive",
+    });
+    if (!ok) return;
+    const bedId = bed.id;
     setBedBusy(true);
     try {
       await inpatientService.deleteBed(bedId);
@@ -235,7 +261,7 @@ export default function InpatientRoomsPage() {
                       {bed.status !== "occupied" && (
                         <button
                           type="button"
-                          onClick={() => removeBed(bed.id)}
+                          onClick={() => removeBed(room, bed)}
                           disabled={bedBusy}
                           className="ml-0.5 hidden rounded hover:text-destructive group-hover:inline"
                           aria-label={`Hapus bed ${bed.code}`}
@@ -274,7 +300,7 @@ export default function InpatientRoomsPage() {
         </div>
       )}
 
-      <Dialog open={!!form} onOpenChange={(o) => !o && setForm(null)}>
+      <Dialog open={!!form} onOpenChange={(o) => !o && closeForm()}>
         <DialogContent className="max-w-lg">
           {form && (
             <>
@@ -287,20 +313,32 @@ export default function InpatientRoomsPage() {
               <div className="grid gap-4">
                 <div className="grid grid-cols-3 gap-3">
                   <div className="space-y-1.5">
-                    <Label>Kode</Label>
+                    <Label>
+                      Kode <span className="text-destructive">*</span>
+                    </Label>
                     <Input
                       value={form.code}
                       placeholder="VIP1"
+                      aria-invalid={(triedSave && !form.code.trim()) || undefined}
                       onChange={(e) => setForm({ ...form, code: e.target.value })}
                     />
+                    {triedSave && !form.code.trim() && (
+                      <p className="text-xs text-destructive">Kode wajib diisi</p>
+                    )}
                   </div>
                   <div className="col-span-2 space-y-1.5">
-                    <Label>Nama kamar</Label>
+                    <Label>
+                      Nama kamar <span className="text-destructive">*</span>
+                    </Label>
                     <Input
                       value={form.name}
                       placeholder="Melati"
+                      aria-invalid={(triedSave && !form.name.trim()) || undefined}
                       onChange={(e) => setForm({ ...form, name: e.target.value })}
                     />
+                    {triedSave && !form.name.trim() && (
+                      <p className="text-xs text-destructive">Nama kamar wajib diisi</p>
+                    )}
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
@@ -369,10 +407,10 @@ export default function InpatientRoomsPage() {
                 )}
               </div>
               <DialogFooter>
-                <Button variant="outline" onClick={() => setForm(null)}>
+                <Button variant="outline" onClick={closeForm}>
                   Batal
                 </Button>
-                <Button onClick={save} disabled={saving || !form.code || !form.name}>
+                <Button onClick={save} disabled={saving}>
                   {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   Simpan
                 </Button>

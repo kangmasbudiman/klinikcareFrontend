@@ -49,6 +49,7 @@ import { toast } from "sonner";
 import { LetterFormModal, LetterDetailModal, printLetter } from "@/components/letters";
 import medicalLetterService from "@/services/medical-letter.service";
 import { useClinicSettings } from "@/providers/clinic-settings-provider";
+import { useConfirm } from "@/providers/confirm-provider";
 
 import type {
   MedicalLetter,
@@ -73,6 +74,7 @@ interface Filters {
 export default function LettersPage() {
   // Clinic settings
   const { settings: clinicSettings } = useClinicSettings();
+  const confirm = useConfirm();
 
   // State
   const [letters, setLetters] = useState<MedicalLetter[]>([]);
@@ -201,10 +203,14 @@ export default function LettersPage() {
   };
 
   // Delete letter
-  const handleDelete = async (id: number) => {
-    const confirmed = window.confirm(
-      "Apakah Anda yakin ingin menghapus surat ini? Tindakan ini tidak dapat dibatalkan."
-    );
+  const handleDelete = async (letter: MedicalLetter) => {
+    const id = letter.id;
+    const confirmed = await confirm({
+      title: `Hapus surat ${letter.letter_number}?`,
+      description: "Surat akan dihapus permanen dan tidak dapat dikembalikan.",
+      confirmText: "Hapus",
+      variant: "destructive",
+    });
     if (!confirmed) return;
 
     setIsDeleting(id);
@@ -550,7 +556,7 @@ export default function LettersPage() {
                               size="icon"
                               variant="outline"
                               className="text-red-500 hover:text-red-700"
-                              onClick={() => handleDelete(letter.id)}
+                              onClick={() => handleDelete(letter)}
                               disabled={isDeleting === letter.id}
                               title="Hapus Surat"
                             >

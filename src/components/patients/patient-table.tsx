@@ -34,6 +34,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import type { Patient } from "@/types/patient";
 import patientService from "@/services/patient.service";
+import { useConfirm } from "@/providers/confirm-provider";
 
 interface PatientTableProps {
   patients: Patient[];
@@ -59,6 +60,22 @@ export function PatientTable({
   onToggleStatus,
 }: PatientTableProps) {
   const router = useRouter();
+  const confirm = useConfirm();
+
+  // Konfirmasi hanya saat menonaktifkan; mengaktifkan kembali langsung jalan.
+  const handleToggleStatus = async (patient: Patient) => {
+    if (patient.is_active) {
+      const ok = await confirm({
+        title: `Nonaktifkan pasien ${patient.name}?`,
+        description:
+          "Pasien nonaktif tidak bisa didaftarkan ke antrian atau kunjungan baru. Data rekam medis tetap tersimpan dan bisa diaktifkan kembali.",
+        confirmText: "Nonaktifkan",
+        variant: "destructive",
+      });
+      if (!ok) return;
+    }
+    onToggleStatus(patient);
+  };
 
   // Navigate to patient detail/history page
   const handleViewHistory = (patient: Patient) => {
@@ -73,10 +90,10 @@ export function PatientTable({
           <TableHeader>
             <TableRow>
               <TableHead className="w-[250px]">Pasien</TableHead>
-              <TableHead>No. RM</TableHead>
-              <TableHead>NIK / BPJS</TableHead>
-              <TableHead>Jenis</TableHead>
-              <TableHead>Kontak</TableHead>
+              <TableHead className="whitespace-nowrap">No. RM</TableHead>
+              <TableHead className="hidden xl:table-cell">NIK / BPJS</TableHead>
+              <TableHead className="hidden md:table-cell">Jenis</TableHead>
+              <TableHead className="hidden xl:table-cell">Kontak</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="w-[80px]">Aksi</TableHead>
             </TableRow>
@@ -96,13 +113,13 @@ export function PatientTable({
                 <TableCell>
                   <div className="h-4 w-28 bg-muted animate-pulse rounded" />
                 </TableCell>
-                <TableCell>
+                <TableCell className="hidden xl:table-cell">
                   <div className="h-4 w-32 bg-muted animate-pulse rounded" />
                 </TableCell>
-                <TableCell>
+                <TableCell className="hidden md:table-cell">
                   <div className="h-6 w-16 bg-muted animate-pulse rounded" />
                 </TableCell>
-                <TableCell>
+                <TableCell className="hidden xl:table-cell">
                   <div className="h-4 w-28 bg-muted animate-pulse rounded" />
                 </TableCell>
                 <TableCell>
@@ -139,10 +156,10 @@ export function PatientTable({
           <TableHeader>
             <TableRow>
               <TableHead className="w-[250px]">Pasien</TableHead>
-              <TableHead>No. RM</TableHead>
-              <TableHead>NIK / BPJS</TableHead>
-              <TableHead>Jenis</TableHead>
-              <TableHead>Kontak</TableHead>
+              <TableHead className="whitespace-nowrap">No. RM</TableHead>
+              <TableHead className="hidden xl:table-cell">NIK / BPJS</TableHead>
+              <TableHead className="hidden md:table-cell">Jenis</TableHead>
+              <TableHead className="hidden xl:table-cell">Kontak</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="w-[80px]">Aksi</TableHead>
             </TableRow>
@@ -180,12 +197,12 @@ export function PatientTable({
                     </div>
                   </div>
                 </TableCell>
-                <TableCell>
-                  <code className="text-sm bg-muted px-2 py-1 rounded">
+                <TableCell className="whitespace-nowrap">
+                  <code className="whitespace-nowrap text-sm bg-muted px-2 py-1 rounded">
                     {patient.medical_record_number}
                   </code>
                 </TableCell>
-                <TableCell>
+                <TableCell className="hidden xl:table-cell">
                   <div className="space-y-1 text-sm">
                     {patient.nik && (
                       <div className="text-muted-foreground">
@@ -202,7 +219,7 @@ export function PatientTable({
                     )}
                   </div>
                 </TableCell>
-                <TableCell>
+                <TableCell className="hidden md:table-cell">
                   <Badge
                     className={patientService.getPatientTypeColorClass(
                       patient.patient_type,
@@ -211,7 +228,7 @@ export function PatientTable({
                     {patient.patient_type_label}
                   </Badge>
                 </TableCell>
-                <TableCell>
+                <TableCell className="hidden xl:table-cell">
                   {patient.phone ? (
                     <div className="flex items-center gap-2 text-sm">
                       <Phone className="h-3 w-3 text-muted-foreground" />
@@ -248,7 +265,7 @@ export function PatientTable({
                         <Pencil className="mr-2 h-4 w-4" />
                         Edit
                       </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => onToggleStatus(patient)}>
+                      <DropdownMenuItem onClick={() => handleToggleStatus(patient)}>
                         <Power className="mr-2 h-4 w-4" />
                         {patient.is_active ? "Nonaktifkan" : "Aktifkan"}
                       </DropdownMenuItem>

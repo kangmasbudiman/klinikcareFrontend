@@ -43,6 +43,7 @@ import type { Prescription, PrescriptionStatus } from "@/types/medical-record";
 import medicalRecordService from "@/services/medical-record.service";
 import { toast } from "sonner";
 import { localDateString } from "@/lib/utils";
+import { useConfirm } from "@/providers/confirm-provider";
 
 export default function PharmacyPrescriptionsPage() {
   // State
@@ -64,6 +65,7 @@ export default function PharmacyPrescriptionsPage() {
     useState<Prescription | null>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
+  const confirm = useConfirm();
 
   // Fetch prescriptions
   const fetchPrescriptions = useCallback(async () => {
@@ -120,6 +122,15 @@ export default function PharmacyPrescriptionsPage() {
 
   // Update prescription status
   const handleUpdateStatus = async (id: number, status: PrescriptionStatus) => {
+    if (status === "completed") {
+      const ok = await confirm({
+        title: "Tandai resep selesai?",
+        description:
+          "Stok obat akan dikurangi otomatis sesuai item resep. Pastikan obat sudah diserahkan ke pasien.",
+        confirmText: "Ya, Selesai",
+      });
+      if (!ok) return;
+    }
     setIsProcessing(true);
     try {
       const result = await medicalRecordService.updatePrescriptionStatus(

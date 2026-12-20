@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import { toast } from "sonner";
 import {
   Calendar,
   Plus,
@@ -33,6 +34,7 @@ import scheduleService from "@/services/schedule.service";
 import userService from "@/services/user.service";
 import departmentService from "@/services/department.service";
 import { useAuth } from "@/providers/auth-provider";
+import { getApiErrorMessage } from "@/lib/api-error";
 
 export default function SchedulesPage() {
   const { user } = useAuth();
@@ -81,6 +83,7 @@ export default function SchedulesPage() {
       }
     } catch (error) {
       console.error("Error fetching schedules:", error);
+      toast.error("Gagal memuat data jadwal", { description: getApiErrorMessage(error) });
     }
   }, [filters, isDoctor, user?.id]);
 

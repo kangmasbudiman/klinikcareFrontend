@@ -51,12 +51,14 @@ export function AdmitDialog({ open, onOpenChange, rooms, defaultBedId, onAdmitte
   const [diagnosis, setDiagnosis] = useState("");
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
+  const [tried, setTried] = useState(false);
 
   useEffect(() => {
     if (!open) return;
     setQuery("");
     setResults([]);
     setPatient(null);
+    setTried(false);
     setDiagnosis("");
     setNotes("");
     setBedId(defaultBedId ? String(defaultBedId) : "");
@@ -96,7 +98,7 @@ export function AdmitDialog({ open, onOpenChange, rooms, defaultBedId, onAdmitte
 
   const submit = async () => {
     if (!patient || !doctorId || !bedId || !diagnosis.trim()) {
-      toast.error("Lengkapi pasien, DPJP, bed, dan diagnosis masuk");
+      setTried(true);
       return;
     }
     setSaving(true);
@@ -128,7 +130,7 @@ export function AdmitDialog({ open, onOpenChange, rooms, defaultBedId, onAdmitte
 
         <div className="grid gap-4">
           <div className="space-y-1.5">
-            <Label>Pasien</Label>
+            <Label>Pasien <span className="text-destructive">*</span></Label>
             {patient ? (
               <div className="flex items-center gap-3 rounded-lg border bg-muted/40 p-3">
                 <div className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-soft text-brand-text">
@@ -178,11 +180,15 @@ export function AdmitDialog({ open, onOpenChange, rooms, defaultBedId, onAdmitte
                 )}
               </div>
             )}
+            {!patient && query.trim().length > 0 && query.trim().length < 2 && (
+              <p className="text-xs text-muted-foreground">Ketik minimal 2 huruf untuk mencari.</p>
+            )}
+            {tried && !patient && <p className="text-xs text-destructive">Pilih pasien terlebih dahulu</p>}
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label>Dokter penanggung jawab (DPJP)</Label>
+              <Label>Dokter penanggung jawab (DPJP) <span className="text-destructive">*</span></Label>
               <Select value={doctorId} onValueChange={setDoctorId}>
                 <SelectTrigger>
                   <SelectValue placeholder="Pilih dokter" />
@@ -195,9 +201,10 @@ export function AdmitDialog({ open, onOpenChange, rooms, defaultBedId, onAdmitte
                   ))}
                 </SelectContent>
               </Select>
+              {tried && !doctorId && <p className="text-xs text-destructive">Pilih DPJP</p>}
             </div>
             <div className="space-y-1.5">
-              <Label>Bed</Label>
+              <Label>Bed <span className="text-destructive">*</span></Label>
               <Select value={bedId} onValueChange={setBedId}>
                 <SelectTrigger>
                   <SelectValue placeholder={availableRooms.length ? "Pilih bed" : "Tidak ada bed kosong"} />
@@ -217,17 +224,19 @@ export function AdmitDialog({ open, onOpenChange, rooms, defaultBedId, onAdmitte
                   ))}
                 </SelectContent>
               </Select>
+              {tried && !bedId && <p className="text-xs text-destructive">Pilih bed</p>}
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <Label>Diagnosis masuk</Label>
+            <Label>Diagnosis masuk <span className="text-destructive">*</span></Label>
             <Textarea
               rows={2}
               placeholder="mis. Demam berdarah dengue grade II"
               value={diagnosis}
               onChange={(e) => setDiagnosis(e.target.value)}
             />
+            {tried && !diagnosis.trim() && <p className="text-xs text-destructive">Isi diagnosis masuk</p>}
           </div>
           <div className="space-y-1.5">
             <Label>Catatan (opsional)</Label>
