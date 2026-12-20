@@ -43,6 +43,8 @@ import queueAudio from "@/lib/queue-audio";
 import { toast } from "sonner";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { useConfirm } from "@/providers/confirm-provider";
+import { Input } from "@/components/ui/input";
+import { getCounterNumber, setCounterNumber as saveCounterNumber } from "@/lib/counter-number";
 
 export default function QueueManagementPage() {
   // State
@@ -68,6 +70,12 @@ export default function QueueManagementPage() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const confirm = useConfirm();
+  const [counterNumber, setCounterNumber] = useState("1");
+  const [callingId, setCallingId] = useState<number | null>(null);
+
+  useEffect(() => {
+    setCounterNumber(String(getCounterNumber()));
+  }, []);
 
   // Modals
   const [isTakeModalOpen, setIsTakeModalOpen] = useState(false);
@@ -141,10 +149,46 @@ export default function QueueManagementPage() {
     setIsRefreshing(false);
   };
 
-  // Handle call queue
-  const handleCall = (queue: Queue) => {
-    setSelectedQueue(queue);
-    setIsCallModalOpen(true);
+  // Panggil satu klik: pakai nomor loket perangkat ini. Dialog hanya muncul
+  // bila antrian belum punya data pasien (perlu ditautkan dulu).
+  const handleCall = async (queue: Queue) => {
+    if (!queue.patient_id) {
+      setSelectedQueue(queue);
+      setIsCallModalOpen(true);
+      return;
+    }
+    if (callingId !== null) return;
+    const counter = parseInt(counterNumber) || getCounterNumber();
+    setCallingId(queue.id);
+    try {
+      await queueService.callQueue(queue.id, { counter_number: counter });
+      if (queueAudio.isSupported()) {
+        queueAudio.announce(
+          {
+            queueCode: queue.queue_code,
+            counterNumber: counter,
+            departmentName: queue.department?.name,
+          },
+          2,
+        );
+      }
+      toast.success(`${queue.queue_code} dipanggil ke loket ${counter}`, {
+        description: queue.patient?.name,
+      });
+      handleRefresh();
+    } catch (error) {
+      toast.error("Gagal memanggil antrian", {
+        description: getApiErrorMessage(error),
+      });
+    } finally {
+      setCallingId(null);
+    }
+  };
+
+  // Panggil antrian menunggu paling awal
+  const handleCallNext = () => {
+    const next = queues.waiting[0];
+    if (next) handleCall(next);
   };
 
   // Handle recall queue (panggil ulang)
@@ -332,9 +376,32 @@ export default function QueueManagementPage() {
               className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`}
             />
           </Button>
+          <label className="flex items-center gap-1.5 rounded-md border px-2 h-9 text-sm text-muted-foreground" title="Nomor loket/ruangan perangkat ini (diingat otomatis)">
+            Loket
+            <Input
+              type="number"
+              min={1}
+              aria-label="Nomor loket"
+              className="h-7 w-14 border-0 px-1 text-center font-semibold text-foreground shadow-none focus-visible:ring-0"
+              value={counterNumber}
+              onChange={(e) => {
+                setCounterNumber(e.target.value);
+                const n = parseInt(e.target.value);
+                if (n > 0) saveCounterNumber(n);
+              }}
+            />
+          </label>
+          <Button
+            variant="outline"
+            onClick={handleCallNext}
+            disabled={queues.waiting.length === 0 || callingId !== null}
+          >
+            <Phone className="mr-2 h-4 w-4" />
+            Panggil Berikutnya
+          </Button>
           <Button onClick={() => setIsTakeModalOpen(true)}>
             <Ticket className="mr-2 h-4 w-4" />
-            Ambil Antrian
+            Daftar & Antri
           </Button>
         </div>
       </motion.div>

@@ -47,7 +47,8 @@ interface PatientModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   patient?: Patient | null;
-  onSuccess: () => void;
+  /** Dipanggil setelah tersimpan, dengan data pasien hasil simpan. */
+  onSuccess: (saved?: Patient) => void;
 }
 
 export function PatientModal({
@@ -206,14 +207,13 @@ export function PatientModal({
         ])
       );
 
-      if (isEdit && patient) {
-        await patientService.updatePatient(patient.id, payload);
-      } else {
-        await patientService.createPatient(payload as any);
-      }
+      const res =
+        isEdit && patient
+          ? await patientService.updatePatient(patient.id, payload)
+          : await patientService.createPatient(payload as any);
 
       toast.success(isEdit ? "Data pasien diperbarui" : "Pasien berhasil didaftarkan");
-      onSuccess();
+      onSuccess(res?.data);
       onOpenChange(false);
     } catch (error) {
       console.error("Error saving patient:", error);

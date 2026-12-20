@@ -13,6 +13,7 @@ import {
   Phone,
   Calendar,
   FileText,
+  Ticket,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
@@ -46,6 +47,8 @@ interface PatientTableProps {
   onEdit: (patient: Patient) => void;
   onDelete: (patient: Patient) => void;
   onToggleStatus: (patient: Patient) => void;
+  /** Daftarkan pasien ke antrian (satu klik dari daftar). */
+  onEnqueue?: (patient: Patient) => void;
 }
 
 export function PatientTable({
@@ -58,6 +61,7 @@ export function PatientTable({
   onEdit,
   onDelete,
   onToggleStatus,
+  onEnqueue,
 }: PatientTableProps) {
   const router = useRouter();
   const confirm = useConfirm();
@@ -244,6 +248,18 @@ export function PatientTable({
                   </Badge>
                 </TableCell>
                 <TableCell>
+                  <div className="flex items-center justify-end gap-1">
+                  {onEnqueue && patient.is_active && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-8"
+                      onClick={() => onEnqueue(patient)}
+                    >
+                      <Ticket className="mr-1.5 h-3.5 w-3.5" />
+                      Antri
+                    </Button>
+                  )}
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button aria-label={`Aksi untuk ${patient.name}`} variant="ghost" size="icon" className="h-8 w-8">
@@ -279,6 +295,7 @@ export function PatientTable({
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
+                  </div>
                 </TableCell>
               </motion.tr>
             ))}

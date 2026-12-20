@@ -19,6 +19,7 @@ import {
   Loader2,
   NotebookPen,
   FlaskConical,
+  SkipForward,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -55,6 +56,10 @@ interface ExaminationFormProps {
   queue: Queue | null;
   onClose: () => void;
   onUpdate: (record: MedicalRecord) => void;
+  /** Pasien berikutnya yang menunggu (untuk tombol "Selesai & Berikutnya"). */
+  nextQueue?: Queue | null;
+  /** Dipanggil setelah selesai bila dokter memilih langsung lanjut ke pasien berikutnya. */
+  onCompleteAndNext?: () => void;
 }
 
 export function ExaminationForm({
@@ -62,6 +67,8 @@ export function ExaminationForm({
   queue,
   onClose,
   onUpdate,
+  nextQueue = null,
+  onCompleteAndNext,
 }: ExaminationFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -277,13 +284,15 @@ export function ExaminationForm({
   };
 
   // Complete examination
-  const handleComplete = async () => {
+  const handleComplete = async (goNext = false) => {
+    const next = goNext && onCompleteAndNext ? nextQueue : null;
     if (
       !(await confirmDialog({
         title: "Selesaikan pemeriksaan?",
-        description:
-          "Data akan disimpan, tagihan dibuat, dan pasien diteruskan ke kasir.",
-        confirmText: "Selesaikan",
+        description: next
+          ? `Data disimpan, tagihan dibuat, pasien diteruskan ke kasir, lalu ${next.queue_code}${next.patient ? ` (${next.patient.name})` : ""} langsung dipanggil.`
+          : "Data akan disimpan, tagihan dibuat, dan pasien diteruskan ke kasir.",
+        confirmText: next ? "Selesaikan & Panggil" : "Selesaikan",
       }))
     )
       return;
@@ -308,7 +317,8 @@ export function ExaminationForm({
         description:
           "Invoice telah dibuat dan pasien dapat melanjutkan ke kasir",
       });
-      onClose();
+      if (next && onCompleteAndNext) onCompleteAndNext();
+      else onClose();
     } catch (error: any) {
       console.error("Error completing:", error);
       toast.error("Gagal menyelesaikan pemeriksaan", {
@@ -371,7 +381,11 @@ export function ExaminationForm({
             )}
             Simpan
           </Button>
-          <Button onClick={handleComplete} disabled={isLoading || isSaving}>
+          <Button
+            variant={nextQueue && onCompleteAndNext ? "outline" : "default"}
+            onClick={() => handleComplete(false)}
+            disabled={isLoading || isSaving}
+          >
             {isLoading ? (
               <Loader2 className="h-4 w-4 mr-2 animate-spin" />
             ) : (
@@ -379,6 +393,16 @@ export function ExaminationForm({
             )}
             Selesai Periksa
           </Button>
+          {nextQueue && onCompleteAndNext && (
+            <Button
+              onClick={() => handleComplete(true)}
+              disabled={isLoading || isSaving}
+              title={`Berikutnya: ${nextQueue.queue_code}${nextQueue.patient ? ` - ${nextQueue.patient.name}` : ""}`}
+            >
+              <SkipForward className="h-4 w-4 mr-2" />
+              Selesai & Panggil {nextQueue.queue_code}
+            </Button>
+          )}
         </div>
       </motion.div>
 

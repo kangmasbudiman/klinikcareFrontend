@@ -30,7 +30,9 @@ import {
   RefreshCw,
   ChevronRight,
   AlertCircle,
+  Ticket,
 } from "lucide-react";
+import { QueueTakeModal } from "@/components/queue/queue-take-modal";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -61,6 +63,7 @@ export default function PatientDetailPage() {
 
   // State
   const [patient, setPatient] = useState<Patient | null>(null);
+  const [isEnqueueOpen, setIsEnqueueOpen] = useState(false);
   const [medicalRecords, setMedicalRecords] = useState<MedicalRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingHistory, setIsLoadingHistory] = useState(true);
@@ -223,10 +226,16 @@ export default function PatientDetailPage() {
             <RefreshCw className="mr-2 h-4 w-4" />
             Muat ulang
           </Button>
-          <Button onClick={() => router.push(`/patients?edit=${patient.id}`)}>
+          <Button variant="outline" onClick={() => router.push(`/patients?edit=${patient.id}`)}>
             <Edit className="mr-2 h-4 w-4" />
             Ubah Pasien
           </Button>
+          {patient.is_active && (
+            <Button onClick={() => setIsEnqueueOpen(true)}>
+              <Ticket className="mr-2 h-4 w-4" />
+              Daftarkan ke Antrian
+            </Button>
+          )}
         </div>
       </motion.div>
 
@@ -695,6 +704,12 @@ export default function PatientDetailPage() {
           <PatientAdmissionHistory patientId={patient.id} />
         </motion.div>
       </div>
+      <QueueTakeModal
+        open={isEnqueueOpen}
+        onOpenChange={setIsEnqueueOpen}
+        initialPatient={patient}
+        onSuccess={() => {}}
+      />
     </div>
   );
 }

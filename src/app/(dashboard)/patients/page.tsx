@@ -30,6 +30,7 @@ import {
   PatientDetailModal,
   DeleteConfirmModal,
 } from "@/components/patients";
+import { QueueTakeModal } from "@/components/queue/queue-take-modal";
 import type { Patient, PatientFilters, PatientStats } from "@/types/patient";
 import patientService from "@/services/patient.service";
 
@@ -56,6 +57,7 @@ export default function PatientsPage() {
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null);
+  const [enqueuePatient, setEnqueuePatient] = useState<Patient | null>(null);
 
   // Fetch patients
   const fetchPatients = useCallback(async () => {
@@ -151,8 +153,15 @@ export default function PatientsPage() {
   };
 
   // Handle modal success
-  const handleModalSuccess = () => {
+  const handleModalSuccess = (saved?: Patient) => {
     handleRefresh();
+    // Pasien baru biasanya langsung berobat: tawarkan daftar antrian sekali klik
+    if (saved && !selectedPatient) {
+      toast.success(`${saved.name} siap didaftarkan ke antrian`, {
+        action: { label: "Daftarkan ke Antrian", onClick: () => setEnqueuePatient(saved) },
+        duration: 10000,
+      });
+    }
   };
 
   // Stats cards config
@@ -349,6 +358,7 @@ export default function PatientsPage() {
           onEdit={handleEdit}
           onDelete={handleDelete}
           onToggleStatus={handleToggleStatus}
+          onEnqueue={(p) => setEnqueuePatient(p)}
         />
       </motion.div>
 
@@ -358,6 +368,13 @@ export default function PatientsPage() {
         onOpenChange={setIsModalOpen}
         patient={selectedPatient}
         onSuccess={handleModalSuccess}
+      />
+
+      <QueueTakeModal
+        open={!!enqueuePatient}
+        onOpenChange={(o) => !o && setEnqueuePatient(null)}
+        initialPatient={enqueuePatient}
+        onSuccess={() => {}}
       />
 
       <PatientDetailModal

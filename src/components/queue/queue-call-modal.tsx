@@ -33,6 +33,7 @@ import queueService from "@/services/queue.service";
 import patientService from "@/services/patient.service";
 import queueAudio from "@/lib/queue-audio";
 import { toast } from "sonner";
+import { getCounterNumber, setCounterNumber as saveCounterNumber } from "@/lib/counter-number";
 
 interface QueueCallModalProps {
   open: boolean;
@@ -67,7 +68,7 @@ export function QueueCallModal({
       setSearchQuery("");
       setSearchResults([]);
       setSelectedPatient(queue?.patient || null);
-      setCounterNumber("1");
+      setCounterNumber(String(getCounterNumber()));
       setEnableAudio(true);
     }
   }, [open, queue]);
@@ -100,6 +101,7 @@ export function QueueCallModal({
 
     setIsSubmitting(true);
     try {
+      saveCounterNumber(parseInt(counterNumber));
       // Call the queue
       await queueService.callQueue(queue.id, {
         counter_number: parseInt(counterNumber),

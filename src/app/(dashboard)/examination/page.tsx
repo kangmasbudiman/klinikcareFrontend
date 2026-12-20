@@ -42,6 +42,8 @@ import medicalRecordService from "@/services/medical-record.service";
 import departmentService from "@/services/department.service";
 import { toast } from "sonner";
 import { useAuth } from "@/providers/auth-provider";
+import queueAudio from "@/lib/queue-audio";
+import { PhoneCall } from "lucide-react";
 
 export default function ExaminationPage() {
   const { user } = useAuth();
@@ -199,13 +201,26 @@ export default function ExaminationPage() {
   const [startingQueueId, setStartingQueueId] = useState<number | null>(null);
   const handleStartExamination = async (queue: Queue) => {
     if (startingQueueId !== null) return;
+    if (!queue.patient_id) {
+      toast.error(`Antrian ${queue.queue_code} belum ada data pasien`, {
+        description: "Tautkan pasiennya dulu di halaman Antrian.",
+      });
+      return;
+    }
     setStartingQueueId(queue.id);
     try {
       const response = await medicalRecordService.startExamination({
         queue_id: queue.id,
       });
+      // Dipanggil langsung dari layar dokter: umumkan lewat suara
+      if (queue.status !== "in_service" && queueAudio.isSupported()) {
+        queueAudio.announce(
+          { queueCode: queue.queue_code, departmentName: queue.department?.name },
+          2,
+        );
+      }
       setSelectedRecord(response.data);
-      setSelectedQueue(queue);
+      setSelectedQueue(response.data.queue ?? queue);
       toast.success("Pemeriksaan dimulai", {
         description: `Pasien ${queue.patient?.name || queue.queue_code}`,
       });
@@ -233,6 +248,36 @@ export default function ExaminationPage() {
       toast.error("Gagal memuat data pemeriksaan", {
         description: error.response?.data?.message || "Terjadi kesalahan",
       });
+    }
+  };
+
+  // Pasien berikutnya yang bisa langsung diperiksa
+  const nextQueue =
+    waitingQueues.find((q) => q.patient_id && q.id !== selectedQueue?.id) ?? null;
+
+  // Selesai & panggil berikutnya: ambil daftar terbaru agar tidak memanggil
+  // pasien yang baru saja diambil dokter lain.
+  const handleCompleteAndNext = async () => {
+    const currentId = selectedQueue?.id;
+    setSelectedRecord(null);
+    setSelectedQueue(null);
+    try {
+      const deptId =
+        selectedDepartment !== "all" ? parseInt(selectedDepartment) : undefined;
+      const response = await medicalRecordService.getPendingExaminations(deptId);
+      setWaitingQueues(response.data.waiting);
+      setInProgressRecords(response.data.in_progress);
+      const next = response.data.waiting.find(
+        (q) => q.patient_id && q.id !== currentId,
+      );
+      if (next) {
+        await handleStartExamination(next);
+      } else {
+        toast.info("Tidak ada pasien menunggu");
+        handleRefresh();
+      }
+    } catch {
+      handleRefresh();
     }
   };
 
@@ -292,6 +337,8 @@ export default function ExaminationPage() {
         queue={selectedQueue}
         onClose={handleCloseExamination}
         onUpdate={(updated) => setSelectedRecord(updated)}
+        nextQueue={nextQueue}
+        onCompleteAndNext={handleCompleteAndNext}
       />
     );
   }
@@ -344,6 +391,17 @@ export default function ExaminationPage() {
             <RefreshCw
               className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`}
             />
+          </Button>
+          <Button
+            onClick={() => nextQueue && handleStartExamination(nextQueue)}
+            disabled={!nextQueue || startingQueueId !== null}
+          >
+            {startingQueueId !== null ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <PhoneCall className="mr-2 h-4 w-4" />
+            )}
+            {nextQueue ? `Panggil & Periksa ${nextQueue.queue_code}` : "Tidak ada antrian"}
           </Button>
         </div>
       </motion.div>
@@ -517,7 +575,7 @@ export default function ExaminationPage() {
                     <div className="p-2 rounded-lg bg-yellow-100 dark:bg-yellow-950">
                       <Clock className="h-4 w-4 text-yellow-600 dark:text-yellow-400" />
                     </div>
-                    Antrian Menunggu Diperiksa
+                    Menunggu Diperiksa
                     {waitingQueues.length > 0 && (
                       <Badge variant="secondary">{waitingQueues.length}</Badge>
                     )}
@@ -563,7 +621,11 @@ export default function ExaminationPage() {
                         </div>
                         <div className="mt-3 flex items-center justify-between">
                           <span className="text-xs text-muted-foreground">
-                            Tunggu: {queue.wait_time} menit
+                            {queue.status === "in_service"
+                              ? "Sudah di ruang periksa"
+                              : queue.status === "called"
+                                ? "Sudah dipanggil"
+                                : `Menunggu ${queue.wait_time ?? 0} menit`}
                           </span>
                           <div className="flex items-center gap-2">
                             <Button
@@ -577,14 +639,21 @@ export default function ExaminationPage() {
                             <Button
                               size="sm"
                               onClick={() => handleStartExamination(queue)}
-                              disabled={startingQueueId !== null}
+                              disabled={startingQueueId !== null || !queue.patient_id}
+                              title={queue.patient_id ? undefined : "Tautkan pasien di halaman Antrian dulu"}
                             >
                               {startingQueueId === queue.id ? (
                                 <Loader2 className="h-4 w-4 mr-1 animate-spin" />
-                              ) : (
+                              ) : queue.status === "in_service" ? (
                                 <Stethoscope className="h-4 w-4 mr-1" />
+                              ) : (
+                                <PhoneCall className="h-4 w-4 mr-1" />
                               )}
-                              Periksa
+                              {!queue.patient_id
+                                ? "Belum ada pasien"
+                                : queue.status === "in_service"
+                                  ? "Periksa"
+                                  : "Panggil & Periksa"}
                             </Button>
                           </div>
                         </div>
