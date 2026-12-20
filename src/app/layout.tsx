@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Urbanist } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/providers";
+import { THEME_PRESET_SCRIPT } from "@/lib/theme-presets";
 
 const urbanist = Urbanist({
   subsets: ["latin"],
@@ -25,6 +26,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id" className={urbanist.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_PRESET_SCRIPT }} />
+      </head>
       <body className="font-sans antialiased">
         <Providers>{children}</Providers>
       </body>

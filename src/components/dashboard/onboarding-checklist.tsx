@@ -3,7 +3,14 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { CheckCircle2, ChevronRight, Circle, Rocket, X } from "lucide-react";
+import {
+  CheckCircle2,
+  ChevronRight,
+  ChevronUp,
+  Circle,
+  ListChecks,
+  Rocket,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import onboardingService, {
@@ -11,24 +18,27 @@ import onboardingService, {
 } from "@/services/onboarding.service";
 
 /**
- * Kartu "Mulai di sini" untuk admin klinik baru. Langkah tercentang otomatis
- * dari data klinik; kartu hilang sendiri setelah semua langkah wajib selesai,
- * atau bisa disembunyikan manual (diingat per klinik di browser ini).
+ * Kartu "Mulai di sini" untuk admin klinik. Langkah tercentang otomatis dari
+ * data klinik. Kartu menciut jadi satu baris setelah langkah wajib selesai
+ * atau disembunyikan (diingat per klinik di browser ini), dan bisa dibuka
+ * lagi untuk melihat yang belum selesai. Hilang total bila semua selesai.
  */
 export function OnboardingChecklist({ clinicCode }: { clinicCode?: string }) {
   const storageKey = `clinexa:onboarding-hidden:${clinicCode ?? "default"}`;
   const [status, setStatus] = useState<OnboardingStatus | null>(null);
-  const [hidden, setHidden] = useState(true);
+  const [collapsed, setCollapsed] = useState(true);
 
   useEffect(() => {
-    if (localStorage.getItem(storageKey) === "1") return;
     let cancelled = false;
     onboardingService
       .getStatus()
       .then((data) => {
         if (cancelled) return;
         setStatus(data);
-        setHidden(data.all_required_done);
+        // Terbuka selama langkah wajib belum beres, kecuali admin menyembunyikannya.
+        setCollapsed(
+          data.all_required_done || localStorage.getItem(storageKey) === "1",
+        );
       })
       .catch(() => {
         // Checklist hanya pelengkap: kalau gagal dimuat, dashboard tetap jalan.
@@ -38,15 +48,49 @@ export function OnboardingChecklist({ clinicCode }: { clinicCode?: string }) {
     };
   }, [storageKey]);
 
-  if (hidden || !status) return null;
+  if (!status) return null;
+  // Semua langkah (termasuk opsional) selesai: panduan tidak diperlukan lagi.
+  if (status.completed === status.total) return null;
 
   const percent = Math.round((status.completed / status.total) * 100);
   const nextKey = status.steps.find((s) => !s.done)?.key;
+  const remaining = status.total - status.completed;
 
-  const dismiss = () => {
+  const collapse = () => {
     localStorage.setItem(storageKey, "1");
-    setHidden(true);
+    setCollapsed(true);
   };
+  const expand = () => {
+    localStorage.removeItem(storageKey);
+    setCollapsed(false);
+  };
+
+  if (collapsed) {
+    return (
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-primary/20 bg-card px-4 py-3 shadow-sm">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-text">
+          <Rocket className="h-[18px] w-[18px]" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-medium">Panduan setup klinik</p>
+          <p className="text-xs text-muted-foreground">
+            {status.completed} dari {status.total} langkah selesai · {remaining}{" "}
+            belum
+          </p>
+        </div>
+        <div className="hidden h-2 w-40 overflow-hidden rounded-full bg-muted sm:block">
+          <div
+            className="h-full rounded-full bg-primary"
+            style={{ width: `${percent}%` }}
+          />
+        </div>
+        <Button size="sm" variant="outline" onClick={expand}>
+          <ListChecks className="mr-1.5 h-4 w-4" />
+          Tampilkan
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <motion.div
@@ -76,10 +120,10 @@ export function OnboardingChecklist({ clinicCode }: { clinicCode?: string }) {
         <Button
           variant="ghost"
           size="sm"
-          onClick={dismiss}
+          onClick={collapse}
           className="self-start text-muted-foreground"
         >
-          <X className="mr-1 h-4 w-4" />
+          <ChevronUp className="mr-1 h-4 w-4" />
           Sembunyikan
         </Button>
       </div>

@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* "dark:" mengikuti tombol tema aplikasi (class .dark dari next-themes),
+   bukan mode gelap sistem operasi. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
     --font-sans: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
 
@@ -151,6 +155,90 @@
     --shadow: 0 1px 2px #0000004d;
     --shadow-md: 0 1px 2px #0000004d;
     --shadow-lg: 0 2px 6px #00000073, 0 40px 80px -28px #000000e6;
+}
+
+/* ------------------------------------------------------------------
+   Template tema (pilihan pengguna, atribut data-theme di <html>).
+   "biru" = tema bawaan di atas. Template lain menurunkan semua warna
+   dari satu hue (--h), untuk mode terang maupun gelap.
+   ------------------------------------------------------------------ */
+html[data-theme="toska"] { --h: 200; }
+html[data-theme="hijau"] { --h: 150; }
+html[data-theme="ungu"] { --h: 295; }
+html[data-theme="rose"] { --h: 12; }
+html[data-theme="jingga"] { --h: 48; }
+
+html[data-theme]:not([data-theme="biru"]) {
+    --color-primary-50: oklch(0.97 0.014 var(--h));
+    --color-primary-100: oklch(0.935 0.035 var(--h));
+    --color-primary-200: oklch(0.87 0.07 var(--h));
+    --color-primary-300: oklch(0.78 0.11 var(--h));
+    --color-primary-400: oklch(0.7 0.15 var(--h));
+    --color-primary-500: oklch(0.62 0.17 var(--h));
+    --color-primary-600: oklch(0.55 0.17 var(--h));
+    --color-primary-700: oklch(0.48 0.15 var(--h));
+    --color-primary-800: oklch(0.4 0.13 var(--h));
+    --color-primary-900: oklch(0.33 0.1 var(--h));
+    --color-primary-950: oklch(0.25 0.07 var(--h));
+
+    --color-background: oklch(0.965 0.014 var(--h));
+    --color-foreground: oklch(0.22 0.035 var(--h));
+    --color-card-foreground: var(--color-foreground);
+    --color-popover-foreground: var(--color-foreground);
+    --color-primary: oklch(0.55 0.17 var(--h));
+    --color-secondary: oklch(0.975 0.008 var(--h));
+    --color-secondary-foreground: var(--color-foreground);
+    --color-muted: oklch(0.975 0.008 var(--h));
+    --color-muted-foreground: oklch(0.52 0.03 var(--h));
+    --color-accent: oklch(0.95 0.025 var(--h));
+    --color-accent-foreground: var(--color-foreground);
+    --color-border: oklch(0.35 0.06 var(--h) / 0.1);
+    --color-input: oklch(0.35 0.06 var(--h) / 0.16);
+    --color-ring: var(--color-primary);
+    --color-brand: oklch(0.62 0.17 var(--h));
+    --color-brand-soft: oklch(0.94 0.035 var(--h));
+    --color-brand-text: oklch(0.47 0.15 var(--h));
+    --color-sidebar-hover: var(--color-muted);
+    --color-sidebar-active: var(--color-brand);
+}
+
+html.dark[data-theme]:not([data-theme="biru"]) {
+    --color-background: oklch(0.17 0.025 var(--h));
+    --color-foreground: oklch(0.94 0.012 var(--h));
+    --color-card: oklch(0.215 0.03 var(--h));
+    --color-popover: var(--color-card);
+    --color-primary: oklch(0.75 0.13 var(--h));
+    --color-primary-foreground: oklch(0.17 0.025 var(--h));
+    --color-secondary: oklch(0.255 0.03 var(--h));
+    --color-muted: oklch(0.255 0.03 var(--h));
+    --color-muted-foreground: oklch(0.72 0.03 var(--h));
+    --color-accent: oklch(0.29 0.04 var(--h));
+    --color-border: oklch(0.9 0.03 var(--h) / 0.1);
+    --color-input: oklch(0.9 0.03 var(--h) / 0.17);
+    --color-brand: oklch(0.6 0.15 var(--h));
+    --color-brand-soft: oklch(0.29 0.06 var(--h));
+    --color-brand-text: oklch(0.83 0.09 var(--h));
+    --color-sidebar-bg: var(--color-card);
+}
+
+/* Latar animasi ikut warna template */
+html[data-theme]:not([data-theme="biru"]) .app-bg-blob-1 {
+    background: radial-gradient(circle at 30% 30%, oklch(0.9 0.06 var(--h)), oklch(0.82 0.1 var(--h)) 55%, transparent 72%);
+}
+html[data-theme]:not([data-theme="biru"]) .app-bg-blob-2 {
+    background: radial-gradient(circle, oklch(0.88 0.06 calc(var(--h) + 35)), oklch(0.8 0.1 calc(var(--h) + 35)) 50%, transparent 72%);
+}
+html[data-theme]:not([data-theme="biru"]) .app-bg-blob-3 {
+    background: radial-gradient(circle, oklch(0.9 0.06 calc(var(--h) - 30)), oklch(0.82 0.1 calc(var(--h) - 30)) 50%, transparent 72%);
+}
+html[data-theme]:not([data-theme="biru"]) .app-bg-blob-4 {
+    background: radial-gradient(circle, oklch(0.95 0.03 var(--h)), transparent 70%);
+}
+html.dark[data-theme]:not([data-theme="biru"]) .app-bg-blob-2 {
+    background: radial-gradient(circle, oklch(0.4 0.12 calc(var(--h) + 35)), transparent 70%);
+}
+html.dark[data-theme]:not([data-theme="biru"]) .app-bg-blob-3 {
+    background: radial-gradient(circle, oklch(0.42 0.1 calc(var(--h) - 30)), transparent 70%);
 }
 
 @layer base {

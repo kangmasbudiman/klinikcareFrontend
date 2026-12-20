@@ -548,8 +548,7 @@ export default function DashboardPage() {
               : ("negative" as const),
           icon: UserCheck,
           iconColor: "text-blue-600 dark:text-blue-400",
-          iconBg: "bg-blue-100 dark:bg-blue-900/50",
-          borderColor: "border-l-blue-500",
+          iconBg: "bg-blue-50 ring-1 ring-blue-100 dark:bg-blue-500/15 dark:ring-blue-500/20",
         },
         {
           title: "Pendapatan Bulan Ini",
@@ -561,8 +560,7 @@ export default function DashboardPage() {
               : ("negative" as const),
           icon: CreditCard,
           iconColor: "text-emerald-600 dark:text-emerald-400",
-          iconBg: "bg-emerald-100 dark:bg-emerald-900/50",
-          borderColor: "border-l-emerald-500",
+          iconBg: "bg-emerald-50 ring-1 ring-emerald-100 dark:bg-emerald-500/15 dark:ring-emerald-500/20",
         },
         {
           title: "Pasien Baru",
@@ -574,8 +572,7 @@ export default function DashboardPage() {
               : ("negative" as const),
           icon: Users,
           iconColor: "text-violet-600 dark:text-violet-400",
-          iconBg: "bg-violet-100 dark:bg-violet-900/50",
-          borderColor: "border-l-violet-500",
+          iconBg: "bg-violet-50 ring-1 ring-violet-100 dark:bg-violet-500/15 dark:ring-violet-500/20",
         },
         {
           title: "Rata-rata per Kunjungan",
@@ -584,8 +581,7 @@ export default function DashboardPage() {
           changeType: "neutral" as const,
           icon: BarChart3,
           iconColor: "text-amber-600 dark:text-amber-400",
-          iconBg: "bg-amber-100 dark:bg-amber-900/50",
-          borderColor: "border-l-amber-500",
+          iconBg: "bg-amber-50 ring-1 ring-amber-100 dark:bg-amber-500/15 dark:ring-amber-500/20",
         },
       ]
     : [];
@@ -764,38 +760,45 @@ export default function DashboardPage() {
         >
           {summaryCards.map((card) => (
             <motion.div key={card.title} variants={itemVariants}>
-              <Card
-                className={`hover:shadow-md transition-all duration-300 hover:-translate-y-0.5 border-l-4 ${card.borderColor}`}
-              >
-                <CardContent className="pt-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm text-muted-foreground">
-                        {card.title}
-                      </p>
-                      <p className="text-xl font-bold mt-1">{card.value}</p>
-                      {card.change && (
-                        <div className="flex items-center gap-1 mt-1">
+              <Card className="h-full transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md">
+                <CardContent className="flex h-full items-start justify-between gap-3 pt-6">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-muted-foreground">
+                      {card.title}
+                    </p>
+                    <p className="mt-1.5 text-2xl font-bold tracking-tight">
+                      {card.value}
+                    </p>
+                    {card.change ? (
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                        <span
+                          className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-semibold ${
+                            card.changeType === "positive"
+                              ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
+                              : "bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-300"
+                          }`}
+                        >
                           {card.changeType === "positive" ? (
-                            <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium flex items-center bg-emerald-50 dark:bg-emerald-950/50 rounded-full px-2 py-0.5">
-                              <TrendingUp className="h-3 w-3 mr-0.5" />
-                              {card.change}
-                            </span>
-                          ) : card.changeType === "negative" ? (
-                            <span className="text-xs text-red-600 dark:text-red-400 font-medium flex items-center bg-red-50 dark:bg-red-950/50 rounded-full px-2 py-0.5">
-                              <TrendingDown className="h-3 w-3 mr-0.5" />
-                              {card.change}
-                            </span>
-                          ) : null}
-                          <span className="text-xs text-muted-foreground">
-                            vs bulan lalu
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                    <div className={`p-3 rounded-xl ${card.iconBg}`}>
-                      <card.icon className={`h-6 w-6 ${card.iconColor}`} />
-                    </div>
+                            <TrendingUp className="h-3 w-3" />
+                          ) : (
+                            <TrendingDown className="h-3 w-3" />
+                          )}
+                          {card.change}
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          vs bulan lalu
+                        </span>
+                      </div>
+                    ) : (
+                      <p className="mt-2 text-xs text-muted-foreground">
+                        Bulan ini
+                      </p>
+                    )}
+                  </div>
+                  <div
+                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${card.iconBg}`}
+                  >
+                    <card.icon className={`h-6 w-6 ${card.iconColor}`} />
                   </div>
                 </CardContent>
               </Card>

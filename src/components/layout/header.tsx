@@ -32,6 +32,7 @@ import { getNavigationForRole, type NavItem } from "@/config/navigation";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { ThemePresetPicker } from "./theme-preset-picker";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -407,6 +408,8 @@ export function Header({ onMenuClick, sidebarCollapsed }: HeaderProps) {
             <span className="sr-only">Toggle theme</span>
           </Button>
         )}
+
+        {mounted && <ThemePresetPicker />}
 
         {/* Notification Settings */}
         {isAdmin && (
