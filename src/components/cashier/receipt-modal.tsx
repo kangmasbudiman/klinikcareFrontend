@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -8,7 +8,23 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Printer } from "lucide-react";
+import { Printer, FileText, ReceiptText, ScrollText } from "lucide-react";
+import {
+  KwitansiDoc,
+  StrukDoc,
+  pageCss,
+  type PrintFormat,
+  type ThermalWidth,
+} from "./receipt-formats";
+
+const FORMAT_KEY = "clinexa:print-format";
+const WIDTH_KEY = "clinexa:thermal-width";
+
+const FORMATS: { key: PrintFormat; label: string; icon: typeof FileText; title: string }[] = [
+  { key: "rincian", label: "Rincian (A4)", icon: FileText, title: "Pratinjau Invoice" },
+  { key: "kwitansi", label: "Kwitansi", icon: ScrollText, title: "Pratinjau Kwitansi" },
+  { key: "struk", label: "Struk", icon: ReceiptText, title: "Pratinjau Struk" },
+];
 import type { Invoice } from "@/types/medical-record";
 import { useClinicSettings } from "@/providers/clinic-settings-provider";
 
@@ -25,6 +41,22 @@ export function ReceiptModal({
 }: ReceiptModalProps) {
   const receiptRef = useRef<HTMLDivElement>(null);
   const { settings } = useClinicSettings();
+  // Format terakhir yang dipakai kasir diingat di perangkat ini.
+  const [format, setFormat] = useState<PrintFormat>("rincian");
+  const [thermalWidth, setThermalWidth] = useState<ThermalWidth>(80);
+  useEffect(() => {
+    const f = localStorage.getItem(FORMAT_KEY);
+    if (f === "rincian" || f === "kwitansi" || f === "struk") setFormat(f);
+    if (localStorage.getItem(WIDTH_KEY) === "58") setThermalWidth(58);
+  }, []);
+  const chooseFormat = (f: PrintFormat) => {
+    setFormat(f);
+    localStorage.setItem(FORMAT_KEY, f);
+  };
+  const chooseWidth = (w: ThermalWidth) => {
+    setThermalWidth(w);
+    localStorage.setItem(WIDTH_KEY, String(w));
+  };
   // Kop invoice: hanya tampilkan data klinik yang sudah diisi.
   const clinicAddress = [
     settings?.address,
@@ -75,14 +107,18 @@ export function ReceiptModal({
     const printContent = receiptRef.current;
     if (!printContent) return;
 
-    const printWindow = window.open("", "", "width=900,height=700");
+    const printWindow = window.open(
+      "",
+      "",
+      format === "struk" ? "width=420,height=700" : "width=900,height=700",
+    );
     if (!printWindow) return;
 
     printWindow.document.write(`
       <!DOCTYPE html>
       <html>
         <head>
-          <title>Invoice - ${invoice.invoice_number}</title>
+          <title>${format === "kwitansi" ? "Kwitansi" : format === "struk" ? "Struk" : "Invoice"} - ${invoice.invoice_number}</title>
           <style>
             @page {
               size: A4;
@@ -356,6 +392,7 @@ export function ReceiptModal({
               body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             }
           </style>
+          <style>${pageCss(format, thermalWidth)}</style>
         </head>
         <body>
           ${printContent.innerHTML}
@@ -392,15 +429,76 @@ export function ReceiptModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader className="flex flex-row items-center justify-between border-b pb-4">
-          <DialogTitle className="text-xl">Pratinjau Invoice</DialogTitle>
+        <DialogHeader className="flex flex-row flex-wrap items-center justify-between gap-3 border-b pb-4 pr-8">
+          <DialogTitle className="text-xl">
+            {FORMATS.find((f) => f.key === format)?.title}
+          </DialogTitle>
           <Button onClick={handlePrint} className="gap-2">
             <Printer className="h-4 w-4" />
-            Cetak Invoice
+            Cetak {format === "rincian" ? "Invoice" : format === "kwitansi" ? "Kwitansi" : "Struk"}
           </Button>
         </DialogHeader>
 
-        {/* Invoice Content - A4 Preview */}
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="inline-flex rounded-lg border bg-muted/40 p-1">
+            {FORMATS.map(({ key, label, icon: Icon }) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => chooseFormat(key)}
+                className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                  format === key
+                    ? "bg-background text-primary shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                {label}
+              </button>
+            ))}
+          </div>
+          {format === "struk" && (
+            <div className="flex items-center gap-2 text-sm">
+              <span className="text-muted-foreground">Lebar kertas:</span>
+              {([58, 80] as ThermalWidth[]).map((w) => (
+                <button
+                  key={w}
+                  type="button"
+                  onClick={() => chooseWidth(w)}
+                  className={`rounded-md border px-2.5 py-1 font-medium ${
+                    thermalWidth === w
+                      ? "border-primary bg-primary/10 text-primary"
+                      : "text-muted-foreground"
+                  }`}
+                >
+                  {w} mm
+                </button>
+              ))}
+            </div>
+          )}
+          <p className="w-full text-xs text-muted-foreground">
+            {format === "rincian"
+              ? "Rincian lengkap per item di kertas A4 — untuk arsip, klaim asuransi, atau permintaan pasien."
+              : format === "kwitansi"
+                ? "Bukti pembayaran resmi (A5 mendatar) dengan nominal terbilang dan tanda tangan penerima."
+                : "Struk ringkas untuk printer kasir thermal. Atur margin printer ke \"None\" bila terpotong."}
+          </p>
+        </div>
+
+        {format === "kwitansi" ? (
+          <div className="rounded-lg bg-gray-100 p-4">
+            <div ref={receiptRef} className="mx-auto bg-white p-3 shadow-lg" style={{ width: "194mm" }}>
+              <KwitansiDoc invoice={invoice} settings={settings} />
+            </div>
+          </div>
+        ) : format === "struk" ? (
+          <div className="rounded-lg bg-gray-100 p-4">
+            <div ref={receiptRef} className="mx-auto w-fit bg-white shadow-lg">
+              <StrukDoc invoice={invoice} settings={settings} width={thermalWidth} />
+            </div>
+          </div>
+        ) : (
+        /* Invoice Content - A4 Preview */
         <div className="bg-gray-100 p-4 rounded-lg">
           <div
             ref={receiptRef}
@@ -1018,6 +1116,7 @@ export function ReceiptModal({
             </div>
           </div>
         </div>
+        )}
       </DialogContent>
     </Dialog>
   );

@@ -970,7 +970,7 @@ export default function PaymentsHistoryPage() {
                               onClick={() => handleViewReceipt(invoice)}
                             >
                               <Receipt className="h-4 w-4 mr-1" />
-                              Struk
+                              Cetak
                             </Button>
                           </div>
                         </TableCell>

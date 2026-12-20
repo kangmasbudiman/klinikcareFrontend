@@ -624,7 +624,7 @@ export default function CashierPage() {
                               onClick={() => handleViewReceipt(invoice)}
                             >
                               <Receipt className="h-4 w-4 mr-1" />
-                              Struk
+                              Cetak
                             </Button>
                           </TableCell>
                         </TableRow>
