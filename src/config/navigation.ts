@@ -30,6 +30,8 @@ import {
   KeyRound,
   PlugZap,
   Blocks,
+  BedDouble,
+  DoorOpen,
 } from "lucide-react";
 import type { PlatformRole, UserRole } from "@/types";
 import { isPathEnabled, type ClinicModule } from "@/lib/clinic-modules";
@@ -177,6 +179,26 @@ const operationalSection: NavSection = {
       href: "/kiosk",
       icon: Ticket,
       description: "Mesin ambil antrian pasien",
+    },
+  ],
+};
+
+const inpatientBoardItem: NavItem = {
+  title: "Papan Bed",
+  href: "/inpatient",
+  icon: BedDouble,
+  description: "Bed & pasien rawat inap",
+};
+
+const inpatientSection: NavSection = {
+  title: "Rawat Inap",
+  items: [
+    inpatientBoardItem,
+    {
+      title: "Kamar & Bed",
+      href: "/inpatient/rooms",
+      icon: DoorOpen,
+      description: "Master kamar, kelas, dan tarif",
     },
   ],
 };
@@ -341,6 +363,7 @@ export const roleNavigation: Record<UserRole | PlatformRole, NavSection[]> = {
     userManagementSection,
     patientSection,
     operationalSection,
+    inpatientSection,
     pharmacySection,
     pharmacyReportSection,
     paymentSection,
@@ -353,6 +376,7 @@ export const roleNavigation: Record<UserRole | PlatformRole, NavSection[]> = {
     userManagementSection,
     patientSection,
     operationalSection,
+    inpatientSection,
     pharmacySection,
     pharmacyReportSection,
     paymentSection,
@@ -384,6 +408,7 @@ export const roleNavigation: Record<UserRole | PlatformRole, NavSection[]> = {
         },
       ],
     },
+    { title: "Rawat Inap", items: [inpatientBoardItem] },
     patientSection,
     {
       title: "Resep",
@@ -434,6 +459,7 @@ export const roleNavigation: Record<UserRole | PlatformRole, NavSection[]> = {
         },
       ],
     },
+    { title: "Rawat Inap", items: [inpatientBoardItem] },
     {
       title: "Antrian",
       items: [

@@ -16,6 +16,8 @@ import {
   Package,
   User,
   X,
+  BedDouble,
+  CreditCard,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -48,6 +50,13 @@ import type {
   PrescriptionItem,
 } from "@/types/medical-record";
 import medicalRecordService from "@/services/medical-record.service";
+import inpatientService from "@/services/inpatient.service";
+import { useAuth } from "@/providers/auth-provider";
+import { activeModules } from "@/lib/clinic-modules";
+
+type InpatientInvoice = Awaited<
+  ReturnType<typeof inpatientService.getUnpaidInvoices>
+>["data"][number];
 
 // Extended type to include prescription count and prescriptions data
 interface MedicalRecordWithPrescriptions extends MedicalRecord {
@@ -65,7 +74,15 @@ export default function CashierPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeTab, setActiveTab] = useState("pending");
+  const [activeTab, setActiveTab] = useState(() =>
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("tab") === "inpatient"
+      ? "inpatient"
+      : "pending",
+  );
+  const { user } = useAuth();
+  const hasInpatient = activeModules(user).includes("rawat_inap");
+  const [inpatientInvoices, setInpatientInvoices] = useState<InpatientInvoice[]>([]);
 
   // Modals
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
@@ -159,6 +176,16 @@ export default function CashierPage() {
     }
   }, []);
 
+  const fetchInpatientInvoices = useCallback(async () => {
+    if (!hasInpatient) return;
+    try {
+      const response = await inpatientService.getUnpaidInvoices();
+      setInpatientInvoices(response.data);
+    } catch (error) {
+      console.error("Error fetching inpatient invoices:", error);
+    }
+  }, [hasInpatient]);
+
   // Initial load
   useEffect(() => {
     const loadData = async () => {
@@ -167,11 +194,12 @@ export default function CashierPage() {
         fetchCompletedExaminations(),
         fetchPaidInvoices(),
         fetchStats(),
+        fetchInpatientInvoices(),
       ]);
       setIsLoading(false);
     };
     loadData();
-  }, [fetchCompletedExaminations, fetchPaidInvoices, fetchStats]);
+  }, [fetchCompletedExaminations, fetchPaidInvoices, fetchStats, fetchInpatientInvoices]);
 
   // Auto refresh every 15 seconds
   useEffect(() => {
@@ -190,6 +218,7 @@ export default function CashierPage() {
       fetchCompletedExaminations(),
       fetchPaidInvoices(),
       fetchStats(),
+      fetchInpatientInvoices(),
     ]);
     setIsRefreshing(false);
   };
@@ -415,6 +444,12 @@ export default function CashierPage() {
                   <Stethoscope className="h-4 w-4" />
                   Menunggu Pembayaran ({completedExaminations.length})
                 </TabsTrigger>
+                {hasInpatient && (
+                  <TabsTrigger value="inpatient" className="gap-2">
+                    <BedDouble className="h-4 w-4" />
+                    Rawat Inap ({inpatientInvoices.length})
+                  </TabsTrigger>
+                )}
                 <TabsTrigger value="history" className="gap-2">
                   <History className="h-4 w-4" />
                   Riwayat Hari Ini ({paidInvoices.length})
@@ -602,6 +637,66 @@ export default function CashierPage() {
                   </Table>
                 )}
               </TabsContent>
+
+              {/* Tagihan rawat inap (dibuat saat pasien dipulangkan) */}
+              {hasInpatient && (
+                <TabsContent value="inpatient" className="mt-4">
+                  {inpatientInvoices.length === 0 ? (
+                    <div className="text-center py-12 text-muted-foreground">
+                      <CheckCircle className="h-12 w-12 mx-auto mb-3 opacity-50" />
+                      <p>Tidak ada tagihan rawat inap yang menunggu</p>
+                    </div>
+                  ) : (
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>No. Invoice</TableHead>
+                          <TableHead>Pasien</TableHead>
+                          <TableHead>Rawat Inap</TableHead>
+                          <TableHead>DPJP</TableHead>
+                          <TableHead className="text-right">Total</TableHead>
+                          <TableHead className="text-right">Aksi</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {inpatientInvoices.map((invoice) => (
+                          <TableRow key={invoice.id}>
+                            <TableCell className="font-mono text-xs">{invoice.invoice_number}</TableCell>
+                            <TableCell>
+                              <p className="font-medium">{invoice.patient?.name}</p>
+                              <p className="text-xs text-muted-foreground">
+                                {invoice.patient?.medical_record_number}
+                              </p>
+                            </TableCell>
+                            <TableCell>
+                              <p className="text-sm">{invoice.admission?.admission_number}</p>
+                              <p className="text-xs text-muted-foreground">
+                                {invoice.admission?.admitted_at
+                                  ? new Date(invoice.admission.admitted_at).toLocaleDateString("id-ID")
+                                  : "-"}{" "}
+                                –{" "}
+                                {invoice.admission?.discharged_at
+                                  ? new Date(invoice.admission.discharged_at).toLocaleDateString("id-ID")
+                                  : "-"}
+                              </p>
+                            </TableCell>
+                            <TableCell>{invoice.admission?.doctor?.name ?? "-"}</TableCell>
+                            <TableCell className="text-right font-semibold">
+                              {formatCurrency(Number(invoice.total_amount))}
+                            </TableCell>
+                            <TableCell className="text-right">
+                              <Button size="sm" onClick={() => handlePayment(invoice)}>
+                                <CreditCard className="h-4 w-4 mr-1" />
+                                Bayar
+                              </Button>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  )}
+                </TabsContent>
+              )}
             </Tabs>
           </CardContent>
         </Card>

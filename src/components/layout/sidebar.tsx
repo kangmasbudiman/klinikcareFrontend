@@ -42,6 +42,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
     "Master Data",
     "Manajemen User",
     "Operasional",
+    "Rawat Inap",
     "Praktek",
     "Pembayaran",
   ]);

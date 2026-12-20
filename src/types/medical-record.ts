@@ -153,7 +153,8 @@ export interface InvoiceItem {
 export interface Invoice {
   id: number;
   invoice_number: string;
-  medical_record_id: number;
+  medical_record_id: number | null;
+  admission_id?: number | null;
   patient_id: number;
   subtotal: number;
   discount_amount: number;
@@ -173,6 +174,13 @@ export interface Invoice {
   payment_method_label: string;
   payment_status_label: string;
   // Relations
+  admission?: {
+    id: number;
+    admission_number: string;
+    admitted_at?: string;
+    discharged_at?: string | null;
+    doctor?: { id: number; name: string };
+  } | null;
   patient?: Patient;
   medical_record?: MedicalRecord;
   cashier?: User;

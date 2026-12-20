@@ -97,7 +97,7 @@ export const CLINIC_MODULES: ModuleInfo[] = [
     label: "Rawat Inap",
     description: "Kamar & bed, pasien menginap, visite, tagihan harian.",
     icon: BedDouble,
-    available: false,
+    available: true,
   },
   {
     key: "kecantikan",
@@ -198,6 +198,7 @@ const PAGE_MODULES: { module: ClinicModule; prefix: string; exact?: boolean }[] 
   { module: "antrian_mandiri", prefix: "/kiosk" },
   { module: "satusehat", prefix: "/master/satusehat" },
   { module: "surat_medis", prefix: "/letters" },
+  { module: "rawat_inap", prefix: "/inpatient" },
 ];
 
 export function moduleForPath(path: string): ClinicModule | null {

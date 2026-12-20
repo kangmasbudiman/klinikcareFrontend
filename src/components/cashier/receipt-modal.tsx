@@ -541,10 +541,10 @@ export function ReceiptModal({
                       Tanggal: {formatDate(invoice.created_at)}
                     </p>
                     <p style={{ margin: "3px 0", fontSize: "10pt" }}>
-                      Poli: {invoice.medical_record?.department?.name || "-"}
+                      Poli: {invoice.medical_record?.department?.name || (invoice.admission ? "Rawat Inap" : "-")}
                     </p>
                     <p style={{ margin: "3px 0", fontSize: "10pt" }}>
-                      Dokter: {invoice.medical_record?.doctor?.name || "-"}
+                      Dokter: {invoice.medical_record?.doctor?.name || invoice.admission?.doctor?.name || "-"}
                     </p>
                   </div>
                 </div>
