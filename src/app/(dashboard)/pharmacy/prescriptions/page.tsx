@@ -42,10 +42,16 @@ import { Separator } from "@/components/ui/separator";
 import type { Prescription, PrescriptionStatus } from "@/types/medical-record";
 import medicalRecordService from "@/services/medical-record.service";
 import { toast } from "sonner";
+import { localDateString } from "@/lib/utils";
 
 export default function PharmacyPrescriptionsPage() {
   // State
   const [prescriptions, setPrescriptions] = useState<Prescription[]>([]);
+  const [statusCounts, setStatusCounts] = useState({
+    pending: 0,
+    processed: 0,
+    completed: 0,
+  });
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -62,11 +68,18 @@ export default function PharmacyPrescriptionsPage() {
   // Fetch prescriptions
   const fetchPrescriptions = useCallback(async () => {
     try {
+      // Menunggu/Diproses: semua tanggal, agar resep kemarin tidak "hilang".
+      // Selesai: hari ini saja.
+      const openTab = activeTab === "pending" || activeTab === "processed";
       const response = await medicalRecordService.getPrescriptions({
-        date: medicalRecordService.getTodayDateString(),
+        date: openTab ? undefined : medicalRecordService.getTodayDateString(),
         status: activeTab !== "all" ? activeTab : undefined,
+        per_page: 100,
       });
       setPrescriptions(response.data);
+      if (response.meta?.status_counts) {
+        setStatusCounts(response.meta.status_counts);
+      }
     } catch (error) {
       console.error("Error fetching prescriptions:", error);
       toast.error("Gagal memuat data resep");
@@ -191,16 +204,21 @@ export default function PharmacyPrescriptionsPage() {
     }
   };
 
+  // Jam untuk resep hari ini; tanggal + jam untuk resep hari sebelumnya
+  const formatPrescriptionTime = (value: string) => {
+    const d = new Date(value);
+    const time = d.toLocaleTimeString("id-ID", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    if (localDateString(d) === localDateString()) return time;
+    return `${d.toLocaleDateString("id-ID", { day: "numeric", month: "short" })}, ${time}`;
+  };
+
   // Stats counts
-  const pendingCount = prescriptions.filter(
-    (p) => p.status === "pending",
-  ).length;
-  const processedCount = prescriptions.filter(
-    (p) => p.status === "processed",
-  ).length;
-  const completedCount = prescriptions.filter(
-    (p) => p.status === "completed",
-  ).length;
+  const pendingCount = statusCounts.pending;
+  const processedCount = statusCounts.processed;
+  const completedCount = statusCounts.completed;
 
   // Stats cards
   const statsCards = [
@@ -405,12 +423,7 @@ export default function PharmacyPrescriptionsPage() {
                             {getStatusBadge(prescription.status)}
                           </TableCell>
                           <TableCell className="text-sm text-muted-foreground">
-                            {new Date(
-                              prescription.created_at,
-                            ).toLocaleTimeString("id-ID", {
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            })}
+                            {formatPrescriptionTime(prescription.created_at)}
                           </TableCell>
                           <TableCell className="text-right">
                             <div className="flex items-center justify-end gap-2">
@@ -431,6 +444,7 @@ export default function PharmacyPrescriptionsPage() {
                                       "processed",
                                     )
                                   }
+                                  disabled={isProcessing}
                                 >
                                   <PlayCircle className="h-4 w-4 mr-1" />
                                   Proses
@@ -446,6 +460,7 @@ export default function PharmacyPrescriptionsPage() {
                                       "completed",
                                     )
                                   }
+                                  disabled={isProcessing}
                                 >
                                   <CheckCircle2 className="h-4 w-4 mr-1" />
                                   Selesai

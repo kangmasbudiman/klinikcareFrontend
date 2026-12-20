@@ -80,12 +80,12 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Pagination } from "@/components/ui/pagination";
 import { Skeleton } from "@/components/ui/skeleton";
+import { MedicineCombobox } from "@/components/pharmacy/medicine-combobox";
 
 import {
   goodsReceiptService,
   purchaseOrderService,
   supplierService,
-  medicineService,
 } from "@/services/pharmacy.service";
 import type {
   GoodsReceipt,
@@ -95,7 +95,6 @@ import type {
   GoodsReceiptStatus,
   PurchaseOrder,
   Supplier,
-  Medicine,
 } from "@/types/pharmacy";
 import { GR_STATUS_COLORS, GR_STATUS_LABELS } from "@/types/pharmacy";
 
@@ -128,7 +127,8 @@ export default function GoodsReceiptPage() {
   const [goodsReceipts, setGoodsReceipts] = useState<GoodsReceipt[]>([]);
   const [stats, setStats] = useState<GoodsReceiptStats | null>(null);
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
-  const [medicines, setMedicines] = useState<Medicine[]>([]);
+  // Nama obat untuk item yang dimuat dari data lama / PO (label combobox).
+  const [medicineNames, setMedicineNames] = useState<Record<number, string>>({});
   const [pendingPOs, setPendingPOs] = useState<PurchaseOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [statsLoading, setStatsLoading] = useState(true);
@@ -226,15 +226,6 @@ export default function GoodsReceiptPage() {
     }
   };
 
-  const fetchMedicines = async () => {
-    try {
-      const response = await medicineService.getActiveMedicines({});
-      setMedicines(response.data);
-    } catch (error) {
-      console.error("Error fetching medicines:", error);
-    }
-  };
-
   const fetchPendingPOs = async () => {
     try {
       const data = await purchaseOrderService.getNeedsReceiving();
@@ -248,7 +239,6 @@ export default function GoodsReceiptPage() {
     fetchGoodsReceipts();
     fetchStats();
     fetchSuppliers();
-    fetchMedicines();
     fetchPendingPOs();
   }, [fetchGoodsReceipts]);
 
@@ -277,6 +267,13 @@ export default function GoodsReceiptPage() {
   const handleOpenModal = (gr?: GoodsReceipt) => {
     if (gr) {
       setSelectedGR(gr);
+      setMedicineNames(
+        Object.fromEntries(
+          (gr.items ?? [])
+            .filter((item) => item.medicine?.name)
+            .map((item) => [item.medicine_id, item.medicine!.name]),
+        ),
+      );
       form.reset({
         purchase_order_id: gr.purchase_order_id || undefined,
         supplier_id: gr.supplier_id,
@@ -324,6 +321,13 @@ export default function GoodsReceiptPage() {
   const handleCreateFromPO = async (po: PurchaseOrder) => {
     try {
       const data = await goodsReceiptService.createFromPo(po.id);
+      setMedicineNames(
+        Object.fromEntries(
+          data.items
+            .filter((item) => item.medicine?.name ?? item.medicine_name)
+            .map((item) => [item.medicine_id, item.medicine?.name ?? item.medicine_name]),
+        ),
+      );
 
       form.reset({
         purchase_order_id: po.id,
@@ -921,39 +925,28 @@ export default function GoodsReceiptPage() {
                       <div className="grid gap-4 md:grid-cols-6">
                         <div className="md:col-span-2 space-y-2">
                           <Label>Obat</Label>
-                          <Select
-                            value={
-                              form.watch(`items.${index}.medicine_id`)?.toString() ||
-                              ""
+<MedicineCombobox
+                            value={form.watch(`items.${index}.medicine_id`)}
+                            selectedLabel={
+                              medicineNames[form.watch(`items.${index}.medicine_id`)]
                             }
-                            onValueChange={(value) => {
-                              const med = medicines.find(
-                                (m) => m.id === parseInt(value)
-                              );
+                            placeholder="Pilih Obat"
+                            includePurchasePrice
+                            aria-invalid={
+                              !!form.formState.errors.items?.[index]?.medicine_id
+                            }
+                            onChange={(med) => {
+                              if (!med) return;
+                              form.setValue(`items.${index}.medicine_id`, med.id, {
+                                shouldValidate: form.formState.isSubmitted,
+                              });
+                              form.setValue(`items.${index}.unit`, med.unit);
                               form.setValue(
-                                `items.${index}.medicine_id`,
-                                parseInt(value)
+                                `items.${index}.unit_price`,
+                                Number(med.purchase_price) || 0
                               );
-                              if (med) {
-                                form.setValue(`items.${index}.unit`, med.unit);
-                                form.setValue(
-                                  `items.${index}.unit_price`,
-                                  med.purchase_price
-                                );
-                              }
                             }}
-                          >
-                            <SelectTrigger>
-                              <SelectValue placeholder="Pilih Obat" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {medicines.map((med) => (
-                                <SelectItem key={med.id} value={med.id.toString()}>
-                                  {med.name}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                          />
                         </div>
 
                         <div className="space-y-2">

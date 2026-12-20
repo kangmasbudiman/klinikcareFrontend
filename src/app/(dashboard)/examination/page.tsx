@@ -14,7 +14,9 @@ import {
   PlayCircle,
   UserCheck,
   History,
+  Loader2,
 } from "lucide-react";
+import { PastDateBadge } from "@/components/shared/past-date-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -190,7 +192,10 @@ export default function ExaminationPage() {
   };
 
   // Handle start examination from queue
+  const [startingQueueId, setStartingQueueId] = useState<number | null>(null);
   const handleStartExamination = async (queue: Queue) => {
+    if (startingQueueId !== null) return;
+    setStartingQueueId(queue.id);
     try {
       const response = await medicalRecordService.startExamination({
         queue_id: queue.id,
@@ -206,6 +211,8 @@ export default function ExaminationPage() {
       toast.error("Gagal memulai pemeriksaan", {
         description: error.response?.data?.message || "Terjadi kesalahan",
       });
+    } finally {
+      setStartingQueueId(null);
     }
   };
 
@@ -433,6 +440,7 @@ export default function ExaminationPage() {
                                 {record.queue?.queue_code} -{" "}
                                 {record.patient?.medical_record_number}
                               </p>
+                              <PastDateBadge date={record.visit_date} />
                             </div>
                           </div>
                           <div className="text-right">
@@ -520,6 +528,7 @@ export default function ExaminationPage() {
                                 {queue.queue_code} -{" "}
                                 {queue.patient?.medical_record_number || "-"}
                               </p>
+                              <PastDateBadge date={queue.queue_date} />
                             </div>
                           </div>
                           <div className="text-right">
@@ -548,8 +557,13 @@ export default function ExaminationPage() {
                             <Button
                               size="sm"
                               onClick={() => handleStartExamination(queue)}
+                              disabled={startingQueueId !== null}
                             >
-                              <Stethoscope className="h-4 w-4 mr-1" />
+                              {startingQueueId === queue.id ? (
+                                <Loader2 className="h-4 w-4 mr-1 animate-spin" />
+                              ) : (
+                                <Stethoscope className="h-4 w-4 mr-1" />
+                              )}
                               Periksa
                             </Button>
                           </div>

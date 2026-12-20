@@ -47,12 +47,12 @@ import {
 } from "@/components/ui/select";
 import { Pagination } from "@/components/ui/pagination";
 import { Skeleton } from "@/components/ui/skeleton";
+import { MedicineCombobox } from "@/components/pharmacy/medicine-combobox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import {
   pharmacyReportService,
   supplierService,
-  medicineService,
   goodsReceiptService,
 } from "@/services/pharmacy.service";
 import type {
@@ -61,7 +61,6 @@ import type {
   GoodsReceiptItem,
   GoodsReceiptStats,
   Supplier,
-  Medicine,
 } from "@/types/pharmacy";
 import { GR_STATUS_LABELS, GR_STATUS_COLORS } from "@/types/pharmacy";
 
@@ -91,7 +90,6 @@ export default function StockInReportPage() {
   const [displayItems, setDisplayItems] = useState<StockInDisplayItem[]>([]);
   const [stats, setStats] = useState<GoodsReceiptStats | null>(null);
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
-  const [medicines, setMedicines] = useState<Medicine[]>([]);
   const [loading, setLoading] = useState(true);
   const [statsLoading, setStatsLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
@@ -290,18 +288,8 @@ export default function StockInReportPage() {
     }
   };
 
-  const fetchMedicines = async () => {
-    try {
-      const response = await medicineService.getActiveMedicines({});
-      setMedicines(response.data);
-    } catch (error) {
-      console.error("Error fetching medicines:", error);
-    }
-  };
-
   useEffect(() => {
     fetchSuppliers();
-    fetchMedicines();
     fetchStats();
   }, [fetchStats]);
 
@@ -539,30 +527,15 @@ export default function StockInReportPage() {
               </div>
               <div className="space-y-2">
                 <Label>Obat</Label>
-                <Select
-                  value={filters.medicine_id?.toString() || "all"}
-                  onValueChange={(value) =>
-                    handleFilterChange(
-                      "medicine_id",
-                      value === "all" ? undefined : parseInt(value),
-                    )
+                <MedicineCombobox
+                  value={filters.medicine_id}
+                  onChange={(med) =>
+                    handleFilterChange("medicine_id", med ? med.id : undefined)
                   }
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Semua Obat" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Semua Obat</SelectItem>
-                    {medicines.map((medicine) => (
-                      <SelectItem
-                        key={medicine.id}
-                        value={medicine.id.toString()}
-                      >
-                        {medicine.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  allowClear
+                  clearLabel="Semua Obat"
+                  aria-label="Filter obat"
+                />
               </div>
             </div>
             <div className="flex gap-2">

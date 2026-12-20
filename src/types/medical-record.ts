@@ -319,6 +319,7 @@ export interface PrescriptionListResponse {
     last_page: number;
     per_page: number;
     total: number;
+    status_counts?: { pending: number; processed: number; completed: number };
   };
 }
 

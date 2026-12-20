@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
+import { toast } from "sonner";
+import { getApiErrorMessage, getApiFieldErrors } from "@/lib/api-error";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -63,6 +65,7 @@ export function PatientModal({
     watch,
     reset,
     control,
+    setError,
     formState: { errors },
   } = useForm<PatientFormData>({
     resolver: zodResolver(patientSchema),
@@ -190,10 +193,20 @@ export function PatientModal({
         await patientService.createPatient(payload as any);
       }
 
+      toast.success(isEdit ? "Data pasien diperbarui" : "Pasien berhasil didaftarkan");
       onSuccess();
       onOpenChange(false);
     } catch (error) {
       console.error("Error saving patient:", error);
+      // Tandai field yang ditolak server (mis. NIK sudah terdaftar)
+      Object.entries(getApiFieldErrors(error)).forEach(([field, message]) => {
+        if (field in patientSchema.shape) {
+          setError(field as keyof PatientFormData, { type: "server", message });
+        }
+      });
+      toast.error("Data pasien belum tersimpan", {
+        description: getApiErrorMessage(error),
+      });
     } finally {
       setIsSubmitting(false);
     }

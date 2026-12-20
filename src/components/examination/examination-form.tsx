@@ -47,6 +47,7 @@ import medicalRecordService from "@/services/medical-record.service";
 import { toast } from "sonner";
 import { useAuth } from "@/providers/auth-provider";
 import { activeModules } from "@/lib/clinic-modules";
+import { getApiErrorMessage } from "@/lib/api-error";
 
 interface ExaminationFormProps {
   medicalRecord: MedicalRecord;
@@ -177,7 +178,7 @@ export function ExaminationForm({
   };
 
   // Save form
-  const handleSave = async () => {
+  const handleSave = async (silent = false): Promise<boolean> => {
     setIsSaving(true);
     try {
       const payload: UpdateMedicalRecordPayload = {
@@ -215,14 +216,18 @@ export function ExaminationForm({
         });
       }
 
-      toast.success("Data berhasil disimpan", {
-        description: "Data pemeriksaan telah tersimpan",
-      });
+      if (!silent) {
+        toast.success("Data berhasil disimpan", {
+          description: "Data pemeriksaan telah tersimpan",
+        });
+      }
+      return true;
     } catch (error: any) {
       console.error("Error saving:", error);
       toast.error("Gagal menyimpan data", {
-        description: error.response?.data?.message || "Terjadi kesalahan",
+        description: getApiErrorMessage(error),
       });
+      return false;
     } finally {
       setIsSaving(false);
     }
@@ -235,8 +240,14 @@ export function ExaminationForm({
 
     setIsLoading(true);
     try {
-      // Save first
-      await handleSave();
+      // Simpan dulu — kalau gagal, jangan selesaikan (data dokter bisa hilang)
+      const saved = await handleSave(true);
+      if (!saved) {
+        toast.error("Pemeriksaan belum diselesaikan", {
+          description: "Perbaiki data yang gagal disimpan, lalu coba lagi.",
+        });
+        return;
+      }
 
       // Then complete
       const response = await medicalRecordService.completeExamination(
@@ -287,7 +298,11 @@ export function ExaminationForm({
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" onClick={handleSave} disabled={isSaving}>
+          <Button
+            variant="outline"
+            onClick={() => handleSave()}
+            disabled={isSaving || isLoading}
+          >
             {isSaving ? (
               <Loader2 className="h-4 w-4 mr-2 animate-spin" />
             ) : (
@@ -295,7 +310,7 @@ export function ExaminationForm({
             )}
             Simpan
           </Button>
-          <Button onClick={handleComplete} disabled={isLoading}>
+          <Button onClick={handleComplete} disabled={isLoading || isSaving}>
             {isLoading ? (
               <Loader2 className="h-4 w-4 mr-2 animate-spin" />
             ) : (

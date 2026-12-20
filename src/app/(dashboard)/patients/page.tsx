@@ -1,5 +1,7 @@
 "use client";
 
+import { toast } from "sonner";
+import { getApiErrorMessage } from "@/lib/api-error";
 import { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
@@ -130,9 +132,15 @@ export default function PatientsPage() {
   const handleToggleStatus = async (patient: Patient) => {
     try {
       await patientService.togglePatientStatus(patient.id);
+      toast.success(
+        patient.is_active ? "Pasien dinonaktifkan" : "Pasien diaktifkan kembali",
+      );
       handleRefresh();
     } catch (error) {
       console.error("Error toggling status:", error);
+      toast.error("Gagal mengubah status pasien", {
+        description: getApiErrorMessage(error),
+      });
     }
   };
 

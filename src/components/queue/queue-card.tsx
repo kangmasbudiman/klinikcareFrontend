@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { motion } from "framer-motion";
 import {
   Phone,
@@ -25,14 +26,16 @@ import type { Queue } from "@/types/queue";
 import queueService from "@/services/queue.service";
 import patientService from "@/services/patient.service";
 
+type QueueAction = () => void | Promise<void>;
+
 interface QueueCardProps {
   queue: Queue;
-  onCall?: () => void;
-  onRecall?: () => void;
-  onStart?: () => void;
-  onComplete?: () => void;
-  onSkip?: () => void;
-  onCancel?: () => void;
+  onCall?: QueueAction;
+  onRecall?: QueueAction;
+  onStart?: QueueAction;
+  onComplete?: QueueAction;
+  onSkip?: QueueAction;
+  onCancel?: QueueAction;
   onAssignPatient?: () => void;
   showActions?: boolean;
 }
@@ -48,11 +51,23 @@ export function QueueCard({
   onAssignPatient,
   showActions = true,
 }: QueueCardProps) {
+  // Cegah klik ganda: satu aksi berjalan, tombol lain menunggu.
+  const [busy, setBusy] = useState(false);
+  const guard = (action?: QueueAction) => async () => {
+    if (!action || busy) return;
+    setBusy(true);
+    try {
+      await action();
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const getActionButton = () => {
     switch (queue.status) {
       case "waiting":
         return (
-          <Button size="sm" onClick={onCall}>
+          <Button size="sm" onClick={guard(onCall)} disabled={busy}>
             <Phone className="mr-1 h-3 w-3" />
             Panggil
           </Button>
@@ -60,7 +75,7 @@ export function QueueCard({
       case "called":
         return (
           <div className="flex items-center gap-1">
-            <Button size="sm" onClick={onStart}>
+            <Button size="sm" onClick={guard(onStart)} disabled={busy}>
               <Play className="mr-1 h-3 w-3" />
               Mulai Layani
             </Button>
@@ -68,7 +83,8 @@ export function QueueCard({
               <Button
                 size="sm"
                 variant="outline"
-                onClick={onRecall}
+                onClick={guard(onRecall)}
+                disabled={busy}
                 title="Panggil Ulang"
               >
                 <Volume2 className="h-3 w-3" />
@@ -81,7 +97,8 @@ export function QueueCard({
           <div className="flex items-center gap-1">
             <Button
               size="sm"
-              onClick={onComplete}
+              onClick={guard(onComplete)}
+              disabled={busy}
               className="bg-green-600 hover:bg-green-700 text-white"
             >
               <CheckCircle className="mr-1 h-3 w-3" />
@@ -91,7 +108,8 @@ export function QueueCard({
               <Button
                 size="sm"
                 variant="outline"
-                onClick={onRecall}
+                onClick={guard(onRecall)}
+                disabled={busy}
                 title="Panggil Ulang"
               >
                 <Volume2 className="h-3 w-3" />
@@ -199,13 +217,14 @@ export function QueueCard({
                   {(queue.status === "waiting" ||
                     queue.status === "called") && (
                     <>
-                      <DropdownMenuItem onClick={onSkip}>
+                      <DropdownMenuItem onClick={guard(onSkip)} disabled={busy}>
                         <SkipForward className="mr-2 h-4 w-4" />
                         Lewati
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
-                        onClick={onCancel}
+                        onClick={guard(onCancel)}
+                        disabled={busy}
                         className="text-destructive focus:text-destructive"
                       >
                         <XCircle className="mr-2 h-4 w-4" />

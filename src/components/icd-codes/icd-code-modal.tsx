@@ -1,5 +1,7 @@
 "use client";
 
+import { toast } from "sonner";
+import { getApiErrorMessage } from "@/lib/api-error";
 import { useEffect, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -144,10 +146,14 @@ export function IcdCodeModal({
         await icdCodeService.createIcdCode(payload);
       }
 
+      toast.success("Kode ICD berhasil disimpan");
       onSuccess();
       onOpenChange(false);
     } catch (error) {
       console.error("Error saving ICD code:", error);
+      toast.error("Kode ICD belum tersimpan", {
+        description: getApiErrorMessage(error),
+      });
     } finally {
       setIsSubmitting(false);
     }

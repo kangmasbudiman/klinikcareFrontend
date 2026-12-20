@@ -110,24 +110,34 @@ export default function InpatientRoomsPage() {
     }
   };
 
+  // Satu aksi bed sekaligus (cegah bed dobel karena klik/Enter berulang)
+  const [bedBusy, setBedBusy] = useState(false);
+
   const addBed = async (room: InpatientRoom) => {
     const code = (newBed[room.id] ?? "").trim();
-    if (!code) return;
+    if (!code || bedBusy) return;
+    setBedBusy(true);
     try {
       await inpatientService.addBed(room.id, code);
       setNewBed((b) => ({ ...b, [room.id]: "" }));
-      load();
+      await load();
     } catch (e) {
       toast.error(apiMessage(e, "Gagal menambah bed"));
+    } finally {
+      setBedBusy(false);
     }
   };
 
   const removeBed = async (bedId: number) => {
+    if (bedBusy) return;
+    setBedBusy(true);
     try {
       await inpatientService.deleteBed(bedId);
-      load();
+      await load();
     } catch (e) {
       toast.error(apiMessage(e, "Gagal menghapus bed"));
+    } finally {
+      setBedBusy(false);
     }
   };
 
@@ -226,6 +236,7 @@ export default function InpatientRoomsPage() {
                         <button
                           type="button"
                           onClick={() => removeBed(bed.id)}
+                          disabled={bedBusy}
                           className="ml-0.5 hidden rounded hover:text-destructive group-hover:inline"
                           aria-label={`Hapus bed ${bed.code}`}
                         >
@@ -247,7 +258,12 @@ export default function InpatientRoomsPage() {
                     onKeyDown={(e) => e.key === "Enter" && addBed(room)}
                     className="h-9"
                   />
-                  <Button size="sm" variant="outline" onClick={() => addBed(room)}>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => addBed(room)}
+                    disabled={bedBusy}
+                  >
                     <Plus className="mr-1 h-4 w-4" />
                     Bed
                   </Button>

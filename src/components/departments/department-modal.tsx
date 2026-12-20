@@ -1,5 +1,7 @@
 "use client";
 
+import { toast } from "sonner";
+import { getApiErrorMessage } from "@/lib/api-error";
 import { useEffect, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -157,10 +159,14 @@ export function DepartmentModal({
         );
       }
 
+      toast.success("Poli berhasil disimpan");
       onSuccess();
       onOpenChange(false);
     } catch (error) {
       console.error("Error saving department:", error);
+      toast.error("Poli belum tersimpan", {
+        description: getApiErrorMessage(error),
+      });
     } finally {
       setIsSubmitting(false);
     }

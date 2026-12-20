@@ -1,3 +1,4 @@
+import { localDateString } from "@/lib/utils";
 import axios from "@/lib/axios";
 import type {
   Queue,
@@ -215,7 +216,7 @@ const queueService = {
 
   // Helper: Get today's date string
   getTodayDateString(): string {
-    return new Date().toISOString().split("T")[0];
+    return localDateString();
   },
 };
 

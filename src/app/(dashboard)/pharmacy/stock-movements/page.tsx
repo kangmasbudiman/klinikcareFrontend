@@ -60,6 +60,7 @@ import {
 } from "@/components/ui/select";
 import { Pagination } from "@/components/ui/pagination";
 import { Skeleton } from "@/components/ui/skeleton";
+import { MedicineCombobox } from "@/components/pharmacy/medicine-combobox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import {
@@ -74,7 +75,6 @@ import type {
   StockMovementReason,
   StockAdjustmentPayload,
   StockCardResponse,
-  Medicine,
   MedicineBatch,
 } from "@/types/pharmacy";
 import { MOVEMENT_REASON_LABELS } from "@/types/pharmacy";
@@ -95,7 +95,6 @@ export default function StockMovementsPage() {
   // State
   const [movements, setMovements] = useState<StockMovement[]>([]);
   const [stats, setStats] = useState<StockMovementStats | null>(null);
-  const [medicines, setMedicines] = useState<Medicine[]>([]);
   const [selectedMedicineBatches, setSelectedMedicineBatches] = useState<MedicineBatch[]>([]);
   const [stockCard, setStockCard] = useState<StockCardResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -171,15 +170,6 @@ export default function StockMovementsPage() {
     }
   };
 
-  const fetchMedicines = async () => {
-    try {
-      const response = await medicineService.getActiveMedicines({});
-      setMedicines(response.data);
-    } catch (error) {
-      console.error("Error fetching medicines:", error);
-    }
-  };
-
   const fetchMedicineBatches = async (medicineId: number) => {
     try {
       const response = await medicineService.getMedicineBatches(medicineId);
@@ -203,7 +193,6 @@ export default function StockMovementsPage() {
   useEffect(() => {
     fetchMovements();
     fetchStats();
-    fetchMedicines();
   }, [fetchMovements]);
 
   // Watch for medicine changes to load batches
@@ -493,22 +482,13 @@ export default function StockMovementsPage() {
               </div>
               <div>
                 <Label>Obat</Label>
-                <Select
-                  value={filters.medicine_id?.toString() || ""}
-                  onValueChange={handleMedicineFilter}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Semua Obat" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="">Semua Obat</SelectItem>
-                    {medicines.map((medicine) => (
-                      <SelectItem key={medicine.id} value={medicine.id.toString()}>
-                        {medicine.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <MedicineCombobox
+                  value={filters.medicine_id}
+                  onChange={(med) => handleMedicineFilter(med ? String(med.id) : "")}
+                  allowClear
+                  clearLabel="Semua Obat"
+                  aria-label="Filter obat"
+                />
               </div>
             </div>
           )}
@@ -653,29 +633,19 @@ export default function StockMovementsPage() {
               <Label>
                 Obat <span className="text-red-500">*</span>
               </Label>
-              <Select
-                value={form.watch("medicine_id")?.toString() || ""}
-                onValueChange={(value) => {
-                  form.setValue("medicine_id", parseInt(value));
+              <MedicineCombobox
+                value={form.watch("medicine_id")}
+                placeholder="Pilih Obat"
+                showStock
+                aria-invalid={!!form.formState.errors.medicine_id}
+                onChange={(med) => {
+                  if (!med) return;
+                  form.setValue("medicine_id", med.id, {
+                    shouldValidate: form.formState.isSubmitted,
+                  });
                   form.setValue("medicine_batch_id", undefined);
                 }}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Pilih Obat" />
-                </SelectTrigger>
-                <SelectContent>
-                  {medicines.map((medicine) => (
-                    <SelectItem key={medicine.id} value={medicine.id.toString()}>
-                      <div className="flex justify-between w-full">
-                        <span>{medicine.name}</span>
-                        <span className="text-muted-foreground ml-2">
-                          Stok: {medicine.current_stock}
-                        </span>
-                      </div>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              />
               {form.formState.errors.medicine_id && (
                 <p className="text-sm text-red-500">
                   {form.formState.errors.medicine_id.message}

@@ -82,11 +82,11 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Pagination } from "@/components/ui/pagination";
 import { Skeleton } from "@/components/ui/skeleton";
+import { MedicineCombobox } from "@/components/pharmacy/medicine-combobox";
 
 import {
   purchaseOrderService,
   supplierService,
-  medicineService,
 } from "@/services/pharmacy.service";
 import type {
   PurchaseOrder,
@@ -95,7 +95,6 @@ import type {
   PurchaseOrderStats,
   PurchaseOrderStatus,
   Supplier,
-  Medicine,
 } from "@/types/pharmacy";
 import { PO_STATUS_COLORS, PO_STATUS_LABELS } from "@/types/pharmacy";
 
@@ -125,7 +124,8 @@ export default function PurchaseOrdersPage() {
   const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrder[]>([]);
   const [stats, setStats] = useState<PurchaseOrderStats | null>(null);
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
-  const [medicines, setMedicines] = useState<Medicine[]>([]);
+  // Nama obat untuk item PO yang sudah ada (label combobox).
+  const [medicineNames, setMedicineNames] = useState<Record<number, string>>({});
   const [loading, setLoading] = useState(true);
   const [statsLoading, setStatsLoading] = useState(true);
 
@@ -222,25 +222,10 @@ export default function PurchaseOrdersPage() {
     }
   };
 
-  const fetchMedicines = async () => {
-    try {
-      // Gunakan getMedicines dengan filter active untuk mendapatkan purchase_price
-      const response = await medicineService.getMedicines({
-        status: "active",
-        per_page: 1000,
-      });
-      console.log("Medicines data:", response.data);
-      setMedicines(response.data);
-    } catch (error) {
-      console.error("Error fetching medicines:", error);
-    }
-  };
-
   useEffect(() => {
     fetchPurchaseOrders();
     fetchStats();
     fetchSuppliers();
-    fetchMedicines();
   }, [fetchPurchaseOrders]);
 
   // Handlers
@@ -271,6 +256,13 @@ export default function PurchaseOrdersPage() {
         // Fetch detail PO untuk mendapatkan items dengan harga
         const detail = await purchaseOrderService.getPurchaseOrderById(po.id);
         setSelectedPO(detail);
+        setMedicineNames(
+          Object.fromEntries(
+            (detail.items ?? [])
+              .filter((item) => item.medicine?.name)
+              .map((item) => [item.medicine_id, item.medicine!.name]),
+          ),
+        );
         form.reset({
           supplier_id: detail.supplier_id,
           order_date: detail.order_date,
@@ -948,59 +940,34 @@ export default function PurchaseOrdersPage() {
 
               <div className="space-y-4">
                 {fields.map((field, index) => {
-                  const selectedMedicine = medicines.find(
-                    (m) => m.id === form.watch(`items.${index}.medicine_id`),
+                  const selectedMedicineId = form.watch(
+                    `items.${index}.medicine_id`,
                   );
                   return (
                     <Card key={field.id} className="p-4">
                       <div className="grid gap-4 md:grid-cols-6">
                         <div className="md:col-span-2 space-y-2">
                           <Label>Obat</Label>
-                          <Select
-                            value={
-                              form
-                                .watch(`items.${index}.medicine_id`)
-                                ?.toString() || ""
+                          <MedicineCombobox
+                            value={selectedMedicineId}
+                            selectedLabel={medicineNames[selectedMedicineId]}
+                            placeholder="Pilih Obat"
+                            includePurchasePrice
+                            aria-invalid={
+                              !!form.formState.errors.items?.[index]?.medicine_id
                             }
-                            onValueChange={(value) => {
-                              const med = medicines.find(
-                                (m) => m.id === parseInt(value),
-                              );
-                              console.log("Selected medicine:", med);
-                              console.log(
-                                "Purchase price:",
-                                med?.purchase_price,
-                              );
+                            onChange={(med) => {
+                              if (!med) return;
+                              form.setValue(`items.${index}.medicine_id`, med.id, {
+                                shouldValidate: form.formState.isSubmitted,
+                              });
+                              form.setValue(`items.${index}.unit`, med.unit || "");
                               form.setValue(
-                                `items.${index}.medicine_id`,
-                                parseInt(value),
+                                `items.${index}.unit_price`,
+                                Number(med.purchase_price) || 0,
                               );
-                              if (med) {
-                                form.setValue(
-                                  `items.${index}.unit`,
-                                  med.unit || "",
-                                );
-                                form.setValue(
-                                  `items.${index}.unit_price`,
-                                  Number(med.purchase_price) || 0,
-                                );
-                              }
                             }}
-                          >
-                            <SelectTrigger>
-                              <SelectValue placeholder="Pilih Obat" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {medicines.map((med) => (
-                                <SelectItem
-                                  key={med.id}
-                                  value={med.id.toString()}
-                                >
-                                  {med.name}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                          />
                         </div>
 
                         <div className="space-y-2">

@@ -1,5 +1,7 @@
 "use client";
 
+import { toast } from "sonner";
+import { getApiErrorMessage } from "@/lib/api-error";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -148,10 +150,14 @@ export function UserModal({
         await userService.createUser(payload as CreateUserFormData);
       }
 
+      toast.success("Pengguna berhasil disimpan");
       onSuccess();
       onOpenChange(false);
     } catch (error) {
       console.error("Error saving user:", error);
+      toast.error("Pengguna belum tersimpan", {
+        description: getApiErrorMessage(error),
+      });
     } finally {
       setIsSubmitting(false);
     }

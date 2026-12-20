@@ -54,7 +54,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useAuth } from "@/providers/auth-provider";
 import { OnboardingChecklist } from "@/components/dashboard/onboarding-checklist";
 import { ROLE_LABELS, type UserRole } from "@/types";
-import { getInitials } from "@/lib/utils";
+import { getInitials, localDateString } from "@/lib/utils";
 
 import reportService from "@/services/report.service";
 import patientService from "@/services/patient.service";
@@ -122,23 +122,21 @@ function formatPercent(value: number): string {
 }
 
 function getTodayRange() {
-  const today = new Date().toISOString().split("T")[0];
+  const today = localDateString();
   return { start_date: today, end_date: today };
 }
 
 function getMonthRange() {
   const now = new Date();
-  const start = new Date(now.getFullYear(), now.getMonth(), 1)
-    .toISOString()
-    .split("T")[0];
-  const end = now.toISOString().split("T")[0];
+  const start = localDateString(new Date(now.getFullYear(), now.getMonth(), 1));
+  const end = localDateString(now);
   return { start_date: start, end_date: end };
 }
 
 function getYearRange() {
   const now = new Date();
-  const start = new Date(now.getFullYear(), 0, 1).toISOString().split("T")[0];
-  const end = now.toISOString().split("T")[0];
+  const start = localDateString(new Date(now.getFullYear(), 0, 1));
+  const end = localDateString(now);
   return { start_date: start, end_date: end };
 }
 
@@ -292,7 +290,7 @@ export default function DashboardPage() {
 
   const fetchDashboardData = useCallback(async () => {
     setLoading(true);
-    const today = new Date().toISOString().split("T")[0];
+    const today = localDateString();
     const monthRange = getMonthRange();
     const yearRange = getYearRange();
 

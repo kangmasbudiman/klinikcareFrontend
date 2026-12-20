@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Loader2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -15,7 +15,8 @@ import {
 } from "@/components/ui/select";
 import { formatCurrency } from "@/lib/utils";
 import serviceService from "@/services/service.service";
-import { medicineService } from "@/services/pharmacy.service";
+import { MedicineCombobox } from "@/components/pharmacy/medicine-combobox";
+import type { Medicine } from "@/types/pharmacy";
 import inpatientService, { apiMessage } from "@/services/inpatient.service";
 import type { ChargeType } from "@/types/inpatient";
 import { useAuth } from "@/providers/auth-provider";
@@ -42,7 +43,7 @@ export function ChargeForm({
 }) {
   const [type, setType] = useState<ChargeType>("service");
   const [services, setServices] = useState<Option[]>([]);
-  const [medicines, setMedicines] = useState<Option[]>([]);
+  const [medicine, setMedicine] = useState<Medicine | null>(null);
   const [itemId, setItemId] = useState("");
   const [name, setName] = useState("");
   const [qty, setQty] = useState("1");
@@ -51,23 +52,6 @@ export function ChargeForm({
   const { user } = useAuth();
   // Stok hanya dipotong bila modul farmasi aktif (sama dengan aturan backend).
   const tracksStock = activeModules(user).includes("farmasi");
-
-  const loadMedicines = useCallback(() => {
-    medicineService
-      .getActiveMedicines()
-      .then((r) =>
-        setMedicines(
-          r.data.map((m) => ({
-            id: m.id,
-            name: m.name,
-            price: Number(m.selling_price ?? 0),
-            hint: m.unit ?? undefined,
-            stock: Number(m.current_stock ?? 0),
-          })),
-        ),
-      )
-      .catch(() => setMedicines([]));
-  }, []);
 
   useEffect(() => {
     serviceService
@@ -85,12 +69,22 @@ export function ChargeForm({
       .catch(() => setServices([]));
   }, []);
 
-  useEffect(() => {
-    loadMedicines();
-  }, [loadMedicines, chargeCount]);
-
-  const options = type === "service" ? services : type === "medicine" ? medicines : [];
-  const selected = options.find((o) => String(o.id) === itemId);
+  const medicineOption: Option | undefined =
+    medicine && String(medicine.id) === itemId
+      ? {
+          id: medicine.id,
+          name: medicine.name,
+          price: Number(medicine.selling_price ?? 0),
+          hint: medicine.unit ?? undefined,
+          stock: Number(medicine.current_stock ?? 0),
+        }
+      : undefined;
+  const selected =
+    type === "service"
+      ? services.find((o) => String(o.id) === itemId)
+      : type === "medicine"
+        ? medicineOption
+        : undefined;
   const showStock = type === "medicine" && tracksStock;
   const overStock = showStock && selected?.stock !== undefined && (Number(qty) || 1) > selected.stock;
 
@@ -119,6 +113,7 @@ export function ChargeForm({
       });
       toast.success("Biaya ditambahkan");
       setItemId("");
+      setMedicine(null);
       setName("");
       setQty("1");
       setPrice("");
@@ -139,6 +134,7 @@ export function ChargeForm({
           onValueChange={(v) => {
             setType(v as ChargeType);
             setItemId("");
+            setMedicine(null);
             setPrice("");
           }}
         >
@@ -161,24 +157,31 @@ export function ChargeForm({
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
+        ) : type === "medicine" ? (
+          <MedicineCombobox
+            className="h-9"
+            value={itemId ? Number(itemId) : null}
+            placeholder="Pilih…"
+            aria-label="Pilih obat"
+            showPrice="selling"
+            showStock={tracksStock}
+            disableOutOfStock={tracksStock}
+            // Muat ulang sisa stok saat biaya ditambah/dihapus.
+            refreshKey={chargeCount}
+            onChange={(m) => {
+              setMedicine(m);
+              setItemId(m ? String(m.id) : "");
+            }}
+          />
         ) : (
           <Select value={itemId} onValueChange={setItemId}>
             <SelectTrigger className="h-9">
-              <SelectValue placeholder={options.length ? "Pilih…" : "Belum ada data"} />
+              <SelectValue placeholder={services.length ? "Pilih…" : "Belum ada data"} />
             </SelectTrigger>
             <SelectContent className="max-h-72">
-              {options.map((o) => (
-                <SelectItem
-                  key={o.id}
-                  value={String(o.id)}
-                  disabled={showStock && (o.stock ?? 0) <= 0}
-                >
+              {services.map((o) => (
+                <SelectItem key={o.id} value={String(o.id)}>
                   {o.name} · {formatCurrency(o.price)}
-                  {showStock && (
-                    <span className={(o.stock ?? 0) > 0 ? "text-muted-foreground" : "text-destructive"}>
-                      {" "}· {(o.stock ?? 0) > 0 ? `stok ${o.stock} ${o.hint ?? ""}` : "stok habis"}
-                    </span>
-                  )}
                 </SelectItem>
               ))}
             </SelectContent>

@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { PastDateBadge } from "@/components/shared/past-date-badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Table,
@@ -106,45 +107,19 @@ export default function CashierPage() {
         true, // unpaid_only
       );
 
-      // Fetch prescriptions for today to get prescription counts
-      const prescriptionsResponse = await medicalRecordService.getPrescriptions(
-        {
-          date: medicalRecordService.getTodayDateString(),
-        },
-      );
-
-      // Create maps for prescription data
-      const prescriptionCountMap = new Map<number, number>();
-      const prescriptionDataMap = new Map<number, Prescription[]>();
-
-      prescriptionsResponse.data.forEach((prescription: Prescription) => {
-        if (prescription.medical_record_id) {
-          // Count items
-          const currentCount =
-            prescriptionCountMap.get(prescription.medical_record_id) || 0;
-          const itemsCount = prescription.items?.length || 0;
-          prescriptionCountMap.set(
-            prescription.medical_record_id,
-            currentCount + itemsCount,
-          );
-
-          // Store prescription data
-          const existingPrescriptions =
-            prescriptionDataMap.get(prescription.medical_record_id) || [];
-          prescriptionDataMap.set(prescription.medical_record_id, [
-            ...existingPrescriptions,
-            prescription,
-          ]);
-        }
-      });
-
-      // Merge prescription counts and data into examinations
+      // Resep sudah ikut dimuat backend (termasuk tagihan hari sebelumnya)
       const examinationsWithPrescriptions = response.data.map(
-        (record: MedicalRecord) => ({
-          ...record,
-          prescription_items_count: prescriptionCountMap.get(record.id) || 0,
-          prescriptions_data: prescriptionDataMap.get(record.id) || [],
-        }),
+        (record: MedicalRecord) => {
+          const prescriptions = record.prescriptions ?? [];
+          return {
+            ...record,
+            prescription_items_count: prescriptions.reduce(
+              (sum, p) => sum + (p.items?.length || 0),
+              0,
+            ),
+            prescriptions_data: prescriptions,
+          };
+        },
       );
 
       setCompletedExaminations(examinationsWithPrescriptions);
@@ -487,6 +462,7 @@ export default function CashierPage() {
                           <TableRow key={record.id}>
                             <TableCell className="font-medium">
                               {record.queue?.queue_code || "-"}
+                              <PastDateBadge date={record.visit_date} />
                             </TableCell>
                             <TableCell>
                               <div>
