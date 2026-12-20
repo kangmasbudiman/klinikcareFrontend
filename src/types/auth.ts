@@ -24,6 +24,7 @@ export interface UserClinic {
   code: string;
   name: string;
   plan: string;
+  plan_label?: string;
   type?: string;
   type_label?: string;
   modules?: string[];

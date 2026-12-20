@@ -11,6 +11,7 @@ import {
   CreditCard,
   FileText,
   Building2,
+  Crown,
   Layers,
   Shield,
   Monitor,
@@ -331,6 +332,13 @@ const settingsItem: NavItem = {
   description: "Profil dan kata sandi",
 };
 
+const subscriptionItem: NavItem = {
+  title: "Langganan",
+  href: "/settings/subscription",
+  icon: Crown,
+  description: "Paket, masa berlaku, dan perpanjangan",
+};
+
 // Admin: semua laporan dalam satu grup; Surat Medis ke grup Pasien
 const adminPatientSection: NavSection = {
   ...patientSection,
@@ -398,7 +406,7 @@ export const roleNavigation: Record<UserRole | PlatformRole, NavSection[]> = {
     publicScreenSection,
     masterDataSection,
     userManagementSection,
-    { title: "Lainnya", items: [settingsItem] },
+    { title: "Lainnya", items: [subscriptionItem, settingsItem] },
   ],
   admin_klinik: [
     { title: "Menu Utama", items: [dashboardItem] },
@@ -411,7 +419,7 @@ export const roleNavigation: Record<UserRole | PlatformRole, NavSection[]> = {
     publicScreenSection,
     masterDataSection,
     userManagementSection,
-    { title: "Lainnya", items: [settingsItem] },
+    { title: "Lainnya", items: [subscriptionItem, settingsItem] },
   ],
   dokter: [
     { title: "Menu Utama", items: [dashboardItem] },

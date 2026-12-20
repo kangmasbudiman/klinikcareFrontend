@@ -39,6 +39,7 @@ export interface PlanModulesData {
   modules: { key: ClinicModule; label: string; available: boolean }[];
   matrix: Record<ClinicPlan, ClinicModule[]>;
   defaults: Record<ClinicPlan, ClinicModule[]>;
+  contact: { whatsapp: string | null; email: string | null };
 }
 
 export interface PlatformStats {
@@ -181,6 +182,14 @@ const platformService = {
     const res = await api.put<{ data: PlanModulesData; message: string }>(
       "/api/platform/plan-modules",
       { plans },
+    );
+    return res.data;
+  },
+
+  async updateSalesContact(contact: { whatsapp: string; email: string }) {
+    const res = await api.put<{ data: PlanModulesData; message: string }>(
+      "/api/platform/sales-contact",
+      { whatsapp: contact.whatsapp || null, email: contact.email || null },
     );
     return res.data;
   },

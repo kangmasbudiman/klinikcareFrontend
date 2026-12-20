@@ -132,7 +132,12 @@ export default function DashboardLayout({
         )}
       >
         <div className="w-full pb-8 pr-4 pt-2">
-          {!isPlatformAdmin && <TrialBanner clinic={user?.clinic} />}
+          {!isPlatformAdmin && (
+            <TrialBanner
+              clinic={user?.clinic}
+              canManage={user?.role === "admin_klinik" || user?.role === "super_admin"}
+            />
+          )}
           <PageTransition>
             <ModuleGate pathname={pathname}>{children}</ModuleGate>
           </PageTransition>

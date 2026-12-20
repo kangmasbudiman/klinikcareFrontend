@@ -2,7 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Check, Layers, Loader2, RotateCcw, Save } from "lucide-react";
+import { Check, Layers, Loader2, MessageCircle, RotateCcw, Save } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { getApiErrorMessage } from "@/lib/api-error";
@@ -23,6 +25,26 @@ export default function PlanModulesPage() {
   const [matrix, setMatrix] = useState<Matrix | null>(null);
   const [saved, setSaved] = useState("");
   const [saving, setSaving] = useState(false);
+  const [contact, setContact] = useState({ whatsapp: "", email: "" });
+  const [savingContact, setSavingContact] = useState(false);
+
+  const saveContact = async () => {
+    setSavingContact(true);
+    try {
+      const res = await platformService.updateSalesContact(contact);
+      setContact({
+        whatsapp: res.data.contact.whatsapp ?? "",
+        email: res.data.contact.email ?? "",
+      });
+      toast.success(res.message, {
+        description: "Dipakai tombol Perpanjang/Upgrade di halaman Langganan klinik.",
+      });
+    } catch (e) {
+      toast.error("Gagal menyimpan kontak", { description: getApiErrorMessage(e) });
+    } finally {
+      setSavingContact(false);
+    }
+  };
 
   useEffect(() => {
     platformService
@@ -30,6 +52,7 @@ export default function PlanModulesPage() {
       .then((d) => {
         setData(d);
         setMatrix(d.matrix);
+        setContact({ whatsapp: d.contact?.whatsapp ?? "", email: d.contact?.email ?? "" });
         setSaved(sortKey(d.matrix));
       })
       .catch((e) => toast.error("Gagal memuat paket", { description: getApiErrorMessage(e) }));
@@ -165,6 +188,47 @@ export default function PlanModulesPage() {
               </tbody>
             </table>
           )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="space-y-4 pt-6">
+          <div className="flex items-start gap-3">
+            <MessageCircle className="mt-0.5 h-5 w-5 text-primary" />
+            <div>
+              <p className="font-semibold">Kontak Penjualan</p>
+              <p className="text-sm text-muted-foreground">
+                Tujuan tombol &quot;Perpanjang&quot; dan &quot;Pilih paket&quot; di halaman Langganan
+                klinik. WhatsApp didahulukan; bila kosong, memakai email.
+              </p>
+            </div>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+            <div className="space-y-1.5">
+              <Label htmlFor="sales_wa">Nomor WhatsApp</Label>
+              <Input
+                id="sales_wa"
+                inputMode="tel"
+                placeholder="08xxxxxxxxxx"
+                value={contact.whatsapp}
+                onChange={(e) => setContact({ ...contact, whatsapp: e.target.value })}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="sales_email">Email</Label>
+              <Input
+                id="sales_email"
+                type="email"
+                placeholder="sales@…"
+                value={contact.email}
+                onChange={(e) => setContact({ ...contact, email: e.target.value })}
+              />
+            </div>
+            <Button onClick={saveContact} disabled={savingContact || !data}>
+              {savingContact ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+              Simpan Kontak
+            </Button>
+          </div>
         </CardContent>
       </Card>
 
