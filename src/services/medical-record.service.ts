@@ -214,7 +214,7 @@ const medicalRecordService = {
   async updatePrescriptionStatus(
     id: number,
     status: PrescriptionStatus,
-  ): Promise<PrescriptionResponse> {
+  ): Promise<PrescriptionResponse & { unlinked_items?: string[] }> {
     const response = await axios.patch(`/api/prescriptions/${id}/status`, {
       status,
     });

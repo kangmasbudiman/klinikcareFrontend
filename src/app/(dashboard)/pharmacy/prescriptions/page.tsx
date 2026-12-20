@@ -109,7 +109,10 @@ export default function PharmacyPrescriptionsPage() {
   const handleUpdateStatus = async (id: number, status: PrescriptionStatus) => {
     setIsProcessing(true);
     try {
-      await medicalRecordService.updatePrescriptionStatus(id, status);
+      const result = await medicalRecordService.updatePrescriptionStatus(
+        id,
+        status,
+      );
 
       const statusLabels: Record<PrescriptionStatus, string> = {
         pending: "Menunggu",
@@ -118,7 +121,18 @@ export default function PharmacyPrescriptionsPage() {
         cancelled: "Dibatalkan",
       };
 
-      toast.success(`Status resep diubah menjadi "${statusLabels[status]}"`);
+      toast.success(`Status resep diubah menjadi "${statusLabels[status]}"`, {
+        description:
+          status === "completed"
+            ? "Stok obat sudah dikurangi otomatis."
+            : undefined,
+      });
+      if (result.unlinked_items?.length) {
+        toast.warning("Sebagian obat tidak memotong stok", {
+          description: `${result.unlinked_items.join(", ")} tidak ada di master obat (racikan/obat bebas). Sesuaikan stoknya manual bila perlu.`,
+          duration: 8000,
+        });
+      }
       await fetchPrescriptions();
       setIsDetailModalOpen(false);
     } catch (error: any) {

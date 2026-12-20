@@ -120,8 +120,12 @@ export function ExaminationForm({
   // Load existing prescriptions
   useEffect(() => {
     if (medicalRecord.prescriptions && medicalRecord.prescriptions.length > 0) {
-      const existingItems = medicalRecord.prescriptions.flatMap((p) =>
+      // Resep yang dibatalkan apotek tidak dimuat ulang ke form.
+      const existingItems = medicalRecord.prescriptions
+        .filter((p) => p.status !== "cancelled")
+        .flatMap((p) =>
         (p.items || []).map((item) => ({
+          medicine_id: item.medicine_id ?? undefined,
           medicine_name: item.medicine_name,
           dosage: item.dosage || "",
           frequency: item.frequency || "",

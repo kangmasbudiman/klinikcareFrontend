@@ -105,6 +105,7 @@ export type PrescriptionStatus =
 export interface PrescriptionItem {
   id: number;
   prescription_id: number;
+  medicine_id?: number | null;
   medicine_name: string;
   dosage: string | null;
   frequency: string | null;
