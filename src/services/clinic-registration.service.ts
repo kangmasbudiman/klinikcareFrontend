@@ -16,6 +16,8 @@ export interface ClinicRegistrationPayload {
   email: string;
   password: string;
   password_confirmation: string;
+  type?: string;
+  modules?: string[];
 }
 
 export interface ClinicRegistrationResult {

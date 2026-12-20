@@ -45,6 +45,8 @@ import type {
 import type { Queue } from "@/types/queue";
 import medicalRecordService from "@/services/medical-record.service";
 import { toast } from "sonner";
+import { useAuth } from "@/providers/auth-provider";
+import { activeModules } from "@/lib/clinic-modules";
 
 interface ExaminationFormProps {
   medicalRecord: MedicalRecord;
@@ -62,6 +64,8 @@ export function ExaminationForm({
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [activeTab, setActiveTab] = useState("anamnesis");
+  const { user } = useAuth();
+  const hasPenunjang = activeModules(user).includes("penunjang");
   const [resultsRefresh, setResultsRefresh] = useState(0);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [anamnesisRecordingField, setAnamnesisRecordingField] = useState<
@@ -376,7 +380,9 @@ export function ExaminationForm({
         transition={{ delay: 0.1 }}
       >
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-7">
+          <TabsList
+            className={`grid w-full ${hasPenunjang ? "grid-cols-7" : "grid-cols-6"}`}
+          >
             <TabsTrigger value="anamnesis" className="gap-1">
               <ClipboardList className="h-4 w-4" />
               <span className="hidden sm:inline">Anamnesis</span>
@@ -389,10 +395,12 @@ export function ExaminationForm({
               <FileText className="h-4 w-4" />
               <span className="hidden sm:inline">Diagnosis</span>
             </TabsTrigger>
-            <TabsTrigger value="results" className="gap-1">
-              <FlaskConical className="h-4 w-4" />
-              <span className="hidden sm:inline">Penunjang</span>
-            </TabsTrigger>
+            {hasPenunjang && (
+              <TabsTrigger value="results" className="gap-1">
+                <FlaskConical className="h-4 w-4" />
+                <span className="hidden sm:inline">Penunjang</span>
+              </TabsTrigger>
+            )}
             <TabsTrigger value="prescription" className="gap-1">
               <Pill className="h-4 w-4" />
               <span className="hidden sm:inline">Resep</span>
@@ -568,13 +576,15 @@ export function ExaminationForm({
           </TabsContent>
 
           {/* Hasil pemeriksaan penunjang (lab/radiologi) */}
-          <TabsContent value="results" className="mt-4">
-            <LabResultsPanel
-              medicalRecordId={medicalRecord.id}
-              refreshKey={resultsRefresh}
-              hasUnsavedServices={hasUnsavedSupportServices}
-            />
-          </TabsContent>
+          {hasPenunjang && (
+            <TabsContent value="results" className="mt-4">
+              <LabResultsPanel
+                medicalRecordId={medicalRecord.id}
+                refreshKey={resultsRefresh}
+                hasUnsavedServices={hasUnsavedSupportServices}
+              />
+            </TabsContent>
+          )}
 
           {/* Prescription Tab */}
           <TabsContent value="prescription" className="mt-4">

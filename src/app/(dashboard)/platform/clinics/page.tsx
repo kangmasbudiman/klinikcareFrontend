@@ -50,12 +50,18 @@ import platformService, {
   type PlatformClinic,
   type PlatformStats,
 } from "@/services/platform.service";
+import { ClinicTypeModulePicker } from "@/components/clinic/clinic-type-module-picker";
+import { ALL_MODULES, CLINIC_TYPES } from "@/lib/clinic-modules";
 
 const PLAN_LABELS: Record<ClinicPlan, string> = {
   trial: "Trial",
   basic: "Basic",
   pro: "Pro",
 };
+
+function typeLabel(type?: string) {
+  return CLINIC_TYPES.find((t) => t.key === type)?.label ?? "Klinik Umum";
+}
 
 function formatDate(value: string | null) {
   if (!value) return "Tanpa batas";
@@ -159,6 +165,8 @@ export default function PlatformClinicsPage() {
         contact_phone: editing.contact_phone,
         contact_email: editing.contact_email || null,
         notes: editing.notes,
+        type: editing.type ?? "umum",
+        modules: editing.modules ?? ALL_MODULES,
       });
       toast.success("Data klinik diperbarui");
       setEditing(null);
@@ -262,6 +270,7 @@ export default function PlatformClinicsPage() {
                         </Link>
                         <div className="flex items-center gap-2 text-xs text-muted-foreground">
                           <span className="font-mono">{c.code}</span>
+                          <span>· {typeLabel(c.type)}</span>
                           {c.registered_via === "self_signup" && (
                             <Badge variant="outline" className="px-1.5 py-0 text-[10px] font-normal">
                               Daftar mandiri
@@ -423,7 +432,7 @@ export default function PlatformClinicsPage() {
 
       {/* Ubah status / langganan */}
       <Dialog open={!!editing} onOpenChange={(open) => !open && setEditing(null)}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
           {editing && (
             <>
               <DialogHeader>
@@ -471,6 +480,14 @@ export default function PlatformClinicsPage() {
                   <Switch
                     checked={editing.is_active}
                     onCheckedChange={(v) => setEditing({ ...editing, is_active: v })}
+                  />
+                </div>
+                <div className="rounded-lg border p-3">
+                  <ClinicTypeModulePicker
+                    compact
+                    type={editing.type ?? "umum"}
+                    modules={editing.modules ?? ALL_MODULES}
+                    onChange={(t, m) => setEditing({ ...editing, type: t, modules: m })}
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">

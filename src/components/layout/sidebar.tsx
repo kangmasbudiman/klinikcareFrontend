@@ -19,6 +19,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Logo, LogoMini } from "@/components/shared/logo";
 import { useAuth } from "@/providers/auth-provider";
 import { useClinicSettings } from "@/providers/clinic-settings-provider";
+import { activeModules } from "@/lib/clinic-modules";
 import {
   getNavigationForRole,
   type NavSection,
@@ -49,7 +50,12 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
   const clinicLogo = settings?.logo_url;
   const clinicName = settings?.name || "KlinikCare";
 
-  const navigation = user ? getNavigationForRole(user.role as UserRole) : [];
+  const navigation = user
+    ? getNavigationForRole(
+        user.role as UserRole,
+        user.clinic ? activeModules(user) : undefined,
+      )
+    : [];
 
   const toggleSection = (title: string) => {
     setExpandedSections((prev) =>

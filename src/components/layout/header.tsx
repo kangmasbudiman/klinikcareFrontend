@@ -33,6 +33,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ThemePresetPicker } from "./theme-preset-picker";
+import { activeModules, type ClinicModule } from "@/lib/clinic-modules";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -82,9 +83,12 @@ interface FlatNavItem extends NavItem {
   section: string;
 }
 
-function flattenNav(role: string | undefined): FlatNavItem[] {
+function flattenNav(
+  role: string | undefined,
+  modules?: ClinicModule[],
+): FlatNavItem[] {
   if (!role) return [];
-  return getNavigationForRole(role as UserRole).flatMap((section) =>
+  return getNavigationForRole(role as UserRole, modules).flatMap((section) =>
     section.items.flatMap((item) => [
       { ...item, section: section.title },
       ...(item.children ?? []).map((child) => ({ ...child, section: item.title })),
@@ -225,7 +229,12 @@ export function Header({ onMenuClick, sidebarCollapsed }: HeaderProps) {
   const [mounted, setMounted] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
-  const navItems = useMemo(() => flattenNav(user?.role), [user?.role]);
+  const modulesKey = user?.clinic?.modules?.join(",");
+  const navItems = useMemo(
+    () => flattenNav(user?.role, user?.clinic ? activeModules(user) : undefined),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [user?.role, modulesKey],
+  );
   // Halaman aktif = menu dengan href terpanjang yang cocok dengan URL.
   const current = useMemo(
     () =>

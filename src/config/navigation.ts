@@ -29,8 +29,10 @@ import {
   FileCode2,
   KeyRound,
   PlugZap,
+  Blocks,
 } from "lucide-react";
 import type { PlatformRole, UserRole } from "@/types";
+import { isPathEnabled, type ClinicModule } from "@/lib/clinic-modules";
 
 export interface NavItem {
   title: string;
@@ -61,6 +63,12 @@ const masterDataSection: NavSection = {
       href: "/master/clinic",
       icon: Building2,
       description: "Informasi dan pengaturan klinik",
+    },
+    {
+      title: "Jenis & Modul Klinik",
+      href: "/master/modules",
+      icon: Blocks,
+      description: "Pilih fitur yang dipakai klinik",
     },
     {
       title: "Departemen/Poli",
@@ -507,6 +515,28 @@ export const roleNavigation: Record<UserRole | PlatformRole, NavSection[]> = {
   ],
 };
 
-export function getNavigationForRole(role: UserRole | PlatformRole): NavSection[] {
-  return roleNavigation[role] || [];
+export function getNavigationForRole(
+  role: UserRole | PlatformRole,
+  modules?: ClinicModule[],
+): NavSection[] {
+  const sections = roleNavigation[role] || [];
+  if (!modules) return sections;
+  // Sembunyikan menu milik modul yang tidak aktif di klinik
+  return sections
+    .map((section) => ({
+      ...section,
+      items: section.items
+        .filter((item) => isPathEnabled(item.href, modules))
+        .map((item) =>
+          item.children
+            ? {
+                ...item,
+                children: item.children.filter((c) =>
+                  isPathEnabled(c.href, modules),
+                ),
+              }
+            : item,
+        ),
+    }))
+    .filter((section) => section.items.length > 0);
 }

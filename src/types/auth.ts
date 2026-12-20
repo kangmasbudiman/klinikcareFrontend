@@ -24,6 +24,9 @@ export interface UserClinic {
   code: string;
   name: string;
   plan: string;
+  type?: string;
+  type_label?: string;
+  modules?: string[];
   is_active: boolean;
   subscription_ends_at: string | null;
 }
@@ -68,6 +71,7 @@ export interface AuthContextType extends AuthState {
   login: (credentials: LoginCredentials) => Promise<void>;
   logout: () => Promise<void>;
   checkAuth: () => Promise<void>;
+  refreshUser: () => Promise<void>;
 }
 
 export const ROLE_LABELS: Record<UserRole, string> = {

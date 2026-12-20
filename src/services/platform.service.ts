@@ -1,3 +1,4 @@
+import type { ClinicModule, ClinicType } from "@/lib/clinic-modules";
 import api from "@/lib/axios";
 
 export type ClinicPlan = "trial" | "basic" | "pro";
@@ -16,6 +17,9 @@ export interface PlatformClinic {
   contact_phone: string | null;
   contact_email: string | null;
   notes: string | null;
+  /** Jenis klinik & modul aktif (lihat lib/clinic-modules) */
+  type?: ClinicType;
+  modules?: ClinicModule[] | null;
   created_at: string;
   staff_count?: number;
   patient_count?: number;
@@ -53,7 +57,8 @@ export type UpdateClinicPayload = Partial<
     | "contact_phone"
     | "contact_email"
     | "notes"
-  >
+    | "type"
+  > & { modules: ClinicModule[] }
 >;
 
 export type SatuSehatMonitorStatus =

@@ -9,6 +9,7 @@ import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
 import { PageTransition } from "@/components/layout/page-transition";
 import { TrialBanner } from "@/components/layout/trial-banner";
+import { ModuleGate } from "@/components/layout/module-gate";
 import { AnimatedBackground } from "@/components/layout/animated-background";
 import { useAuth } from "@/providers/auth-provider";
 import { Toaster } from "@/components/ui/sonner";
@@ -86,7 +87,9 @@ export default function DashboardLayout({
       >
         <div className="w-full pb-8 pr-4 pt-2">
           {!isPlatformAdmin && <TrialBanner clinic={user?.clinic} />}
-          <PageTransition>{children}</PageTransition>
+          <PageTransition>
+            <ModuleGate pathname={pathname}>{children}</ModuleGate>
+          </PageTransition>
         </div>
       </main>
 

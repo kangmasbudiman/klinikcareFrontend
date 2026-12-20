@@ -62,6 +62,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     checkAuth();
   }, [checkAuth]);
 
+  /** Muat ulang data user tanpa layar loading (mis. setelah modul klinik diubah). */
+  const refreshUser = useCallback(async () => {
+    const response = await authService.getCurrentUser();
+    if (response.success && response.data) {
+      setUser(response.data);
+      localStorage.setItem("auth_user", JSON.stringify(response.data));
+    }
+  }, []);
+
   const login = async (credentials: LoginCredentials) => {
     setIsLoading(true);
     try {
@@ -117,6 +126,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         login,
         logout,
         checkAuth,
+        refreshUser,
       }}
     >
       {children}

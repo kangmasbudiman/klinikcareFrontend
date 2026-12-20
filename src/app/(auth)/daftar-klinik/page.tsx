@@ -21,6 +21,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ClinicTypeModulePicker } from "@/components/clinic/clinic-type-module-picker";
+import {
+  CLINIC_TYPES,
+  type ClinicModule,
+  type ClinicType,
+} from "@/lib/clinic-modules";
 import { Logo } from "@/components/shared/logo";
 import { useAuth } from "@/providers/auth-provider";
 import clinicRegistrationService, {
@@ -74,6 +80,10 @@ export default function DaftarKlinikPage() {
   // Diisi dari server (CLINIC_TRIAL_DAYS / CLINIC_SELF_SIGNUP)
   const [trialDays, setTrialDays] = useState(14);
   const [signupOpen, setSignupOpen] = useState(true);
+  const [clinicType, setClinicType] = useState<ClinicType>("umum");
+  const [modules, setModules] = useState<ClinicModule[]>(
+    () => [...(CLINIC_TYPES.find((t) => t.key === "umum")?.modules ?? [])],
+  );
 
   useEffect(() => {
     clinicRegistrationService
@@ -148,6 +158,8 @@ export default function DaftarKlinikPage() {
       const res = await clinicRegistrationService.register({
         ...form,
         email: form.email.trim(),
+        type: clinicType,
+        modules,
       });
       toast.success(res.message, { duration: 6000 });
       // Langsung masuk sebagai admin klinik baru
@@ -253,6 +265,19 @@ export default function DaftarKlinikPage() {
                 </p>
               )}
             </div>
+
+            <p className="pt-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
+              Jenis & fitur klinik
+            </p>
+            <ClinicTypeModulePicker
+              compact
+              type={clinicType}
+              modules={modules}
+              onChange={(t, m) => {
+                setClinicType(t);
+                setModules(m);
+              }}
+            />
 
             <p className="pt-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
               Akun pemilik / admin
