@@ -35,6 +35,7 @@ export const pricingPlans: PricingPlan[] = [
       "SATUSEHAT",
       "BPJS",
       "Aplikasi mobile",
+      "Telemedisin (chat & video)",
       "Pengguna tanpa batas",
       "1 lokasi",
     ],

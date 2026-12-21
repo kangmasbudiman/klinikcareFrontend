@@ -20,6 +20,8 @@ import { Logo, LogoMini } from "@/components/shared/logo";
 import { useAuth } from "@/providers/auth-provider";
 import { useClinicSettings } from "@/providers/clinic-settings-provider";
 import { activeModules } from "@/lib/clinic-modules";
+import { TELE_VIEW_ROLES, canRole } from "@/lib/telemedicine";
+import { useTelemedicineSummary } from "@/hooks/useTelemedicineSummary";
 import {
   getNavigationForRole,
   type NavSection,
@@ -53,6 +55,7 @@ export function Sidebar({
     "Operasional",
     "Rawat Inap",
     "Praktek",
+    "Telemedisin",
     "Pembayaran",
     "Pendaftaran",
     "Antrian",
@@ -71,6 +74,27 @@ export function Sidebar({
         user.clinic ? activeModules(user) : undefined,
       )
     : [];
+
+  // Lencana Telemedisin: kasir/admin = menunggu konfirmasi bayar,
+  // dokter = pesan pasien belum dibaca (atau sesi yang sedang berlangsung)
+  const teleEnabled =
+    !!user?.clinic &&
+    activeModules(user).includes("telemedisin") &&
+    canRole(TELE_VIEW_ROLES, user.role);
+  const { summary: teleSummary } = useTelemedicineSummary(teleEnabled);
+  const badgeFor = (item: NavItem): NavBadge | undefined => {
+    if (item.badge !== "telemedicine" || !teleSummary) return undefined;
+    if (user?.role === "dokter") {
+      if (teleSummary.unread_messages > 0)
+        return { count: teleSummary.unread_messages, tone: "alert", label: "pesan belum dibaca" };
+      if (teleSummary.in_progress > 0)
+        return { count: teleSummary.in_progress, tone: "live", label: "sedang berlangsung" };
+      return undefined;
+    }
+    if (teleSummary.awaiting_confirmation > 0)
+      return { count: teleSummary.awaiting_confirmation, tone: "alert", label: "menunggu konfirmasi" };
+    return undefined;
+  };
 
   const toggleSection = (title: string) => {
     setExpandedSections((prev) =>
@@ -213,6 +237,7 @@ export function Sidebar({
                           item={item}
                           isActive={isActive(item.href)}
                           isCollapsed={isCollapsed}
+                          badge={badgeFor(item)}
                         />
                       ))}
                     </motion.div>
@@ -286,14 +311,24 @@ export function Sidebar({
   );
 }
 
+interface NavBadge {
+  count: number;
+  /** alert = perlu tindakan (oranye), live = sedang berlangsung (hijau) */
+  tone: "alert" | "live";
+  label: string;
+}
+
 interface NavLinkProps {
   item: NavItem;
   isActive: boolean;
   isCollapsed: boolean;
+  badge?: NavBadge;
 }
 
-function NavLink({ item, isActive, isCollapsed }: NavLinkProps) {
+function NavLink({ item, isActive, isCollapsed, badge }: NavLinkProps) {
   const Icon = item.icon;
+  const badgeClass =
+    badge?.tone === "live" ? "bg-emerald-500 text-white" : "bg-amber-500 text-white";
 
   const content = (
     <Link
@@ -328,6 +363,24 @@ function NavLink({ item, isActive, isCollapsed }: NavLinkProps) {
           </motion.span>
         )}
       </AnimatePresence>
+      {badge &&
+        (isCollapsed ? (
+          <span
+            className={cn("absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full ring-2 ring-card", badgeClass)}
+            aria-label={`${badge.count} ${badge.label}`}
+          />
+        ) : (
+          <span
+            className={cn(
+              "ml-auto min-w-[20px] rounded-full px-1.5 text-center text-[11px] font-semibold leading-5",
+              badgeClass,
+            )}
+            title={`${badge.count} ${badge.label}`}
+            aria-label={`${badge.count} ${badge.label}`}
+          >
+            {badge.count > 99 ? "99+" : badge.count}
+          </span>
+        ))}
     </Link>
   );
 

@@ -36,6 +36,8 @@ import {
   Blocks,
   BedDouble,
   DoorOpen,
+  Video,
+  SlidersHorizontal,
 } from "lucide-react";
 import type { PlatformRole, UserRole } from "@/types";
 import { isPathEnabled, type ClinicModule } from "@/lib/clinic-modules";
@@ -48,6 +50,8 @@ export interface NavItem {
   children?: NavItem[];
   /** Layar publik (monitor/kiosk) — dibuka di tab baru */
   newTab?: boolean;
+  /** Lencana angka di menu (dihitung di sidebar) */
+  badge?: "telemedicine";
 }
 
 export interface NavSection {
@@ -326,6 +330,33 @@ const reportSection: NavSection = {
   ],
 };
 
+// Telemedisin (modul `telemedisin`): konsultasi chat & video berbayar transfer
+const telemedicineItem: NavItem = {
+  title: "Telemedisin",
+  href: "/telemedicine",
+  icon: Video,
+  description: "Konsultasi online chat & video",
+  badge: "telemedicine",
+};
+
+const telemedicineSection: NavSection = {
+  title: "Telemedisin",
+  items: [telemedicineItem],
+};
+
+const adminTelemedicineSection: NavSection = {
+  title: "Telemedisin",
+  items: [
+    telemedicineItem,
+    {
+      title: "Pengaturan Telemedisin",
+      href: "/telemedicine/settings",
+      icon: SlidersHorizontal,
+      description: "Rekening pembayaran & dokter telemedisin",
+    },
+  ],
+};
+
 const settingsItem: NavItem = {
   title: "Akun Saya",
   href: "/settings",
@@ -406,6 +437,7 @@ export const roleNavigation: Record<UserRole | PlatformRole, NavSection[]> = {
     { title: "Menu Utama", items: [dashboardItem] },
     adminPatientSection,
     operationalSection,
+    adminTelemedicineSection,
     inpatientSection,
     paymentSection,
     pharmacySection,
@@ -419,6 +451,7 @@ export const roleNavigation: Record<UserRole | PlatformRole, NavSection[]> = {
     { title: "Menu Utama", items: [dashboardItem] },
     adminPatientSection,
     operationalSection,
+    adminTelemedicineSection,
     inpatientSection,
     paymentSection,
     pharmacySection,
@@ -453,6 +486,7 @@ export const roleNavigation: Record<UserRole | PlatformRole, NavSection[]> = {
         },
       ],
     },
+    telemedicineSection,
     { title: "Rawat Inap", items: [inpatientBoardItem] },
     patientSection,
     {
@@ -537,6 +571,7 @@ export const roleNavigation: Record<UserRole | PlatformRole, NavSection[]> = {
         },
       ],
     },
+    telemedicineSection,
     { title: "Lainnya", items: [settingsItem] },
   ],
   pasien: [

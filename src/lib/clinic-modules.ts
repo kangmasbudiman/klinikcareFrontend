@@ -16,6 +16,7 @@ import {
   Smile,
   Sparkles,
   Stethoscope,
+  Video,
   type LucideIcon,
 } from "lucide-react";
 import type { User } from "@/types";
@@ -29,7 +30,8 @@ export type ClinicModule =
   | "rawat_inap"
   | "kecantikan"
   | "gigi"
-  | "bpjs";
+  | "bpjs"
+  | "telemedisin";
 
 export type ClinicType =
   | "umum"
@@ -120,6 +122,13 @@ export const CLINIC_MODULES: ModuleInfo[] = [
     icon: ShieldCheck,
     available: true,
   },
+  {
+    key: "telemedisin",
+    label: "Telemedisin (Chat & Video)",
+    description: "Konsultasi online: pasien booking & transfer, dokter chat dan video call.",
+    icon: Video,
+    available: true,
+  },
 ];
 
 const BASIC: ClinicModule[] = [
@@ -200,6 +209,7 @@ const PAGE_MODULES: { module: ClinicModule; prefix: string; exact?: boolean }[] 
   { module: "bpjs", prefix: "/master/bpjs" },
   { module: "surat_medis", prefix: "/letters" },
   { module: "rawat_inap", prefix: "/inpatient" },
+  { module: "telemedisin", prefix: "/telemedicine" },
 ];
 
 export function moduleForPath(path: string): ClinicModule | null {
