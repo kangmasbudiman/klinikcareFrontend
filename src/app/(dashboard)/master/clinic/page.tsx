@@ -56,6 +56,8 @@ import type {
   OperationalHours,
 } from "@/types/clinic-setting";
 import { useClinicSettings } from "@/providers/clinic-settings-provider";
+import { useAuth } from "@/providers/auth-provider";
+import { PatientAppCard } from "@/components/clinic/patient-app-card";
 
 // Default operational hours
 const defaultOperationalHours: OperationalHours = {
@@ -96,6 +98,8 @@ export default function ClinicSettingsPage() {
   const [isUploadingLogo, setIsUploadingLogo] = useState(false);
 
   const logoInputRef = useRef<HTMLInputElement>(null);
+  const { user } = useAuth();
+  const clinicCode = user?.clinic?.code;
 
   // Get refetch function from clinic settings context to update sidebar
   const { refetch: refetchClinicSettings } = useClinicSettings();
@@ -347,6 +351,18 @@ export default function ClinicSettingsPage() {
           </Button>
         </div>
       </motion.div>
+
+      {clinicCode && settings && (
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
+          <PatientAppCard
+            code={clinicCode}
+            name={settings.name}
+            address={[settings.address, settings.city].filter(Boolean).join(", ") || null}
+            listed={settings.listed_in_app ?? true}
+            onListedChange={(listed) => setSettings({ ...settings, listed_in_app: listed })}
+          />
+        </motion.div>
+      )}
 
       <form onSubmit={handleSubmit(onSubmit)}>
         <motion.div

@@ -24,6 +24,8 @@ export interface ClinicSetting {
   name: string;
   tagline: string | null;
   description: string | null;
+  /** Tampil di pencarian klinik aplikasi pasien */
+  listed_in_app?: boolean;
   logo: string | null;
   logo_url: string | null;
   favicon: string | null;
@@ -71,6 +73,7 @@ export interface ClinicSetting {
 export interface UpdateClinicSettingPayload {
   // Basic Information
   name: string;
+  listed_in_app?: boolean;
   tagline?: string;
   description?: string;
 

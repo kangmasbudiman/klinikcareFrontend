@@ -10,6 +10,7 @@ const publicRoutes = [
   "/kiosk",
   "/queue/display",
   "/landing",
+  "/klinik/",
 ];
 
 // Routes that require specific roles
