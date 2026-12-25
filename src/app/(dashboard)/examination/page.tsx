@@ -34,6 +34,7 @@ import {
   ExaminationForm,
   PatientHistoryModal,
 } from "@/components/examination";
+import { ResumeButton } from "@/components/resume/resume-button";
 import type { Queue } from "@/types/queue";
 import type { MedicalRecord, MedicalRecordStats } from "@/types/medical-record";
 import type { Department } from "@/types/department";
@@ -740,6 +741,7 @@ export default function ExaminationPage() {
                             <History className="h-4 w-4 mr-1" />
                             Riwayat
                           </Button>
+                          <ResumeButton source={{ medical_record_id: record.id }} />
                           {record.invoice ? (
                             <Badge
                               variant={

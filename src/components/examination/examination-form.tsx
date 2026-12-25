@@ -393,7 +393,7 @@ export function ExaminationForm({
       );
       toast.success("Pemeriksaan selesai", {
         description:
-          "Invoice telah dibuat dan pasien dapat melanjutkan ke kasir",
+          "Pasien diteruskan ke kasir. Resume medis bisa ditandatangani di tab Selesai Hari Ini.",
       });
       if (next && onCompleteAndNext) onCompleteAndNext();
       else onClose();

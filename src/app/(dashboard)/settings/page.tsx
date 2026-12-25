@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
+import { SignatureCard } from "@/components/resume/signature-card";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -410,6 +411,12 @@ export default function SettingsPage() {
           </CardContent>
         </Card>
       </motion.div>
+
+      {user?.role === "dokter" && (
+        <motion.div variants={itemVariants}>
+          <SignatureCard />
+        </motion.div>
+      )}
 
       {/* Admin Quick Links */}
       {isAdmin && (

@@ -56,6 +56,7 @@ import { PatientAdmissionHistory } from "@/components/inpatient/patient-admissio
 import medicalRecordService from "@/services/medical-record.service";
 import { formatDate } from "@/lib/utils";
 import { OdontogramPanel } from "@/components/odontogram/odontogram-panel";
+import { ResumeButton } from "@/components/resume/resume-button";
 import { useAuth } from "@/providers/auth-provider";
 import { activeModules } from "@/lib/clinic-modules";
 
@@ -666,6 +667,10 @@ export default function PatientDetailPage() {
                                   </div>
                                 </div>
                               </div>
+                            )}
+
+                            {record.status === "completed" && (
+                              <ResumeButton source={{ medical_record_id: record.id }} />
                             )}
 
                             {/* Follow Up */}

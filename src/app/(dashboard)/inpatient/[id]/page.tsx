@@ -55,6 +55,7 @@ import { cn, formatCurrency } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
 import { useConfirm } from "@/providers/confirm-provider";
 import inpatientService, { apiMessage } from "@/services/inpatient.service";
+import { ResumeButton } from "@/components/resume/resume-button";
 import { NoteForm } from "@/components/inpatient/note-form";
 import { ChargeForm } from "@/components/inpatient/charge-form";
 import { daysSince, formatDateTime } from "@/components/inpatient/utils";
@@ -275,6 +276,7 @@ export default function AdmissionDetailPage({ params }: { params: Promise<{ id: 
             {data.patient?.gender_label && ` · ${data.patient.gender_label}`} · {data.admission_number}
           </p>
         </div>
+        {data.status === "discharged" && <ResumeButton size="default" source={{ admission_id: data.id }} />}
         {active && canEdit && (
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" onClick={openTransfer}>

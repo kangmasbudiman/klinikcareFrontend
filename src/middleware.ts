@@ -11,6 +11,8 @@ const publicRoutes = [
   "/queue/display",
   "/landing",
   "/klinik/",
+  "/resume/",
+  "/verifikasi/",
 ];
 
 // Routes that require specific roles
